@@ -70,7 +70,7 @@ const foregroundDust: readonly DustSpeck[] = [
     data-testid="library-hero-stage"
     :class="[
       'border-border-accent/70 bg-surface-canvas relative overflow-hidden border-b shadow-2xl',
-      compact ? 'min-h-[210px]' : 'min-h-[560px] md:min-h-[630px]',
+      compact ? 'min-h-[210px] w-full' : 'h-[100vh] min-h-[600px] w-[100vw] max-w-full',
     ]"
     @mousemove="handlePointerMove"
     @mouseleave="handlePointerLeave"
@@ -160,7 +160,7 @@ const foregroundDust: readonly DustSpeck[] = [
         aria-hidden="true"
         :class="[
           'hero-mask-soft w-auto max-w-none object-contain',
-          compact ? 'h-[220px]' : 'h-[340px] md:h-[430px]',
+          compact ? 'h-[220px]' : 'h-[360px] md:h-[500px] xl:h-[580px]',
         ]"
       />
     </div>
@@ -173,7 +173,7 @@ const foregroundDust: readonly DustSpeck[] = [
       data-parallax-rotate="3.6"
       data-parallax-scale="0.03"
       data-parallax-duration="0.64"
-      class="no-print pointer-events-none absolute -bottom-8 -left-6 z-[6] hidden opacity-86 mix-blend-screen md:block lg:left-[1.5%]"
+      class="no-print pointer-events-none absolute bottom-2 -left-4 z-[6] hidden opacity-86 mix-blend-screen md:block lg:bottom-4 lg:left-[2%]"
     >
       <img
         :src="emeraldDiceLayerUrl"
@@ -181,7 +181,7 @@ const foregroundDust: readonly DustSpeck[] = [
         aria-hidden="true"
         :class="[
           'animate-hero-float hero-mask-radial object-contain',
-          compact ? 'h-32 w-32' : 'h-52 w-52 lg:h-64 lg:w-64',
+          compact ? 'h-32 w-32' : 'h-52 w-52 lg:h-68 lg:w-68',
         ]"
       />
     </div>
@@ -194,7 +194,7 @@ const foregroundDust: readonly DustSpeck[] = [
       data-parallax-rotate="-4"
       data-parallax-scale="0.035"
       data-parallax-duration="0.58"
-      class="no-print pointer-events-none absolute top-14 right-2 z-[7] opacity-92 mix-blend-screen md:top-16 md:right-[3.5%]"
+      class="no-print pointer-events-none absolute top-20 right-2 z-[7] opacity-92 mix-blend-screen md:top-24 md:right-[4%]"
     >
       <img
         :src="meeplesCardsLayerUrl"
@@ -202,7 +202,7 @@ const foregroundDust: readonly DustSpeck[] = [
         aria-hidden="true"
         :class="[
           'animate-hero-float hero-mask-radial object-contain',
-          compact ? 'h-32 w-32 sm:h-36 sm:w-36' : 'h-44 w-44 sm:h-56 sm:w-56 lg:h-72 lg:w-72',
+          compact ? 'h-32 w-32 sm:h-36 sm:w-36' : 'h-48 w-48 sm:h-60 sm:w-60 lg:h-78 lg:w-78',
         ]"
       />
     </div>
@@ -266,14 +266,12 @@ const foregroundDust: readonly DustSpeck[] = [
     />
 
     <!-- =========================================================
-         前景互動內容層：預留頂部固定導覽空間 & 典藏主視覺內容
+         前景互動內容層：預留頂部固定導覽空間 & 滿版典藏主視覺內容
          ========================================================= -->
     <div
       :class="[
         'relative z-20 mx-auto flex max-w-[1430px] flex-col justify-center px-4 md:px-6',
-        compact
-          ? 'min-h-[210px] pt-22 pb-7'
-          : 'min-h-[560px] pt-24 pb-8 md:min-h-[630px] md:pt-26 md:pb-10',
+        compact ? 'min-h-[210px] pt-22 pb-7' : 'h-full pt-24 pb-16 md:pt-28 md:pb-20',
       ]"
     >
       <!-- 主視覺標題與指標區 -->
@@ -357,5 +355,17 @@ const foregroundDust: readonly DustSpeck[] = [
         </dl>
       </div>
     </div>
+
+    <!-- 滿版底部向下探索提示（僅首頁顯示） -->
+    <button
+      v-if="!compact"
+      type="button"
+      aria-label="向下捲動探索館藏清單"
+      class="no-print text-text-secondary hover:text-accent-price absolute bottom-5 left-1/2 z-20 inline-flex -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-xs tracking-widest transition-colors"
+      @click="emit('explore')"
+    >
+      <span>探索館藏清單</span>
+      <span aria-hidden="true" class="text-accent-primary">↓</span>
+    </button>
   </header>
 </template>
