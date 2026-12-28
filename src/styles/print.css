@@ -1,0 +1,39 @@
+/**
+ * 列印模式統一樣式（對應 docs/DESIGN_SYSTEM.md 第四節）
+ * 自動切換高對比白底黑字、隱藏互動控制列與彈窗，並避免卡片被截斷
+ */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-card {
+    background: #ffffff !important;
+    border-color: #aaaaaa !important;
+    color: #111111 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-surface {
+    background: #f5f5f5 !important;
+    color: #111111 !important;
+  }
+
+  .print-text-dark {
+    color: #111111 !important;
+  }
+
+  .print-text-muted {
+    color: #444444 !important;
+  }
+
+  details {
+    display: none !important;
+  }
+}
