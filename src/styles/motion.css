@@ -37,6 +37,26 @@
   }
 }
 
+@keyframes hero-canopy-sway {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(8px, 4px, 0) rotate(0.9deg);
+  }
+}
+
+@keyframes hero-lantern-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1.8deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(1.8deg);
+  }
+}
+
 @keyframes sheen-sweep {
   0% {
     transform: translateX(-140%) skewX(-22deg);
@@ -121,6 +141,14 @@
 
 .animate-hero-float {
   animation: hero-card-float 5.2s ease-in-out infinite;
+}
+
+.animate-hero-sway {
+  animation: hero-canopy-sway 9.5s ease-in-out infinite;
+}
+
+.animate-hero-lantern {
+  animation: hero-lantern-bob 6.2s ease-in-out infinite;
 }
 
 .animate-badge-beacon {
@@ -224,10 +252,31 @@
   -webkit-mask-image: linear-gradient(to top, #000 62%, transparent 100%);
 }
 
+.hero-mask-canopy {
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 96%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 96%);
+}
+
+.hero-mask-right {
+  mask-image: linear-gradient(to left, #000 46%, transparent 94%);
+  -webkit-mask-image: linear-gradient(to left, #000 46%, transparent 94%);
+}
+
+.hero-spotlight-glow {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-accent-hero-gold) 24%, transparent) 0%,
+    color-mix(in srgb, var(--color-accent-hero-emerald) 14%, transparent) 38%,
+    transparent 70%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-hero-aura,
   .animate-hero-mist,
   .animate-hero-float,
+  .animate-hero-sway,
+  .animate-hero-lantern,
   .animate-badge-beacon,
   .animate-orbit-cw,
   .animate-orbit-slow,
