@@ -1,7 +1,7 @@
 import type { BoardGame, PlayerRange } from '@/types/game';
 
 /** BGG 排名類別對照表 */
-export const RANK_TYPE_LABELS: Readonly<Record<string, string>> = {
+const RANK_TYPE_LABELS: Readonly<Record<string, string>> = {
   Overall: '總排名',
   Strategy: '策略',
   Thematic: '主題',

@@ -1,0 +1,59 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { BOARD_GAMES } from '@/data/games';
+import { computeCollectionSummary } from '@/utils/collectionStats';
+
+const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
+
+describe('桌遊收藏資料完整性契約（data-integrity）', () => {
+  it('收錄完整收藏清單且每款皆有唯一正整數 BGG ID 與連續索引', () => {
+    expect(BOARD_GAMES.length).toBeGreaterThanOrEqual(55);
+    const idSet = new Set<number>();
+    const indexSet = new Set<number>();
+
+    for (const game of BOARD_GAMES) {
+      expect(game.id).toBeGreaterThan(0);
+      expect(idSet.has(game.id)).toBe(false);
+      idSet.add(game.id);
+
+      expect(game.index).toBeGreaterThan(0);
+      expect(indexSet.has(game.index)).toBe(false);
+      indexSet.add(game.index);
+
+      expect(game.cn.trim().length).toBeGreaterThan(0);
+      expect(game.en.trim().length).toBeGreaterThan(0);
+      expect(game.minplayers).toBeLessThanOrEqual(game.maxplayers);
+      expect(game.mintime).toBeLessThanOrEqual(game.maxtime);
+    }
+  });
+
+  it('每款桌遊皆對應真實存在且非空的本地靜態封面圖檔', () => {
+    for (const game of BOARD_GAMES) {
+      expect(game.image.startsWith('img/covers/')).toBe(true);
+      const absPath = path.join(PUBLIC_DIR, game.image);
+      expect(fs.existsSync(absPath), `缺少封面圖：${game.image}`).toBe(true);
+      const stat = fs.statSync(absPath);
+      expect(stat.size, `封面圖為空檔：${game.image}`).toBeGreaterThan(0);
+    }
+  });
+
+  it('每款桌遊皆具備完整原創繁中玩法指南與規則入口', () => {
+    for (const game of BOARD_GAMES) {
+      expect(game.rulesFilesURL.startsWith('http')).toBe(true);
+      expect(game.guide.setup.trim().length).toBeGreaterThan(0);
+      expect(game.guide.goal.trim().length).toBeGreaterThan(0);
+      expect(game.guide.edition.trim().length).toBeGreaterThan(0);
+      expect(game.guide.flow.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('發售價與購入價合計與基線一致且合輯明細結構完整', () => {
+    const summary = computeCollectionSummary(BOARD_GAMES);
+    expect(summary.totalGames).toBe(55);
+    expect(summary.totalBggEntries).toBe(55);
+    expect(summary.totalReleasePriceTWD).toBe(95969);
+    expect(summary.totalPurchasePriceTWD).toBe(85211);
+    expect(summary.bundledGameCount).toBe(5);
+  });
+});
