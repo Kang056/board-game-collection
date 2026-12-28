@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { RouterLink, useRoute } from 'vue-router';
+import { useRoute } from 'vue-router';
 import TreeOfLifeParallaxArtwork from '@/components/layout/TreeOfLifeParallaxArtwork.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
-import BrandLogo from '@/components/ui/BrandLogo.vue';
 import { useMultiLayerHeroMotion } from '@/composables/useMotion';
 import type { CollectionSummary } from '@/types/game';
 import { formatPriceTWD, resolveAssetUrl } from '@/utils/formatters';
@@ -11,8 +10,6 @@ import { formatPriceTWD, resolveAssetUrl } from '@/utils/formatters';
 withDefaults(
   defineProps<{
     summary: CollectionSummary;
-    lastUpdated: string;
-    favoriteCount: number;
     compact?: boolean;
   }>(),
   {
@@ -27,13 +24,6 @@ const emit = defineEmits<{
 const route = useRoute();
 const stageRef = ref<HTMLElement | null>(null);
 const { handlePointerMove, handlePointerLeave } = useMultiLayerHeroMotion(stageRef);
-
-const navItems = [
-  { to: '/', label: '收藏總覽', name: 'collection' },
-  { to: '/favorites', label: '收藏清單', name: 'favorites' },
-  { to: '/guides', label: '繁中玩法指南', name: 'guides' },
-  { to: '/stats', label: '統計儀表板', name: 'stats' },
-] as const;
 
 const compactTitles: Readonly<Record<string, string>> = {
   favorites: '我的收藏清單',
@@ -276,64 +266,18 @@ const foregroundDust: readonly DustSpeck[] = [
     />
 
     <!-- =========================================================
-         前景互動內容層：頂部 Logo + Tab 導覽列 & 典藏主視覺內容
+         前景互動內容層：預留頂部固定導覽空間 & 典藏主視覺內容
          ========================================================= -->
     <div
       :class="[
-        'relative z-20 mx-auto flex max-w-[1430px] flex-col justify-between px-4 md:px-6',
-        compact ? 'min-h-[210px] py-6' : 'min-h-[560px] py-6 md:min-h-[630px] md:py-8',
+        'relative z-20 mx-auto flex max-w-[1430px] flex-col justify-center px-4 md:px-6',
+        compact
+          ? 'min-h-[210px] pt-22 pb-7'
+          : 'min-h-[560px] pt-24 pb-8 md:min-h-[630px] md:pt-26 md:pb-10',
       ]"
     >
-      <!-- 頂部品牌 Logo 與四大 Tab 頁籤按鈕 -->
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <RouterLink
-          to="/"
-          data-gsap-btn
-          class="text-text-primary inline-flex items-center gap-3 no-underline hover:no-underline"
-        >
-          <BrandLogo size="md" />
-          <div>
-            <span class="text-text-primary block font-serif text-base font-bold tracking-wide">
-              桌遊圖書館
-            </span>
-            <span class="text-accent-primary block text-[11px] tracking-[0.16em] uppercase">
-              BOARD GAME LIBRARY · {{ lastUpdated.replace(/-/g, '.') }}
-            </span>
-          </div>
-        </RouterLink>
-
-        <nav class="no-print flex flex-wrap items-center gap-2" aria-label="主要導覽">
-          <RouterLink
-            v-for="item in navItems"
-            :key="item.name"
-            :to="item.to"
-            data-gsap-btn
-            :class="[
-              'sheen-overlay inline-flex min-h-10 items-center gap-1.5 rounded-md border px-4 py-2 text-sm font-medium no-underline backdrop-blur-sm transition-colors hover:no-underline',
-              route.name === item.name
-                ? 'border-accent-primary bg-surface-active/90 text-text-primary shadow-md'
-                : 'border-border-strong/90 bg-surface-panel/80 text-text-secondary hover:border-accent-primary hover:text-text-primary',
-            ]"
-          >
-            <span>{{ item.label }}</span>
-            <span
-              v-if="item.name === 'favorites'"
-              data-testid="nav-favorites-count"
-              :class="[
-                'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] leading-none font-bold tabular-nums',
-                favoriteCount > 0
-                  ? 'bg-accent-price text-surface-canvas'
-                  : 'bg-surface-elevated text-text-muted',
-              ]"
-            >
-              {{ favoriteCount }}
-            </span>
-          </RouterLink>
-        </nav>
-      </div>
-
       <!-- 主視覺標題與指標區 -->
-      <div :class="compact ? 'mt-6 max-w-2xl' : 'my-auto max-w-2xl space-y-5 py-8'">
+      <div :class="compact ? 'max-w-2xl' : 'my-auto max-w-2xl space-y-5 py-6'">
         <h1
           data-hero-title
           :class="[
