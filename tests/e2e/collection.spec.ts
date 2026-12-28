@@ -25,9 +25,13 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
     await expect(heroStage.getByRole('heading', { level: 1 })).toHaveText('桌遊圖書館');
     await expect(heroStage.locator('[data-parallax-layer]')).toHaveCount(10);
 
-    // 模擬滑鼠在主視覺舞台上下左右移動觸發 GSAP 10 層立體視差與提燈聚光
+    // 驗證首頁主視覺滿版 100vh × 100vw 尺寸並模擬滑鼠移動觸發 GSAP 10 層立體視差
     const box = await heroStage.boundingBox();
-    if (box) {
+    const viewport = page.viewportSize();
+    expect(box).not.toBeNull();
+    if (box && viewport) {
+      expect(Math.abs(box.width - viewport.width)).toBeLessThanOrEqual(2);
+      expect(Math.abs(box.height - viewport.height)).toBeLessThanOrEqual(2);
       await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.3);
       await page.mouse.move(box.x + box.width * 0.78, box.y + box.height * 0.72);
     }
