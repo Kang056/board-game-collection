@@ -4,6 +4,7 @@ import { BOARD_GAMES, COLLECTION_LAST_UPDATED } from '@/data/games';
 import type { BoardGame, FilterState, SortKey, ViewMode, WeightBucket } from '@/types/game';
 import {
   createDefaultFilterState,
+  DEFAULT_SORT_KEY,
   extractAvailableTypes,
   filterAndSortGames,
 } from '@/utils/collectionFilter';
@@ -24,7 +25,7 @@ function getSingleQuery(value: unknown): string {
 }
 
 function parseSort(raw: string): SortKey {
-  return VALID_SORTS.includes(raw as SortKey) ? (raw as SortKey) : 'index';
+  return VALID_SORTS.includes(raw as SortKey) ? (raw as SortKey) : DEFAULT_SORT_KEY;
 }
 
 function parseWeight(raw: string): WeightBucket {
@@ -122,7 +123,7 @@ export function useCollectionFilter() {
     if (filters.type) nextQuery.type = filters.type;
     if (filters.players !== null) nextQuery.players = String(filters.players);
     if (filters.weight) nextQuery.weight = filters.weight;
-    if (filters.sort !== 'index') nextQuery.sort = filters.sort;
+    if (filters.sort !== DEFAULT_SORT_KEY) nextQuery.sort = filters.sort;
     if (filters.view !== 'cards') nextQuery.view = filters.view;
 
     const guideParam = getSingleQuery(route.query.guide);
