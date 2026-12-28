@@ -41,6 +41,6 @@ test.describe('桌遊收藏總覽關鍵互動路徑（E2E）', () => {
     await page.getByRole('link', { name: '統計儀表板' }).click();
     await expect(page).toHaveURL(/#\/stats/);
     await expect(page.getByText('BGG 評分區間分布')).toBeVisible();
-    await expect(page.getByText('NT$95,969')).toBeVisible();
+    await expect(page.getByText('NT$96,069')).toBeVisible();
   });
 });

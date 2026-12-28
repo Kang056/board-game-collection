@@ -3,7 +3,7 @@
 以 **Vue 3 + TypeScript + Tailwind CSS v4 + GSAP 3** 全面重構的靜態單頁應用（SPA），將個人桌遊收藏、BoardGameGeek（BGG）統計指標、發售／購入價格明細與原創繁體中文玩法指南整合於一致的現代深色收藏介面。
 
 - **線上網址（GitHub Pages）**：[https://kang056.github.io/board-game-collection/](https://kang056.github.io/board-game-collection/)
-- **收錄範圍（共 55 款主遊戲／獨立系列）**：完整收錄 55 款桌遊與對應 BGG 條目、**55 張本地靜態封面圖檔**（`public/img/covers/bgg-{id}.jpg`），並將 5 個同系列擴充／戰役大擴／英雄包合輯（如《漫威傳奇再起》7 項、《詭鎮奇談 2026 版》6 項、《王國興亡錄》5 項等）整合於對應主遊戲卡片明細與價格加總（發售價合計 **NT\$95,969**、購入價合計 **NT\$85,211**）。
+- **收錄範圍（共 55 款主遊戲／獨立系列）**：完整收錄 55 款桌遊與對應 BGG 條目、**55 張本地靜態封面圖檔**（`public/img/covers/bgg-{id}.jpg`），並將 5 個同系列擴充／戰役大擴／英雄包合輯（如《漫威傳奇再起》7 項、《詭鎮奇談 2026 版》6 項、《王國興亡錄》5 項等）整合於對應主遊戲卡片明細與價格加總（發售價合計 **NT\$96,069**、購入價合計 **NT\$85,211**）。
 - **視覺與系統一致性**：
   - 依 [`docs/DESIGN_SYSTEM.md`](./docs/DESIGN_SYSTEM.md) 建立 **Dark Modern Collector** 設計系統：集中管理於 `src/styles/tokens.css` 的 Tailwind CSS v4 `@theme` 語義色彩 Tokens（深藍黑底 `#090b11`、暖橘 `#ff943d`、價格暖金 `#ffb66e`、評分翠綠 `#20955e`）、`tabular-nums` 等寬數字對齊、`@fontsource/noto-serif-tc` 離線典藏字型、以及共用 `Base*` 與領域元件庫。
   - 導入 **GSAP 3** 進場交錯動效（全面偵測並尊重 `prefers-reduced-motion: reduce`）與獨立列印樣式（`src/styles/print.css`，列印時自動切換白底黑字、隱藏控制列並防卡片斷頁）。

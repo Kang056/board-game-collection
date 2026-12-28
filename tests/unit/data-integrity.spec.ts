@@ -52,7 +52,7 @@ describe('桌遊收藏資料完整性契約（data-integrity）', () => {
     const summary = computeCollectionSummary(BOARD_GAMES);
     expect(summary.totalGames).toBe(55);
     expect(summary.totalBggEntries).toBe(55);
-    expect(summary.totalReleasePriceTWD).toBe(95969);
+    expect(summary.totalReleasePriceTWD).toBe(96069);
     expect(summary.totalPurchasePriceTWD).toBe(85211);
     expect(summary.bundledGameCount).toBe(5);
   });
