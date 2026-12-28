@@ -1,0 +1,21 @@
+# 依賴與建置產物
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Vite / TypeScript 快取
+.vite/
+*.tsbuildinfo
+
+# 測試報告與暫存
+coverage/
+playwright-report/
+test-results/
+
+# 系統與編輯器檔案
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
