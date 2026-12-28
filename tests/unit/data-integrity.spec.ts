@@ -76,4 +76,21 @@ describe('桌遊收藏資料完整性契約（data-integrity）', () => {
       expect(fs.statSync(absPath).size, `主視覺圖檔為空：${asset}`).toBeGreaterThan(0);
     }
   });
+
+  it('全站字型、樣式、腳本與圖片皆本地離線引用，不含任何外部 CDN 資源', () => {
+    const projectRoot = process.cwd();
+    const indexHtml = fs.readFileSync(path.join(projectRoot, 'index.html'), 'utf-8');
+    expect(indexHtml).not.toMatch(/https?:\/\//i);
+
+    const stylesDir = path.join(projectRoot, 'src/styles');
+    for (const file of fs.readdirSync(stylesDir)) {
+      const content = fs.readFileSync(path.join(stylesDir, file), 'utf-8');
+      expect(content, `樣式檔 ${file} 不得引用外部資源`).not.toMatch(/https?:\/\//i);
+    }
+
+    // 確認所有桌遊封面路徑均指向本地 img/covers/，而非遠端圖床
+    for (const game of BOARD_GAMES) {
+      expect(game.image).not.toMatch(/^https?:\/\//i);
+    }
+  });
 });

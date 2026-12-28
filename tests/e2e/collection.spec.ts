@@ -204,7 +204,7 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
     await expect(page.getByText('NT$96,069')).toBeVisible();
   });
 
-  test('捲動頁面觸發卡片四面八方 GSAP 插入與文字上方淡入，且不產生水平捲軸溢位', async ({
+  test('虛擬捲軸裁切 DOM 節點並於捲動時觸發卡片四面八方 GSAP 插入與文字上方淡入，且不產生水平捲軸溢位', async ({
     page,
   }) => {
     await page.goto('/');
@@ -212,19 +212,35 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
     const loader = page.getByTestId('route-loader');
     await expect(loader).toBeHidden({ timeout: 4500 });
 
-    const cards = page.locator('section[aria-label="桌遊卡片列表"] article[data-animate]');
-    await expect(cards).toHaveCount(55);
+    const listSection = page.locator('section[aria-label="桌遊卡片列表"]');
+    await expect(listSection).toHaveAttribute('data-virtualized', 'true');
+    await expect(listSection).toHaveAttribute('data-total-count', '55');
+
+    // 確認虛擬捲軸生效：任意時刻僅掛載可視區與緩衝區卡片（遠少於全部 55 張）
+    const cards = listSection.locator('article[data-virtual-card]');
+    const initialRenderedCount = await cards.count();
+    expect(initialRenderedCount).toBeGreaterThan(0);
+    expect(initialRenderedCount).toBeLessThan(20);
 
     // 確認卡片內包含文字上方插入與柔和淡入標記
     const firstCard = cards.first();
     expect(await firstCard.locator('[data-animate-text]').count()).toBeGreaterThanOrEqual(4);
     expect(await firstCard.locator('[data-animate-fade]').count()).toBeGreaterThanOrEqual(3);
 
-    // 捲動至中段卡片並驗證 GSAP ScrollTrigger 觸發後完全顯示且無水平捲軸溢位
-    const tenthCard = cards.nth(9);
-    await tenthCard.scrollIntoViewIfNeeded();
-    await expect(tenthCard).toHaveCSS('opacity', '1', { timeout: 3000 });
-    await expect(tenthCard.locator('[data-animate-text]').first()).toHaveCSS('opacity', '1', {
+    // 捲動至列表深處，確認虛擬捲軸動態掛載中後段卡片（index >= 8）並觸發進場顯示且零水平溢位
+    await page.evaluate(() => window.scrollTo({ top: 7500, behavior: 'instant' }));
+    await expect
+      .poll(async () => {
+        const indices = await listSection
+          .locator('[data-virtual-index]')
+          .evaluateAll((els) => els.map((el) => Number(el.getAttribute('data-virtual-index'))));
+        return Math.max(...indices, -1);
+      })
+      .toBeGreaterThanOrEqual(8);
+
+    const visibleMidCard = listSection.locator('article[data-virtual-card]').first();
+    await expect(visibleMidCard).toHaveCSS('opacity', '1', { timeout: 3000 });
+    await expect(visibleMidCard.locator('[data-animate-text]').first()).toHaveCSS('opacity', '1', {
       timeout: 3000,
     });
 
