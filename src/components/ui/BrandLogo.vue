@@ -39,7 +39,7 @@ const sizeClass = computed(() => {
     viewBox="0 0 120 120"
     fill="none"
     role="img"
-    aria-label="生命樹圖書館 Logo"
+    aria-label="桌遊圖書館 Logo"
   >
     <defs>
       <linearGradient

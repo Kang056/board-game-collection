@@ -110,7 +110,7 @@ onBeforeUnmount(() => {
         class="no-print bg-surface-canvas/95 fixed inset-0 z-[70] flex flex-col items-center justify-center px-6 backdrop-blur-md"
       >
         <!-- =========================================================
-             以生命樹圖書館 Logo 為主角之 4 層古森暖金 Loading 舞台
+             以桌遊圖書館生命樹 Logo 為主角之 4 層古森暖金 Loading 舞台
              Layer 1: 翠綠樹冠與暖金樹脈柔和脈衝底光
              Layer 2: 精密六角幾何星環（順時針緩轉）
              Layer 3: BrandLogo 生命樹核心（GSAP 綻放演繹＋懸浮呼吸）
@@ -167,7 +167,7 @@ onBeforeUnmount(() => {
             />
           </svg>
 
-          <!-- Layer 3：生命樹圖書館 BrandLogo 主角 -->
+          <!-- Layer 3：桌遊圖書館 BrandLogo 主角 -->
           <div
             data-loader-layer="3"
             class="animate-hero-float relative z-[3] flex items-center justify-center drop-shadow-2xl"
@@ -196,7 +196,7 @@ onBeforeUnmount(() => {
           {{ label }}
         </p>
         <p class="text-accent-primary mt-1 text-xs tracking-[0.2em] uppercase">
-          TREE OF LIFE LIBRARY
+          BOARD GAME LIBRARY
         </p>
 
         <!-- 2 秒古森暖金流光進度條 -->
