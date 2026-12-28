@@ -10,8 +10,57 @@ function isReducedMotion(): boolean {
   );
 }
 
+interface DirectionVector {
+  readonly x: number;
+  readonly y: number;
+  readonly rotation: number;
+  readonly scale: number;
+}
+
+const DIRECTION_VECTORS: Readonly<Record<string, DirectionVector>> = {
+  left: { x: -86, y: 14, rotation: -2.2, scale: 0.96 },
+  right: { x: 86, y: 14, rotation: 2.2, scale: 0.96 },
+  top: { x: 0, y: -56, rotation: 0, scale: 0.95 },
+  bottom: { x: 0, y: 68, rotation: 0, scale: 0.95 },
+  'top-left': { x: -72, y: -44, rotation: -3, scale: 0.94 },
+  'top-right': { x: 72, y: -44, rotation: 3, scale: 0.94 },
+  'bottom-left': { x: -72, y: 56, rotation: -2.6, scale: 0.94 },
+  'bottom-right': { x: 72, y: 56, rotation: 2.6, scale: 0.94 },
+};
+
+const OMNI_DIRECTION_CYCLE: readonly string[] = [
+  'left',
+  'right',
+  'top-left',
+  'bottom-right',
+  'bottom',
+  'top-right',
+  'bottom-left',
+  'top',
+];
+
+function resolveDirectionVector(el: HTMLElement, index: number): DirectionVector {
+  const customDir = el.dataset.animateDir;
+  if (customDir) {
+    const customVec = DIRECTION_VECTORS[customDir];
+    if (customVec) {
+      return customVec;
+    }
+  }
+  const fallbackKey = OMNI_DIRECTION_CYCLE[index % OMNI_DIRECTION_CYCLE.length] ?? 'bottom';
+  return DIRECTION_VECTORS[fallbackKey] ?? { x: 0, y: 60, rotation: 0, scale: 0.95 };
+}
+
+function collectInnerMotionNodes(card: HTMLElement) {
+  return {
+    media: Array.from(card.querySelectorAll<HTMLElement>('[data-animate-media]')),
+    texts: Array.from(card.querySelectorAll<HTMLElement>('[data-animate-text]')),
+    fades: Array.from(card.querySelectorAll<HTMLElement>('[data-animate-fade]')),
+  };
+}
+
 /**
- * Layer 2：GSAP ScrollTrigger 捲動批次進場動效
+ * Layer 2：GSAP ScrollTrigger 卡片四面八方捲動插入與文字上方插入／淡入引擎
  * 支援動態清單（排序／篩選／切換檢視）自動重置與刷新，確保卡片絕不殘留 opacity: 0
  */
 export function useStaggerEntrance(
@@ -20,6 +69,103 @@ export function useStaggerEntrance(
   refreshKey?: () => unknown,
 ) {
   let ctx: gsap.Context | null = null;
+
+  const clearCardProps = (targets: readonly HTMLElement[]) => {
+    gsap.set(targets, { clearProps: 'opacity,transform' });
+    for (const card of targets) {
+      const { media, texts, fades } = collectInnerMotionNodes(card);
+      if (media.length > 0) {
+        gsap.set(media, { clearProps: 'opacity,transform' });
+      }
+      if (texts.length > 0) {
+        gsap.set(texts, { clearProps: 'opacity,transform' });
+      }
+      if (fades.length > 0) {
+        gsap.set(fades, { clearProps: 'opacity,transform' });
+      }
+    }
+  };
+
+  const animateCardEntrance = (card: HTMLElement, index: number, delay = 0) => {
+    const vec = resolveDirectionVector(card, index);
+    const { media, texts, fades } = collectInnerMotionNodes(card);
+    const tl = gsap.timeline({ delay });
+
+    tl.fromTo(
+      card,
+      {
+        opacity: 0,
+        x: vec.x,
+        y: vec.y,
+        rotation: vec.rotation,
+        scale: vec.scale,
+      },
+      {
+        opacity: 1,
+        x: 0,
+        y: 0,
+        rotation: 0,
+        scale: 1,
+        duration: 0.62,
+        ease: 'power3.out',
+        overwrite: 'auto',
+        clearProps: 'transform,opacity',
+      },
+      0,
+    );
+
+    if (media.length > 0) {
+      tl.fromTo(
+        media,
+        { opacity: 0, y: -16, scale: 0.92 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.42,
+          stagger: 0.04,
+          ease: 'power3.out',
+          overwrite: 'auto',
+          clearProps: 'transform,opacity',
+        },
+        0.12,
+      );
+    }
+
+    if (texts.length > 0) {
+      tl.fromTo(
+        texts,
+        { opacity: 0, y: -20 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.42,
+          stagger: 0.03,
+          ease: 'power3.out',
+          overwrite: 'auto',
+          clearProps: 'transform,opacity',
+        },
+        0.16,
+      );
+    }
+
+    if (fades.length > 0) {
+      tl.fromTo(
+        fades,
+        { opacity: 0, y: -10 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.36,
+          stagger: 0.024,
+          ease: 'power2.out',
+          overwrite: 'auto',
+          clearProps: 'transform,opacity',
+        },
+        0.24,
+      );
+    }
+  };
 
   const setupAnimations = (isRefresh = false) => {
     ctx?.revert();
@@ -35,86 +181,159 @@ export function useStaggerEntrance(
       return;
     }
 
-    // 確保先清除任何殘留之 inline opacity / transform，避免動態重排後出現隱形卡片
-    gsap.set(targets, { clearProps: 'opacity,transform' });
+    // 先清除任何殘留之 inline opacity / transform，避免動態重排後出現隱形卡片
+    clearCardProps(targets);
 
     if (isReducedMotion()) {
       return;
     }
 
     ctx = gsap.context(() => {
-      // 清單因排序、搜尋、篩選或切換檢視而更新時：絕不將卡片鎖定為 opacity: 0，
-      // 所有卡片立即可見，僅對前方卡片執行俐落微幅上浮回饋動畫
+      const viewportThreshold = window.innerHeight * 0.96;
+
+      // 清單因排序、搜尋、篩選或切換檢視而更新時：
+      // 絕不將首屏可見卡片鎖定為 opacity: 0，從四面八方俐落切入並讓文字從上方滑落
       if (isRefresh) {
-        const leadingTargets = targets.slice(0, 6);
-        gsap.fromTo(
-          leadingTargets,
-          { opacity: 0.7, y: 12 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.26,
-            stagger: 0.025,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity',
-          },
-        );
+        targets.forEach((card, idx) => {
+          const rect = card.getBoundingClientRect();
+          if (idx < 6 || rect.top < viewportThreshold) {
+            const vec = resolveDirectionVector(card, idx);
+            const { texts, fades } = collectInnerMotionNodes(card);
+            gsap.fromTo(
+              card,
+              {
+                opacity: 1,
+                x: vec.x * 0.42,
+                y: vec.y * 0.42,
+                rotation: vec.rotation * 0.45,
+                scale: 0.98,
+              },
+              {
+                opacity: 1,
+                x: 0,
+                y: 0,
+                rotation: 0,
+                scale: 1,
+                duration: 0.42,
+                delay: Math.min(idx, 5) * 0.035,
+                ease: 'power3.out',
+                overwrite: 'auto',
+                clearProps: 'transform,opacity',
+              },
+            );
+
+            if (texts.length > 0) {
+              gsap.fromTo(
+                texts,
+                { opacity: 0.35, y: -14 },
+                {
+                  opacity: 1,
+                  y: 0,
+                  duration: 0.34,
+                  stagger: 0.022,
+                  delay: Math.min(idx, 5) * 0.035 + 0.06,
+                  ease: 'power2.out',
+                  overwrite: 'auto',
+                  clearProps: 'transform,opacity',
+                },
+              );
+            }
+
+            if (fades.length > 0) {
+              gsap.fromTo(
+                fades,
+                { opacity: 0.45, y: -8 },
+                {
+                  opacity: 1,
+                  y: 0,
+                  duration: 0.3,
+                  stagger: 0.018,
+                  delay: Math.min(idx, 5) * 0.035 + 0.09,
+                  ease: 'power2.out',
+                  overwrite: 'auto',
+                  clearProps: 'transform,opacity',
+                },
+              );
+            }
+          } else {
+            const vec = resolveDirectionVector(card, idx);
+            const { media, texts, fades } = collectInnerMotionNodes(card);
+            gsap.set(card, {
+              opacity: 0,
+              x: vec.x,
+              y: vec.y,
+              rotation: vec.rotation,
+              scale: vec.scale,
+            });
+            if (media.length > 0) {
+              gsap.set(media, { opacity: 0, y: -16, scale: 0.92 });
+            }
+            if (texts.length > 0) {
+              gsap.set(texts, { opacity: 0, y: -20 });
+            }
+            if (fades.length > 0) {
+              gsap.set(fades, { opacity: 0, y: -10 });
+            }
+
+            ScrollTrigger.create({
+              trigger: card,
+              start: 'top 93%',
+              once: true,
+              onEnter: () => {
+                animateCardEntrance(card, idx, 0);
+              },
+              onEnterBack: () => {
+                animateCardEntrance(card, idx, 0);
+              },
+            });
+          }
+        });
         ScrollTrigger.refresh();
         return;
       }
 
-      const viewportThreshold = window.innerHeight * 0.98;
-      const visibleTargets: HTMLElement[] = [];
-      const belowFoldTargets: HTMLElement[] = [];
+      let visibleSeq = 0;
 
-      for (const el of targets) {
-        const rect = el.getBoundingClientRect();
+      targets.forEach((card, idx) => {
+        const rect = card.getBoundingClientRect();
         if (rect.top < viewportThreshold) {
-          visibleTargets.push(el);
-        } else {
-          belowFoldTargets.push(el);
+          animateCardEntrance(card, idx, Math.min(visibleSeq, 6) * 0.075);
+          visibleSeq += 1;
+          return;
         }
-      }
 
-      // 初次載入時，視窗內元素立即淡入顯現
-      if (visibleTargets.length > 0) {
-        gsap.fromTo(
-          visibleTargets,
-          { opacity: 0, y: 20 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.48,
-            stagger: 0.05,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-          },
-        );
-      }
+        const vec = resolveDirectionVector(card, idx);
+        const { media, texts, fades } = collectInnerMotionNodes(card);
 
-      // 初次載入時，位於視窗下方的元素隨捲動批次上浮淡入
-      if (belowFoldTargets.length > 0) {
-        gsap.set(belowFoldTargets, { opacity: 0, y: 24 });
-
-        const revealBatch = (batch: Element[]) => {
-          gsap.to(batch, {
-            opacity: 1,
-            y: 0,
-            duration: 0.48,
-            stagger: 0.05,
-            ease: 'power3.out',
-            overwrite: 'auto',
-            clearProps: 'transform,opacity',
-          });
-        };
-
-        ScrollTrigger.batch(belowFoldTargets, {
-          start: 'top 96%',
-          once: true,
-          onEnter: revealBatch,
-          onEnterBack: revealBatch,
+        gsap.set(card, {
+          opacity: 0,
+          x: vec.x,
+          y: vec.y,
+          rotation: vec.rotation,
+          scale: vec.scale,
         });
-      }
+        if (media.length > 0) {
+          gsap.set(media, { opacity: 0, y: -16, scale: 0.92 });
+        }
+        if (texts.length > 0) {
+          gsap.set(texts, { opacity: 0, y: -20 });
+        }
+        if (fades.length > 0) {
+          gsap.set(fades, { opacity: 0, y: -10 });
+        }
+
+        ScrollTrigger.create({
+          trigger: card,
+          start: 'top 93%',
+          once: true,
+          onEnter: () => {
+            animateCardEntrance(card, idx, 0);
+          },
+          onEnterBack: () => {
+            animateCardEntrance(card, idx, 0);
+          },
+        });
+      });
 
       ScrollTrigger.refresh();
     }, container);
@@ -259,7 +478,15 @@ export function useMultiLayerHeroMotion(stageRef: Ref<HTMLElement | null>) {
         };
       }
 
-      // 開場多圖層景深進場 Timeline
+      // 開場多圖層景深進場 Timeline（標題文字從上方插入／淡入，四大指標卡從四面切入）
+      const heroStatEls = Array.from(stage.querySelectorAll<HTMLElement>('[data-hero-stat]'));
+      const statVectors: readonly DirectionVector[] = [
+        { x: -36, y: 12, rotation: -1.5, scale: 0.96 },
+        { x: 0, y: -26, rotation: 0, scale: 0.96 },
+        { x: 0, y: 28, rotation: 0, scale: 0.96 },
+        { x: 36, y: 12, rotation: 1.5, scale: 0.96 },
+      ];
+
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
       tl.from('[data-parallax-layer]', {
         opacity: 0,
@@ -268,10 +495,43 @@ export function useMultiLayerHeroMotion(stageRef: Ref<HTMLElement | null>) {
         stagger: 0.055,
         clearProps: 'opacity,scale',
       })
-        .from('[data-hero-title]', { opacity: 0, y: 24, duration: 0.6 }, '-=0.6')
-        .from('[data-hero-copy]', { opacity: 0, y: 16, duration: 0.48 }, '-=0.38')
-        .from('[data-hero-cta]', { opacity: 0, y: 14, stagger: 0.08, duration: 0.42 }, '-=0.32')
-        .from('[data-hero-stat]', { opacity: 0, y: 12, stagger: 0.06, duration: 0.38 }, '-=0.25');
+        .from(
+          '[data-hero-title]',
+          { opacity: 0, y: -28, duration: 0.62, clearProps: 'transform,opacity' },
+          '-=0.6',
+        )
+        .from(
+          '[data-hero-copy]',
+          { opacity: 0, y: -20, duration: 0.5, clearProps: 'transform,opacity' },
+          '-=0.4',
+        )
+        .from(
+          '[data-hero-cta]',
+          { opacity: 0, y: -14, stagger: 0.08, duration: 0.42, clearProps: 'transform,opacity' },
+          '-=0.34',
+        );
+
+      heroStatEls.forEach((statEl, idx) => {
+        const vec = statVectors[idx % statVectors.length] ?? {
+          x: 0,
+          y: 20,
+          rotation: 0,
+          scale: 0.96,
+        };
+        tl.from(
+          statEl,
+          {
+            opacity: 0,
+            x: vec.x,
+            y: vec.y,
+            rotation: vec.rotation,
+            scale: vec.scale,
+            duration: 0.46,
+            clearProps: 'transform,opacity',
+          },
+          idx === 0 ? '-=0.26' : '-=0.38',
+        );
+      });
     }, stage);
   });
 
