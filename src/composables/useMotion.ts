@@ -59,72 +59,56 @@ export function useStaggerEntrance(
   });
 }
 
+interface ParallaxLayerController {
+  readonly moveX: gsap.QuickToFunc;
+  readonly moveY: gsap.QuickToFunc;
+  readonly rotateZ: gsap.QuickToFunc;
+  readonly rangeX: number;
+  readonly rangeY: number;
+  readonly rangeRotate: number;
+}
+
 /**
- * Layer 2：漫威主視覺動態舞台 GSAP Timeline 與滑鼠 3D 視差互動
+ * Layer 2：多圖層（5–10 層）桌遊圖書館 GSAP 滑鼠上下左右視差引擎
+ * 使用 gsap.quickTo 驅動各層獨立 X/Y/旋轉位移，避免與子層 CSS 動畫衝突
  */
-export function useHeroStageMotion(
-  stageRef: Ref<HTMLElement | null>,
-  visualCardRef: Ref<HTMLElement | null>,
-  bgLayerRef: Ref<HTMLElement | null>,
-) {
+export function useMultiLayerHeroMotion(stageRef: Ref<HTMLElement | null>) {
   let ctx: gsap.Context | null = null;
+  let controllers: ParallaxLayerController[] = [];
 
   const handlePointerMove = (event: MouseEvent) => {
-    if (isReducedMotion()) {
+    if (isReducedMotion() || controllers.length === 0) {
       return;
     }
     const stage = stageRef.value;
-    const card = visualCardRef.value;
-    const bg = bgLayerRef.value;
-    if (!stage || !card) {
+    if (!stage) {
       return;
     }
 
     const rect = stage.getBoundingClientRect();
-    const relX = (event.clientX - rect.left) / rect.width - 0.5;
-    const relY = (event.clientY - rect.top) / rect.height - 0.5;
+    // 歸一化座標至 [-1, 1]，滑鼠上下左右移動皆精準對應各層位移
+    const normX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+    const normY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
 
-    gsap.to(card, {
-      rotateY: relX * 16,
-      rotateX: -relY * 12,
-      x: relX * 18,
-      y: relY * 14,
-      duration: 0.45,
-      ease: 'power2.out',
-      transformPerspective: 900,
-    });
-
-    if (bg) {
-      gsap.to(bg, {
-        x: -relX * 26,
-        y: -relY * 18,
-        duration: 0.65,
-        ease: 'power2.out',
-      });
+    for (const layer of controllers) {
+      layer.moveX(normX * layer.rangeX);
+      layer.moveY(normY * layer.rangeY);
+      if (layer.rangeRotate !== 0) {
+        layer.rotateZ(normX * layer.rangeRotate);
+      }
     }
   };
 
   const handlePointerLeave = () => {
-    if (isReducedMotion()) {
+    if (isReducedMotion() || controllers.length === 0) {
       return;
     }
-    if (visualCardRef.value) {
-      gsap.to(visualCardRef.value, {
-        rotateX: 0,
-        rotateY: 0,
-        x: 0,
-        y: 0,
-        duration: 0.6,
-        ease: 'power3.out',
-      });
-    }
-    if (bgLayerRef.value) {
-      gsap.to(bgLayerRef.value, {
-        x: 0,
-        y: 0,
-        duration: 0.7,
-        ease: 'power3.out',
-      });
+    for (const layer of controllers) {
+      layer.moveX(0);
+      layer.moveY(0);
+      if (layer.rangeRotate !== 0) {
+        layer.rotateZ(0);
+      }
     }
   };
 
@@ -135,21 +119,42 @@ export function useHeroStageMotion(
     }
 
     ctx = gsap.context(() => {
+      const layerEls = Array.from(stage.querySelectorAll<HTMLElement>('[data-parallax-layer]'));
+      controllers = layerEls.map((el) => {
+        const rangeX = Number(el.dataset.parallaxX ?? '24');
+        const rangeY = Number(el.dataset.parallaxY ?? '16');
+        const rangeRotate = Number(el.dataset.parallaxRotate ?? '0');
+        const duration = Number(el.dataset.parallaxDuration ?? '0.65');
+
+        return {
+          moveX: gsap.quickTo(el, 'x', { duration, ease: 'power3.out' }),
+          moveY: gsap.quickTo(el, 'y', { duration, ease: 'power3.out' }),
+          rotateZ: gsap.quickTo(el, 'rotation', { duration: duration + 0.1, ease: 'power3.out' }),
+          rangeX,
+          rangeY,
+          rangeRotate,
+        };
+      });
+
+      // 開場多圖層景深進場 Timeline
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      tl.from('[data-hero-badge]', { opacity: 0, y: -14, duration: 0.45 })
-        .from('[data-hero-title]', { opacity: 0, y: 26, duration: 0.65 }, '-=0.2')
-        .from('[data-hero-copy]', { opacity: 0, y: 18, duration: 0.5 }, '-=0.35')
-        .from('[data-hero-cta]', { opacity: 0, y: 16, stagger: 0.08, duration: 0.45 }, '-=0.3')
-        .from('[data-hero-stat]', { opacity: 0, y: 14, stagger: 0.06, duration: 0.4 }, '-=0.25')
-        .from(
-          '[data-hero-visual]',
-          { opacity: 0, scale: 0.9, rotateY: -12, duration: 0.85, ease: 'back.out(1.2)' },
-          '-=0.75',
-        );
+      tl.from('[data-parallax-layer]', {
+        opacity: 0,
+        scale: 1.06,
+        duration: 0.9,
+        stagger: 0.07,
+        clearProps: 'opacity,scale',
+      })
+        .from('[data-hero-badge]', { opacity: 0, y: -14, duration: 0.45 }, '-=0.6')
+        .from('[data-hero-title]', { opacity: 0, y: 24, duration: 0.6 }, '-=0.35')
+        .from('[data-hero-copy]', { opacity: 0, y: 16, duration: 0.48 }, '-=0.35')
+        .from('[data-hero-cta]', { opacity: 0, y: 14, stagger: 0.08, duration: 0.42 }, '-=0.3')
+        .from('[data-hero-stat]', { opacity: 0, y: 12, stagger: 0.06, duration: 0.38 }, '-=0.25');
     }, stage);
   });
 
   onBeforeUnmount(() => {
+    controllers = [];
     ctx?.revert();
     ctx = null;
   });

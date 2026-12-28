@@ -1,13 +1,23 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('桌遊收藏總覽關鍵互動路徑（E2E）', () => {
-  test('載入首頁漫威主視覺、三大預設收合區塊、搜尋篩選、切換檢視與開啟玩法指南彈窗', async ({
+  test('載入首頁桌遊圖書館 7 層視差主視覺、三大預設收合區塊、搜尋篩選、切換檢視與開啟玩法指南彈窗', async ({
     page,
   }) => {
     await page.goto('/');
 
     await expect(page.getByRole('heading', { name: 'Howard 的桌遊收藏總覽' })).toBeVisible();
-    await expect(page.getByText('桌遊典藏宇宙')).toBeVisible();
+    await expect(page.getByText('典藏桌遊圖書館')).toBeVisible();
+    const heroStage = page.getByTestId('library-hero-stage');
+    await expect(heroStage.locator('[data-parallax-layer]')).toHaveCount(7);
+
+    // 模擬滑鼠在主視覺舞台上下左右移動觸發 GSAP 多層視差
+    const box = await heroStage.boundingBox();
+    if (box) {
+      await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.3);
+      await page.mouse.move(box.x + box.width * 0.78, box.y + box.height * 0.72);
+    }
+
     await expect(page.locator('#gameTotal')).toHaveText('55');
 
     // 確認三大資訊區塊預設為收合狀態，點開後可見內容
