@@ -18,7 +18,7 @@ const route = useRoute();
 const isCompactHero = computed(() => route.name !== 'collection');
 
 const isRouteLoading = ref(true);
-const loadingLabel = ref('正在開啟生命樹圖書館…');
+const loadingLabel = ref('正在開啟桌遊圖書館…');
 let loadingTimer: number | null = null;
 
 const routeLabels: Readonly<Record<string, string>> = {
@@ -38,7 +38,7 @@ const clearLoadingTimer = () => {
 const triggerLoader = (path: string, initial = false) => {
   clearLoadingTimer();
   loadingLabel.value = initial
-    ? (routeLabels[path] ?? '正在開啟生命樹圖書館…')
+    ? (routeLabels[path] ?? '正在開啟桌遊圖書館…')
     : (routeLabels[path] ?? '正在切換頁面…');
   isRouteLoading.value = true;
   loadingTimer = window.setTimeout(() => {

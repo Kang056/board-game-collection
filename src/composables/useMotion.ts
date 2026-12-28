@@ -141,18 +141,27 @@ interface ParallaxLayerController {
   readonly moveX: gsap.QuickToFunc;
   readonly moveY: gsap.QuickToFunc;
   readonly rotateZ: gsap.QuickToFunc;
+  readonly scaleTo: gsap.QuickToFunc | null;
   readonly rangeX: number;
   readonly rangeY: number;
   readonly rangeRotate: number;
+  readonly rangeScale: number;
+}
+
+interface SpotlightController {
+  readonly moveX: gsap.QuickToFunc;
+  readonly moveY: gsap.QuickToFunc;
+  readonly fadeTo: gsap.QuickToFunc;
 }
 
 /**
- * Layer 2：多圖層（5–10 層）桌遊圖書館 GSAP 滑鼠上下左右視差引擎
- * 使用 gsap.quickTo 驅動各層獨立 X/Y/旋轉位移，避免與子層 CSS 動畫衝突
+ * Layer 2：多圖層（8–10 層）生命樹桌遊圖書館 GSAP 滑鼠立體視差與探燈光影引擎
+ * 使用 gsap.quickTo 驅動各層獨立 X/Y/旋轉/微縮放位移與滑鼠提燈光暈，避免與子層 CSS 動畫衝突
  */
 export function useMultiLayerHeroMotion(stageRef: Ref<HTMLElement | null>) {
   let ctx: gsap.Context | null = null;
   let controllers: ParallaxLayerController[] = [];
+  let spotlight: SpotlightController | null = null;
 
   const handlePointerMove = (event: MouseEvent) => {
     if (isReducedMotion() || controllers.length === 0) {
@@ -164,16 +173,30 @@ export function useMultiLayerHeroMotion(stageRef: Ref<HTMLElement | null>) {
     }
 
     const rect = stage.getBoundingClientRect();
-    // 歸一化座標至 [-1, 1]，滑鼠上下左右移動皆精準對應各層位移
+    if (rect.width <= 0 || rect.height <= 0) {
+      return;
+    }
+
+    // 歸一化座標至 [-1, 1]，滑鼠上下左右移動皆精準對應各層景深位移
     const normX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
     const normY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+    const radialIntensity = Math.min(1, Math.hypot(normX, normY) * 0.72);
 
     for (const layer of controllers) {
       layer.moveX(normX * layer.rangeX);
       layer.moveY(normY * layer.rangeY);
       if (layer.rangeRotate !== 0) {
-        layer.rotateZ(normX * layer.rangeRotate);
+        layer.rotateZ(normX * layer.rangeRotate - normY * (layer.rangeRotate * 0.35));
       }
+      if (layer.scaleTo && layer.rangeScale !== 0) {
+        layer.scaleTo(1 + radialIntensity * layer.rangeScale);
+      }
+    }
+
+    if (spotlight) {
+      spotlight.moveX(event.clientX - rect.left);
+      spotlight.moveY(event.clientY - rect.top);
+      spotlight.fadeTo(0.85);
     }
   };
 
@@ -187,6 +210,12 @@ export function useMultiLayerHeroMotion(stageRef: Ref<HTMLElement | null>) {
       if (layer.rangeRotate !== 0) {
         layer.rotateZ(0);
       }
+      if (layer.scaleTo && layer.rangeScale !== 0) {
+        layer.scaleTo(1);
+      }
+    }
+    if (spotlight) {
+      spotlight.fadeTo(0);
     }
   };
 
@@ -202,36 +231,53 @@ export function useMultiLayerHeroMotion(stageRef: Ref<HTMLElement | null>) {
         const rangeX = Number(el.dataset.parallaxX ?? '24');
         const rangeY = Number(el.dataset.parallaxY ?? '16');
         const rangeRotate = Number(el.dataset.parallaxRotate ?? '0');
+        const rangeScale = Number(el.dataset.parallaxScale ?? '0');
         const duration = Number(el.dataset.parallaxDuration ?? '0.65');
 
         return {
           moveX: gsap.quickTo(el, 'x', { duration, ease: 'power3.out' }),
           moveY: gsap.quickTo(el, 'y', { duration, ease: 'power3.out' }),
-          rotateZ: gsap.quickTo(el, 'rotation', { duration: duration + 0.1, ease: 'power3.out' }),
+          rotateZ: gsap.quickTo(el, 'rotation', { duration: duration + 0.12, ease: 'power3.out' }),
+          scaleTo:
+            rangeScale !== 0
+              ? gsap.quickTo(el, 'scale', { duration: duration + 0.15, ease: 'power3.out' })
+              : null,
           rangeX,
           rangeY,
           rangeRotate,
+          rangeScale,
         };
       });
+
+      const spotlightEl = stage.querySelector<HTMLElement>('[data-hero-spotlight]');
+      if (spotlightEl) {
+        gsap.set(spotlightEl, { xPercent: -50, yPercent: -50, opacity: 0 });
+        spotlight = {
+          moveX: gsap.quickTo(spotlightEl, 'x', { duration: 0.42, ease: 'power3.out' }),
+          moveY: gsap.quickTo(spotlightEl, 'y', { duration: 0.42, ease: 'power3.out' }),
+          fadeTo: gsap.quickTo(spotlightEl, 'opacity', { duration: 0.38, ease: 'power2.out' }),
+        };
+      }
 
       // 開場多圖層景深進場 Timeline
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
       tl.from('[data-parallax-layer]', {
         opacity: 0,
-        scale: 1.06,
-        duration: 0.9,
-        stagger: 0.07,
+        scale: 1.07,
+        duration: 0.95,
+        stagger: 0.055,
         clearProps: 'opacity,scale',
       })
-        .from('[data-hero-title]', { opacity: 0, y: 24, duration: 0.6 }, '-=0.55')
-        .from('[data-hero-copy]', { opacity: 0, y: 16, duration: 0.48 }, '-=0.35')
-        .from('[data-hero-cta]', { opacity: 0, y: 14, stagger: 0.08, duration: 0.42 }, '-=0.3')
+        .from('[data-hero-title]', { opacity: 0, y: 24, duration: 0.6 }, '-=0.6')
+        .from('[data-hero-copy]', { opacity: 0, y: 16, duration: 0.48 }, '-=0.38')
+        .from('[data-hero-cta]', { opacity: 0, y: 14, stagger: 0.08, duration: 0.42 }, '-=0.32')
         .from('[data-hero-stat]', { opacity: 0, y: 12, stagger: 0.06, duration: 0.38 }, '-=0.25');
     }, stage);
   });
 
   onBeforeUnmount(() => {
     controllers = [];
+    spotlight = null;
     ctx?.revert();
     ctx = null;
   });

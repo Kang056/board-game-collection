@@ -1,12 +1,12 @@
-# 生命樹圖書館（Board Game Collection）
+# 桌遊圖書館（Board Game Collection）
 
-以 **Vue 3 + TypeScript + Tailwind CSS v4 + GSAP 3** 打造的「生命樹圖書館」靜態單頁應用（SPA），將個人桌遊收藏、BoardGameGeek（BGG）統計指標、發售／購入價格明細、本機個人收藏清單與原創繁體中文玩法指南整合於深邃古森翡翠綠 × 暖金樹脈的典藏介面。
+以 **Vue 3 + TypeScript + Tailwind CSS v4 + GSAP 3** 打造的「桌遊圖書館」靜態單頁應用（SPA），將個人桌遊收藏、BoardGameGeek（BGG）統計指標、發售／購入價格明細、本機個人收藏清單與原創繁體中文玩法指南整合於生命樹主題（深邃古森翡翠綠 × 暖金樹脈）的典藏介面。
 
 - **線上網址（GitHub Pages）**：[https://kang056.github.io/board-game-collection/](https://kang056.github.io/board-game-collection/)
 - **收錄範圍（共 55 款主遊戲／獨立系列）**：完整收錄 55 款桌遊與對應 BGG 條目、**55 張本地靜態封面圖檔**（`public/img/covers/bgg-{id}.jpg`），並將 5 個同系列擴充／戰役大擴／英雄包合輯（如《漫威傳奇再起》7 項、《詭鎮奇談 2026 版》6 項、《王國興亡錄》5 項等）整合於對應主遊戲卡片明細與價格加總（發售價合計 **NT\$96,069**、購入價合計 **NT\$85,211**）。
 - **視覺與系統一致性**：
   - 依 [`docs/DESIGN_SYSTEM.md`](./docs/DESIGN_SYSTEM.md) 建立 **生命樹圖書館（深邃古森翡翠綠 × 暖金樹脈）** 設計系統：集中管理於 `src/styles/tokens.css` 的 Tailwind CSS v4 `@theme` 語義色彩 Tokens（古森夜幕底 `#070d0a`、葉脈翠綠 `#7fd8a8`、暖金樹脈 `#f2c66d`、評分翡翠 `#2db573`）、`tabular-nums` 等寬數字對齊、`@fontsource/noto-serif-tc` 離線典藏字型、生命樹品牌 Logo，以及共用 `Base*` 與領域元件庫。
-  - 導入 **GSAP 3 + ScrollTrigger** 動效系統：首頁打造 **7 層「生命樹圖書館」獨立視差主視覺舞台**（遠景古森生命樹藏書閣、翠綠樹冠與暖金樹脈光柱、纏繞金脈之實木桌遊長桌、懸浮翡翠琥珀多面骰與黃銅沙漏、木質米寶與燙金生命樹卡牌、星盤幾何光環與最前景金色光孢），隨滑鼠上下左右平滑立體位移；搭配全站捲動進場、點擊光環波紋、2 秒頁籤 Loading 特效（全面尊重 `prefers-reduced-motion: reduce`）與獨立列印樣式（`src/styles/print.css`）。
+  - 導入 **GSAP 3 + ScrollTrigger** 動效系統：首頁打造 **10 層「生命樹桌遊圖書館」獨立視差主視覺舞台**（遠景古森生命樹環形藏書聖殿、翡翠樹冠與暖金聖光光柱、右側盤旋金脈樹幹書閣、古森翡翠光霧、樹根托起之雕花桌遊長桌、懸浮翡翠琥珀多面骰與生命樹沙漏、生命樹燙金卡牌與木質米寶、垂掛古森精靈提燈與金脈樹葉、六角年輪星盤與四角藤葉框景、最前景微距光孢與滑鼠即時提燈聚光），隨滑鼠上下左右平滑立體位移與微幅縮放；搭配全站捲動進場、點擊光環波紋、2 秒頁籤 Loading 特效（全面尊重 `prefers-reduced-motion: reduce`）與獨立列印樣式（`src/styles/print.css`）。
 
 ---
 

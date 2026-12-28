@@ -61,4 +61,19 @@ describe('桌遊收藏資料完整性契約（data-integrity）', () => {
     expect(waterdeep?.en).toBe('Lords of Waterdeep');
     expect(waterdeep?.bundleParts?.length).toBeGreaterThanOrEqual(2);
   });
+
+  it('生命樹主視覺多圖層本地靜態圖檔皆真實存在且非空', () => {
+    const heroAssets = [
+      'img/hero/tol-layer-01-sanctuary.jpg',
+      'img/hero/tol-layer-03-bookshelves.jpg',
+      'img/hero/tol-layer-05-table.jpg',
+      'img/hero/tol-layer-06-dice.jpg',
+      'img/hero/tol-layer-07-cards.jpg',
+    ];
+    for (const asset of heroAssets) {
+      const absPath = path.join(PUBLIC_DIR, asset);
+      expect(fs.existsSync(absPath), `缺少主視覺圖檔：${asset}`).toBe(true);
+      expect(fs.statSync(absPath).size, `主視覺圖檔為空：${asset}`).toBeGreaterThan(0);
+    }
+  });
 });

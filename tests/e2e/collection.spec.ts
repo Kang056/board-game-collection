@@ -1,32 +1,33 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('生命樹圖書館關鍵互動路徑（E2E）', () => {
-  test('載入首頁生命樹圖書館 7 層視差主視覺、三大預設收合區塊、預設年份排序、搜尋篩選、切換檢視與開啟玩法指南彈窗', async ({
+test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
+  test('載入首頁生命樹主題 10 層視差主視覺、三大預設收合區塊、預設年份排序、搜尋篩選、切換檢視與開啟玩法指南彈窗', async ({
     page,
   }) => {
     await page.goto('/');
 
-    // 驗證初次載入頁面時顯示 4 層生命樹圖書館 Loading 特效，並於 2 秒後自動消失
+    // 驗證初次載入頁面時顯示 4 層桌遊圖書館 Loading 特效，並於 2 秒後自動消失
     const loader = page.getByTestId('route-loader');
     await expect(loader).toBeVisible();
     await expect(loader.locator('[data-loader-layer]')).toHaveCount(4);
     await expect(loader).toBeHidden({ timeout: 4500 });
 
-    await expect(page).toHaveTitle('生命樹圖書館');
+    await expect(page).toHaveTitle('桌遊圖書館');
 
     const heroStage = page.getByTestId('library-hero-stage');
     await expect(heroStage).toBeVisible();
-    await expect(heroStage.getByRole('img', { name: '生命樹圖書館 Logo' })).toBeVisible();
+    await expect(heroStage.getByRole('img', { name: '桌遊圖書館 Logo' })).toBeVisible();
     await expect(heroStage.getByRole('navigation', { name: '主要導覽' })).toBeVisible();
-    await expect(heroStage.getByRole('heading', { level: 1 })).toHaveText('生命樹圖書館');
-    await expect(heroStage.locator('[data-parallax-layer]')).toHaveCount(7);
+    await expect(heroStage.getByRole('heading', { level: 1 })).toHaveText('桌遊圖書館');
+    await expect(heroStage.locator('[data-parallax-layer]')).toHaveCount(10);
 
-    // 模擬滑鼠在主視覺舞台上下左右移動觸發 GSAP 多層視差
+    // 模擬滑鼠在主視覺舞台上下左右移動觸發 GSAP 10 層立體視差與提燈聚光
     const box = await heroStage.boundingBox();
     if (box) {
       await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.3);
       await page.mouse.move(box.x + box.width * 0.78, box.y + box.height * 0.72);
     }
+    await expect(heroStage.locator('[data-hero-spotlight]')).toBeAttached();
 
     await expect(page.locator('#gameTotal')).toHaveText('55');
 
@@ -177,7 +178,7 @@ test.describe('生命樹圖書館關鍵互動路徑（E2E）', () => {
 
     const mainNav = page.getByRole('navigation', { name: '主要導覽' });
 
-    // 切換至繁中玩法指南，驗證 4 層生命樹圖書館 Loading 出現後於 2 秒後自動消失
+    // 切換至繁中玩法指南，驗證 4 層桌遊圖書館 Loading 出現後於 2 秒後自動消失
     await mainNav.getByRole('link', { name: '繁中玩法指南' }).click();
     await expect(loader).toBeVisible();
     await expect(loader.locator('[data-loader-layer]')).toHaveCount(4);
