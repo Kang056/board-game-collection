@@ -12,9 +12,11 @@ test.describe('桌遊收藏總覽關鍵互動路徑（E2E）', () => {
     await expect(loader.locator('[data-loader-layer]')).toHaveCount(4);
     await expect(loader).toBeHidden({ timeout: 4500 });
 
-    await expect(page.getByRole('heading', { name: 'Howard 的桌遊收藏總覽' })).toBeVisible();
-    await expect(page.getByText('典藏桌遊圖書館')).toBeVisible();
     const heroStage = page.getByTestId('library-hero-stage');
+    await expect(heroStage).toBeVisible();
+    await expect(heroStage.getByRole('img', { name: 'Howard 的桌遊收藏總覽 Logo' })).toBeVisible();
+    await expect(heroStage.getByRole('navigation', { name: '主要導覽' })).toBeVisible();
+    await expect(heroStage.getByText('典藏桌遊圖書館')).toBeVisible();
     await expect(heroStage.locator('[data-parallax-layer]')).toHaveCount(7);
 
     // 模擬滑鼠在主視覺舞台上下左右移動觸發 GSAP 多層視差
