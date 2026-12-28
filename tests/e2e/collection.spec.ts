@@ -194,4 +194,34 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
     await expect(page.getByText('BGG 評分區間分布')).toBeVisible();
     await expect(page.getByText('NT$96,069')).toBeVisible();
   });
+
+  test('捲動頁面觸發卡片四面八方 GSAP 插入與文字上方淡入，且不產生水平捲軸溢位', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const loader = page.getByTestId('route-loader');
+    await expect(loader).toBeHidden({ timeout: 4500 });
+
+    const cards = page.locator('section[aria-label="桌遊卡片列表"] article[data-animate]');
+    await expect(cards).toHaveCount(55);
+
+    // 確認卡片內包含文字上方插入與柔和淡入標記
+    const firstCard = cards.first();
+    expect(await firstCard.locator('[data-animate-text]').count()).toBeGreaterThanOrEqual(4);
+    expect(await firstCard.locator('[data-animate-fade]').count()).toBeGreaterThanOrEqual(3);
+
+    // 捲動至中段卡片並驗證 GSAP ScrollTrigger 觸發後完全顯示且無水平捲軸溢位
+    const tenthCard = cards.nth(9);
+    await tenthCard.scrollIntoViewIfNeeded();
+    await expect(tenthCard).toHaveCSS('opacity', '1', { timeout: 3000 });
+    await expect(tenthCard.locator('[data-animate-text]').first()).toHaveCSS('opacity', '1', {
+      timeout: 3000,
+    });
+
+    const hasHorizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(hasHorizontalOverflow).toBe(false);
+  });
 });
