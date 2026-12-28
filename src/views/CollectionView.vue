@@ -26,7 +26,10 @@ const {
 } = useCollectionFilter();
 
 const containerRef = ref<HTMLElement | null>(null);
-useStaggerEntrance(containerRef, '[data-animate]');
+useStaggerEntrance(containerRef, '[data-animate]', () => [
+  filteredGames.value.map((game) => game.id).join(','),
+  filters.view,
+]);
 
 const handleExportCsv = () => {
   downloadCollectionCsv(filteredGames.value, lastUpdated);
