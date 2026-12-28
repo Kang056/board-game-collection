@@ -1,13 +1,22 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue';
 
+/** 生命樹主視覺向量疊層種類（對應 Layer 2 樹冠聖光、Layer 8 精靈提燈、Layer 9 星盤框景） */
 type ArtworkVariant = 'canopy' | 'lanterns' | 'astrolabe-foliage';
 
+/**
+ * 生命樹桌遊圖書館向量視差藝術疊層
+ * 全數使用 src/styles/tokens.css 公共 CSS 變數與 motion.css 公共動畫類別，
+ * 零硬編碼色票、零 HTML inline style，且不採用高耗能 SVG 模糊濾鏡以確保 60fps。
+ */
 defineProps<{
+  /** 欲渲染的圖層類型 */
   variant: ArtworkVariant;
+  /** 是否為子頁面精簡橫幅模式 */
   compact?: boolean;
 }>();
 
+/** 產生每實例唯一漸層 ID，避免同頁面多個 SVG 定義衝突 */
 const uid = useId();
 const ids = computed(() => ({
   beamGold: `tol-beam-gold-${uid}`,
@@ -33,23 +42,23 @@ const ids = computed(() => ({
   >
     <defs>
       <linearGradient :id="ids.beamGold" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#f3ce6c" stop-opacity="0" />
-        <stop offset="32%" stop-color="#f3ce6c" stop-opacity="0.14" />
-        <stop offset="50%" stop-color="#f3ce6c" stop-opacity="0.28" />
-        <stop offset="68%" stop-color="#7fd8a8" stop-opacity="0.12" />
-        <stop offset="100%" stop-color="#7fd8a8" stop-opacity="0" />
+        <stop offset="0%" stop-color="var(--color-accent-hero-gold)" stop-opacity="0" />
+        <stop offset="32%" stop-color="var(--color-accent-hero-gold)" stop-opacity="0.14" />
+        <stop offset="50%" stop-color="var(--color-accent-hero-gold)" stop-opacity="0.28" />
+        <stop offset="68%" stop-color="var(--color-accent-primary)" stop-opacity="0.12" />
+        <stop offset="100%" stop-color="var(--color-accent-primary)" stop-opacity="0" />
       </linearGradient>
       <linearGradient :id="ids.beamJade" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#7fd8a8" stop-opacity="0" />
-        <stop offset="35%" stop-color="#7fd8a8" stop-opacity="0.1" />
-        <stop offset="50%" stop-color="#7fd8a8" stop-opacity="0.22" />
-        <stop offset="65%" stop-color="#2db573" stop-opacity="0.09" />
-        <stop offset="100%" stop-color="#2db573" stop-opacity="0" />
+        <stop offset="0%" stop-color="var(--color-accent-primary)" stop-opacity="0" />
+        <stop offset="35%" stop-color="var(--color-accent-primary)" stop-opacity="0.1" />
+        <stop offset="50%" stop-color="var(--color-accent-primary)" stop-opacity="0.22" />
+        <stop offset="65%" stop-color="var(--color-accent-score)" stop-opacity="0.09" />
+        <stop offset="100%" stop-color="var(--color-accent-score)" stop-opacity="0" />
       </linearGradient>
       <radialGradient :id="ids.canopyHalo" cx="50%" cy="30%" r="55%">
-        <stop offset="0%" stop-color="#f3ce6c" stop-opacity="0.3" />
-        <stop offset="45%" stop-color="#2db573" stop-opacity="0.16" />
-        <stop offset="100%" stop-color="#070d0a" stop-opacity="0" />
+        <stop offset="0%" stop-color="var(--color-accent-hero-gold)" stop-opacity="0.3" />
+        <stop offset="45%" stop-color="var(--color-accent-score)" stop-opacity="0.16" />
+        <stop offset="100%" stop-color="var(--color-surface-canvas)" stop-opacity="0" />
       </radialGradient>
     </defs>
 
@@ -84,7 +93,7 @@ const ids = computed(() => ({
     <!-- 細緻垂墜微光樹藤光絲 -->
     <path
       d="M785 28 C775 102 792 164 780 232 M1055 20 C1066 96 1044 176 1056 254 M1318 42 C1306 112 1324 184 1310 264"
-      stroke="#7fd8a8"
+      stroke="var(--color-accent-primary)"
       stroke-opacity="0.28"
       stroke-width="1.4"
       stroke-dasharray="2 7"
@@ -103,26 +112,26 @@ const ids = computed(() => ({
   >
     <defs>
       <radialGradient :id="ids.lanternHalo" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#f3ce6c" stop-opacity="0.88" />
-        <stop offset="32%" stop-color="#f09a43" stop-opacity="0.42" />
-        <stop offset="68%" stop-color="#2db573" stop-opacity="0.14" />
-        <stop offset="100%" stop-color="#070d0a" stop-opacity="0" />
+        <stop offset="0%" stop-color="var(--color-accent-hero-gold)" stop-opacity="0.88" />
+        <stop offset="32%" stop-color="var(--color-accent-warm)" stop-opacity="0.42" />
+        <stop offset="68%" stop-color="var(--color-accent-score)" stop-opacity="0.14" />
+        <stop offset="100%" stop-color="var(--color-surface-canvas)" stop-opacity="0" />
       </radialGradient>
       <linearGradient :id="ids.brassGold" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#f3ce6c" />
-        <stop offset="55%" stop-color="#f09a43" />
-        <stop offset="100%" stop-color="#7fd8a8" />
+        <stop offset="0%" stop-color="var(--color-accent-hero-gold)" />
+        <stop offset="55%" stop-color="var(--color-accent-warm)" />
+        <stop offset="100%" stop-color="var(--color-accent-primary)" />
       </linearGradient>
     </defs>
 
-    <!-- 中右上方主精靈提燈（內層單獨溫柔搖曳） -->
-    <g class="animate-hero-lantern" style="transform-origin: 960px 0px">
+    <!-- 中右上方主精靈提燈（透過公共 .hero-lantern-primary 驅動搖曳） -->
+    <g class="animate-hero-lantern hero-lantern-primary">
       <line
         x1="960"
         y1="0"
         x2="960"
         y2="112"
-        stroke="#f2c66d"
+        stroke="var(--color-accent-price)"
         stroke-opacity="0.52"
         stroke-width="1.6"
       />
@@ -134,41 +143,56 @@ const ids = computed(() => ({
       />
       <path
         d="M946 122 L974 122 L979 162 L960 176 L941 162 Z"
-        fill="#f3ce6c"
+        fill="var(--color-accent-hero-gold)"
         fill-opacity="0.22"
         :stroke="`url(#${ids.brassGold})`"
         stroke-width="2"
       />
-      <ellipse cx="960" cy="148" rx="9" ry="13" fill="#f3ce6c" opacity="0.92" />
-      <circle cx="960" cy="148" r="4" fill="#f1f5f0" />
-      <path d="M960 176 L960 190" stroke="#f2c66d" stroke-opacity="0.7" stroke-width="1.5" />
-      <circle cx="960" cy="193" r="3" fill="#7fd8a8" />
+      <ellipse
+        cx="960"
+        cy="148"
+        rx="9"
+        ry="13"
+        fill="var(--color-accent-hero-gold)"
+        opacity="0.92"
+      />
+      <circle cx="960" cy="148" r="4" fill="var(--color-text-primary)" />
+      <path
+        d="M960 176 L960 190"
+        stroke="var(--color-accent-price)"
+        stroke-opacity="0.7"
+        stroke-width="1.5"
+      />
+      <circle cx="960" cy="193" r="3" fill="var(--color-accent-primary)" />
     </g>
 
-    <!-- 遠偏中左次提燈（僅非精簡模式顯示，增加雙燈景深） -->
-    <g
-      v-if="!compact"
-      class="animate-hero-lantern"
-      style="transform-origin: 735px 0px; animation-delay: -2.4s"
-    >
+    <!-- 遠偏中左次提燈（僅首頁顯示，透過公共 .hero-lantern-secondary 錯位搖曳） -->
+    <g v-if="!compact" class="animate-hero-lantern hero-lantern-secondary">
       <line
         x1="735"
         y1="0"
         x2="735"
         y2="76"
-        stroke="#7fd8a8"
+        stroke="var(--color-accent-primary)"
         stroke-opacity="0.38"
         stroke-width="1.2"
       />
       <circle cx="735" cy="108" r="64" :fill="`url(#${ids.lanternHalo})`" opacity="0.75" />
       <path
         d="M725 82 L745 82 L748 110 L735 120 L722 110 Z"
-        fill="#f2c66d"
+        fill="var(--color-accent-price)"
         fill-opacity="0.2"
         :stroke="`url(#${ids.brassGold})`"
         stroke-width="1.6"
       />
-      <ellipse cx="735" cy="101" rx="6" ry="9" fill="#f3ce6c" opacity="0.86" />
+      <ellipse
+        cx="735"
+        cy="101"
+        rx="6"
+        ry="9"
+        fill="var(--color-accent-hero-gold)"
+        opacity="0.86"
+      />
     </g>
 
     <!-- 漂浮中的發光金脈翡翠樹葉 -->
@@ -176,42 +200,42 @@ const ids = computed(() => ({
       <g transform="translate(835 245) rotate(-26)">
         <path
           d="M0 10 C12 -4 30 -4 42 10 C30 22 12 22 0 10 Z"
-          fill="#2db573"
+          fill="var(--color-accent-score)"
           fill-opacity="0.58"
-          stroke="#7fd8a8"
+          stroke="var(--color-accent-primary)"
           stroke-width="1.2"
         />
-        <path d="M4 10 L38 10" stroke="#f3ce6c" stroke-width="1.1" />
+        <path d="M4 10 L38 10" stroke="var(--color-accent-hero-gold)" stroke-width="1.1" />
       </g>
       <g transform="translate(1078 330) rotate(22)">
         <path
           d="M0 9 C11 -3 28 -3 38 9 C28 20 11 20 0 9 Z"
-          fill="#7fd8a8"
+          fill="var(--color-accent-primary)"
           fill-opacity="0.44"
-          stroke="#f2c66d"
+          stroke="var(--color-accent-price)"
           stroke-width="1.2"
         />
-        <path d="M3 9 L34 9" stroke="#f3ce6c" stroke-width="1" />
+        <path d="M3 9 L34 9" stroke="var(--color-accent-hero-gold)" stroke-width="1" />
       </g>
       <g v-if="!compact" transform="translate(595 435) rotate(-18)">
         <path
           d="M0 8 C9 -3 22 -3 32 8 C22 18 9 18 0 8 Z"
-          fill="#2ea86f"
+          fill="var(--color-accent-hero-emerald)"
           fill-opacity="0.5"
-          stroke="#7fd8a8"
+          stroke="var(--color-accent-primary)"
           stroke-width="1"
         />
-        <path d="M3 8 L28 8" stroke="#f2c66d" stroke-width="0.9" />
+        <path d="M3 8 L28 8" stroke="var(--color-accent-price)" stroke-width="0.9" />
       </g>
       <g v-if="!compact" transform="translate(1165 182) rotate(36)">
         <path
           d="M0 7 C8 -2 20 -2 28 7 C20 15 8 15 0 7 Z"
-          fill="#f2c66d"
+          fill="var(--color-accent-price)"
           fill-opacity="0.45"
-          stroke="#f3ce6c"
+          stroke="var(--color-accent-hero-gold)"
           stroke-width="1"
         />
-        <path d="M2 7 L25 7" stroke="#f1f5f0" stroke-width="0.8" />
+        <path d="M2 7 L25 7" stroke="var(--color-text-primary)" stroke-width="0.8" />
       </g>
     </g>
   </svg>
@@ -227,19 +251,19 @@ const ids = computed(() => ({
   >
     <defs>
       <linearGradient :id="ids.ringGold" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#f2c66d" stop-opacity="0.44" />
-        <stop offset="50%" stop-color="#7fd8a8" stop-opacity="0.26" />
-        <stop offset="100%" stop-color="#2db573" stop-opacity="0.08" />
+        <stop offset="0%" stop-color="var(--color-accent-price)" stop-opacity="0.44" />
+        <stop offset="50%" stop-color="var(--color-accent-primary)" stop-opacity="0.26" />
+        <stop offset="100%" stop-color="var(--color-accent-score)" stop-opacity="0.08" />
       </linearGradient>
       <linearGradient :id="ids.leafDeep" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#070d0a" stop-opacity="0.82" />
-        <stop offset="68%" stop-color="#142d20" stop-opacity="0.56" />
-        <stop offset="100%" stop-color="#2db573" stop-opacity="0" />
+        <stop offset="0%" stop-color="var(--color-surface-canvas)" stop-opacity="0.82" />
+        <stop offset="68%" stop-color="var(--color-surface-header-start)" stop-opacity="0.56" />
+        <stop offset="100%" stop-color="var(--color-accent-score)" stop-opacity="0" />
       </linearGradient>
       <linearGradient :id="ids.leafSoft" x1="1" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#070d0a" stop-opacity="0.82" />
-        <stop offset="68%" stop-color="#142d20" stop-opacity="0.56" />
-        <stop offset="100%" stop-color="#2db573" stop-opacity="0" />
+        <stop offset="0%" stop-color="var(--color-surface-canvas)" stop-opacity="0.82" />
+        <stop offset="68%" stop-color="var(--color-surface-header-start)" stop-opacity="0.56" />
+        <stop offset="100%" stop-color="var(--color-accent-score)" stop-opacity="0" />
       </linearGradient>
     </defs>
 

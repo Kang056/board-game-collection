@@ -141,16 +141,14 @@ onBeforeUnmount(() => {
     :data-nav-visible="isHeaderVisible || isDrawerOpen ? 'true' : 'false'"
     :data-nav-scrolled="isScrolled ? 'true' : 'false'"
     :class="[
-      'no-print fixed inset-x-0 top-0 z-40 h-16 transition-all duration-300 ease-out',
+      'no-print ds-top-nav',
       isHeaderVisible || isDrawerOpen
         ? 'pointer-events-auto translate-y-0 opacity-100'
         : 'pointer-events-none -translate-y-full opacity-0',
-      isScrolled
-        ? 'border-border-accent/60 bg-surface-canvas/92 border-b shadow-lg backdrop-blur-md'
-        : 'from-surface-canvas/72 border-b border-transparent bg-gradient-to-b to-transparent',
+      isScrolled ? 'ds-top-nav-scrolled' : 'ds-top-nav-hero',
     ]"
   >
-    <div class="mx-auto flex h-full max-w-[1430px] items-center justify-between gap-3 px-4 md:px-6">
+    <div class="ds-container flex h-full items-center justify-between gap-3">
       <!-- 品牌 Logo 與網站名稱 -->
       <RouterLink
         to="/"
@@ -179,10 +177,8 @@ onBeforeUnmount(() => {
             :to="item.to"
             data-gsap-btn
             :class="[
-              'sheen-overlay inline-flex min-h-10 items-center gap-1.5 rounded-md border px-3.5 py-2 text-sm font-medium no-underline backdrop-blur-sm transition-colors hover:no-underline',
-              route.name === item.name
-                ? 'border-accent-primary bg-surface-active/90 text-text-primary shadow-md'
-                : 'border-border-strong/90 bg-surface-panel/80 text-text-secondary hover:border-accent-primary hover:text-text-primary',
+              'sheen-overlay ds-nav-link',
+              route.name === item.name ? 'ds-nav-link-active shadow-md' : '',
             ]"
           >
             <span>{{ item.label }}</span>
@@ -190,10 +186,8 @@ onBeforeUnmount(() => {
               v-if="item.name === 'favorites'"
               data-testid="nav-favorites-count"
               :class="[
-                'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] leading-none font-bold tabular-nums',
-                favoriteCount > 0
-                  ? 'bg-accent-price text-surface-canvas'
-                  : 'bg-surface-elevated text-text-muted',
+                'ds-count-badge',
+                favoriteCount > 0 ? 'ds-count-badge-active' : 'ds-count-badge-muted',
               ]"
             >
               {{ favoriteCount }}

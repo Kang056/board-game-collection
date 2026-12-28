@@ -6,7 +6,7 @@ defineProps<{
 
 <template>
   <footer
-    class="no-print border-border-default text-text-muted mx-auto mt-10 max-w-[1430px] border-t px-4 py-6 text-xs md:px-6"
+    class="no-print ds-container border-border-default text-text-muted mt-10 border-t py-6 text-xs"
   >
     <p>
       資料與代表圖片來源：BoardGameGeek（最後同步核對日期：{{

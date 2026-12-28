@@ -151,6 +151,15 @@
   animation: hero-lantern-bob 6.2s ease-in-out infinite;
 }
 
+.hero-lantern-primary {
+  transform-origin: 960px 0px;
+}
+
+.hero-lantern-secondary {
+  transform-origin: 735px 0px;
+  animation-delay: -2.4s;
+}
+
 .animate-badge-beacon {
   animation: badge-beacon 2.2s ease-in-out infinite;
 }
@@ -194,13 +203,16 @@
 
 .click-ripple-ring {
   position: fixed;
+  top: 0;
+  left: 0;
   width: 36px;
   height: 36px;
   border-radius: 9999px;
   border: 2px solid var(--color-accent-hero-gold);
   box-shadow: 0 0 14px color-mix(in srgb, var(--color-accent-hero-emerald) 65%, transparent);
   pointer-events: none;
-  z-index: 60;
+  z-index: var(--z-click-ripple);
+  translate: var(--ripple-x, 0px) var(--ripple-y, 0px);
   animation: ripple-burst 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 

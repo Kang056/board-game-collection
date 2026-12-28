@@ -1,0 +1,430 @@
+/**
+ * 全站公共元件語義樣式規範系統（Design System Component Classes）
+ * 統一透過 tokens.css 定義之公共 CSS 變數管理所有表單、卡片、按鈕、徽章、導覽與遮罩規格，
+ * 避免各元件重複手寫零散樣式或 inline style 造成跨頁風格不一致。
+ */
+
+@layer components {
+  /* ---------------------------------------------------------
+     1. 全站骨架與版心容器
+     --------------------------------------------------------- */
+  .ds-page-shell {
+    position: relative;
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+    overflow-x: clip;
+    background-color: var(--color-surface-canvas);
+    color: var(--color-text-primary);
+  }
+
+  .ds-container {
+    margin-inline: auto;
+    width: 100%;
+    max-width: var(--layout-container-max);
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .ds-container {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  /* ---------------------------------------------------------
+     2. 卡片、次級面板、指標格與空狀態
+     --------------------------------------------------------- */
+  .ds-card {
+    border-radius: var(--radius-card);
+    border: 1px solid var(--color-border-default);
+    background-color: var(--color-surface-panel);
+  }
+
+  .ds-card-sm {
+    padding: 1rem;
+  }
+
+  .ds-card-md {
+    padding: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .ds-card-md {
+      padding: 1.5rem;
+    }
+  }
+
+  .ds-panel-subtle {
+    border-radius: var(--radius-panel);
+    border: 1px solid var(--color-border-default);
+    background-color: color-mix(in srgb, var(--color-surface-subtle) 80%, transparent);
+  }
+
+  .ds-stat-tile {
+    border-radius: var(--radius-panel);
+    border: 1px solid var(--color-border-default);
+    background-color: color-mix(in srgb, var(--color-surface-panel) 82%, transparent);
+    padding: 0.625rem 0.875rem;
+    backdrop-filter: blur(4px);
+  }
+
+  .ds-empty-state {
+    border-radius: var(--radius-card);
+    border: 1px dashed var(--color-border-strong);
+    background-color: var(--color-surface-panel);
+    padding: 3rem 1.5rem;
+    text-align: center;
+  }
+
+  /* ---------------------------------------------------------
+     3. 統一按鈕、徽章與表單控制項
+     --------------------------------------------------------- */
+  .ds-btn {
+    display: inline-flex;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: var(--radius-control);
+    border: 1px solid transparent;
+    font-weight: 500;
+    transition:
+      background-color var(--motion-fast) ease,
+      border-color var(--motion-fast) ease,
+      color var(--motion-fast) ease;
+  }
+
+  .ds-btn:focus-visible {
+    outline: 2px solid var(--color-accent-primary);
+    outline-offset: 2px;
+  }
+
+  .ds-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .ds-btn-sm {
+    min-height: 2.25rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .ds-btn-md {
+    min-height: 2.5rem;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+  }
+
+  .ds-btn-default {
+    border-color: var(--color-border-strong);
+    background-color: var(--color-surface-elevated);
+    color: var(--color-text-primary);
+  }
+
+  .ds-btn-default:hover {
+    border-color: var(--color-accent-primary);
+  }
+
+  .ds-btn-primary,
+  .ds-btn-active {
+    border-color: var(--color-accent-primary);
+    background-color: var(--color-surface-active);
+    color: var(--color-text-primary);
+  }
+
+  .ds-btn-primary:hover {
+    background-color: var(--color-surface-table-head);
+  }
+
+  .ds-btn-ghost {
+    border-color: transparent;
+    background-color: transparent;
+    color: var(--color-text-secondary);
+  }
+
+  .ds-btn-ghost:hover {
+    border-color: var(--color-border-default);
+    background-color: var(--color-surface-elevated);
+    color: var(--color-text-primary);
+  }
+
+  .ds-input,
+  .ds-select {
+    min-height: 2.5rem;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--color-border-strong);
+    background-color: var(--color-surface-elevated);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-text-primary);
+    transition: border-color var(--motion-fast) ease;
+  }
+
+  .ds-input::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  .ds-input:focus,
+  .ds-select:focus {
+    border-color: var(--color-accent-primary);
+    outline: none;
+  }
+
+  .ds-badge {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    border-radius: var(--radius-badge);
+    padding: 0.125rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .ds-badge-type {
+    background-color: var(--color-tag-type-bg);
+    color: var(--color-tag-type-text);
+  }
+
+  .ds-badge-mechanic {
+    background-color: var(--color-tag-mech-bg);
+    color: var(--color-tag-mech-text);
+  }
+
+  .ds-badge-main {
+    background-color: var(--color-tag-main-bg);
+    color: var(--color-tag-main-text);
+  }
+
+  .ds-badge-expansion {
+    background-color: var(--color-tag-exp-bg);
+    color: var(--color-tag-exp-text);
+  }
+
+  .ds-badge-accent {
+    background-color: var(--color-surface-active);
+    color: var(--color-text-primary);
+  }
+
+  .ds-badge-danger {
+    background-color: var(--color-status-danger-bg);
+    color: var(--color-status-danger-text);
+  }
+
+  .ds-count-badge {
+    display: inline-flex;
+    min-width: 1.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    padding: 0.125rem 0.375rem;
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-count-badge-active {
+    background-color: var(--color-accent-price);
+    color: var(--color-surface-canvas);
+  }
+
+  .ds-count-badge-muted {
+    background-color: var(--color-surface-elevated);
+    color: var(--color-text-muted);
+  }
+
+  /* ---------------------------------------------------------
+     4. 全站頂部導覽、漢堡抽屜、吸頂篩選列與 Go Top
+     --------------------------------------------------------- */
+  .ds-top-nav {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: var(--z-top-nav);
+    height: var(--layout-top-nav-height);
+    transition:
+      transform var(--motion-base) ease-out,
+      opacity var(--motion-base) ease-out,
+      background-color var(--motion-base) ease,
+      border-color var(--motion-base) ease;
+  }
+
+  .ds-top-nav-scrolled {
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border-accent) 60%, transparent);
+    background-color: color-mix(in srgb, var(--color-surface-canvas) 92%, transparent);
+    box-shadow: 0 10px 28px -12px color-mix(in srgb, var(--color-surface-canvas) 95%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  .ds-top-nav-hero {
+    border-bottom: 1px solid transparent;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-surface-canvas) 74%, transparent),
+      transparent
+    );
+  }
+
+  .ds-nav-link {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: var(--radius-control);
+    border: 1px solid color-mix(in srgb, var(--color-border-strong) 90%, transparent);
+    background-color: color-mix(in srgb, var(--color-surface-panel) 82%, transparent);
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    backdrop-filter: blur(4px);
+    transition:
+      border-color var(--motion-fast) ease,
+      color var(--motion-fast) ease,
+      background-color var(--motion-fast) ease;
+  }
+
+  .ds-nav-link:hover {
+    border-color: var(--color-accent-primary);
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+
+  .ds-nav-link-active {
+    border-color: var(--color-accent-primary);
+    background-color: color-mix(in srgb, var(--color-surface-active) 92%, transparent);
+    color: var(--color-text-primary);
+  }
+
+  .ds-filter-placeholder {
+    min-height: var(--filter-placeholder-height, auto);
+  }
+
+  .ds-filter-bar-pinned {
+    position: fixed;
+    inset-inline: 0;
+    top: var(--layout-top-nav-height);
+    z-index: var(--z-sticky-toolbar);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border-accent) 60%, transparent);
+    background-color: color-mix(in srgb, var(--color-surface-canvas) 94%, transparent);
+    box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--color-surface-canvas) 95%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  /* ---------------------------------------------------------
+     5. 遮罩、進度條、長條圖與互動光效（全 GPU 合成變數驅動）
+     --------------------------------------------------------- */
+  .ds-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: color-mix(in srgb, var(--color-surface-canvas) 85%, transparent);
+    backdrop-filter: blur(4px);
+    overscroll-behavior: none;
+    touch-action: none;
+  }
+
+  .ds-scroll-progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: var(--z-modal);
+    height: 3px;
+    background-color: color-mix(in srgb, var(--color-surface-panel) 60%, transparent);
+    pointer-events: none;
+  }
+
+  .ds-scroll-progress-fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    transform: scaleX(var(--scroll-scale, 0));
+    background: linear-gradient(
+      90deg,
+      var(--color-accent-score) 0%,
+      var(--color-accent-primary) 50%,
+      var(--color-accent-hero-gold) 100%
+    );
+    will-change: transform;
+  }
+
+  .ds-cursor-aura {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--z-sticky-toolbar);
+    height: 18rem;
+    width: 18rem;
+    border-radius: 9999px;
+    opacity: 0.22;
+    filter: blur(48px);
+    pointer-events: none;
+    background: radial-gradient(
+      circle,
+      var(--color-accent-hero-gold) 0%,
+      var(--color-accent-hero-emerald) 45%,
+      transparent 72%
+    );
+    transform: translate3d(
+      calc(var(--cursor-x, -400px) - 50%),
+      calc(var(--cursor-y, -400px) - 50%),
+      0
+    );
+    will-change: transform;
+  }
+
+  .ds-bar-track {
+    height: 0.625rem;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 9999px;
+    background-color: var(--color-surface-subtle);
+  }
+
+  .ds-bar-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 9999px;
+    background-color: var(--color-accent-primary);
+    transform-origin: left center;
+    transform: scaleX(var(--bar-scale, 0.03));
+    transition: transform var(--motion-base) ease-out;
+  }
+
+  .ds-hero-dust {
+    position: absolute;
+    left: var(--dust-left, 50%);
+    top: var(--dust-top, 50%);
+    width: var(--dust-size, 5px);
+    height: var(--dust-size, 5px);
+    opacity: var(--dust-opacity, 0.6);
+    border-radius: 9999px;
+    filter: blur(1px);
+  }
+
+  .ds-ember-seed {
+    left: var(--ember-left, 50%);
+    width: var(--ember-size, 4px);
+    height: var(--ember-size, 4px);
+    animation-duration: var(--ember-duration, 12s);
+    animation-delay: var(--ember-delay, 0s);
+  }
+
+  /* ---------------------------------------------------------
+     6. 虛擬捲軸動態間隔撐開容器（由 CSS 變數精準控制高度）
+     --------------------------------------------------------- */
+  .ds-virtual-list {
+    padding-top: var(--virtual-pad-top, 0px);
+    padding-bottom: var(--virtual-pad-bottom, 0px);
+  }
+
+  .ds-virtual-row {
+    contain: layout style;
+  }
+}

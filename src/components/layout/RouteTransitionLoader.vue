@@ -182,33 +182,33 @@ onBeforeUnmount(() => {
               cx="100"
               cy="100"
               r="92"
-              stroke="#7fd8a8"
+              stroke="var(--color-accent-primary)"
               stroke-opacity="0.28"
               stroke-width="1.5"
               stroke-dasharray="6 10"
             />
             <polygon
               points="100,12 176,56 176,144 100,188 24,144 24,56"
-              stroke="#7fd8a8"
+              stroke="var(--color-accent-primary)"
               stroke-opacity="0.45"
               stroke-width="1.5"
               stroke-linejoin="round"
             />
             <path
               d="M 100 18 A 82 82 0 0 1 171 59"
-              stroke="#7fd8a8"
+              stroke="var(--color-accent-primary)"
               stroke-width="3"
               stroke-linecap="round"
             />
             <path
               d="M 171 141 A 82 82 0 0 1 100 182"
-              stroke="#2db573"
+              stroke="var(--color-accent-score)"
               stroke-width="3"
               stroke-linecap="round"
             />
             <path
               d="M 29 141 A 82 82 0 0 1 29 59"
-              stroke="#f2c66d"
+              stroke="var(--color-accent-price)"
               stroke-width="3"
               stroke-linecap="round"
             />

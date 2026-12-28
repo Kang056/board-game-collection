@@ -2,9 +2,11 @@
 
 /**
  * 系統一致性 Design Tokens（生命樹圖書館：深邃古森翡翠綠 × 暖金樹脈主題，對應 docs/DESIGN_SYSTEM.md）
- * 全站禁止使用未登錄色碼與 Tailwind 預設色票
+ * 全站所有色票、字型、版心尺寸、圓角、層級與動效時間皆集中管理於此；
+ * 禁止於元件樣式或 HTML inline 散落未登錄色碼與任意魔術值。
  */
 @theme {
+  /* 背景與表面階層 */
   --color-surface-canvas: #070d0a;
   --color-surface-panel: #0f1a14;
   --color-surface-elevated: #16261d;
@@ -17,17 +19,20 @@
   --color-surface-step: #162b20;
   --color-surface-active: #1f513b;
 
+  /* 邊框階層 */
   --color-border-default: #243b2f;
   --color-border-strong: #365444;
   --color-border-subtle: #1c3025;
   --color-border-accent: #4f7d64;
 
+  /* 文字階層 */
   --color-text-primary: #f1f5f0;
   --color-text-secondary: #c7d7cb;
   --color-text-muted: #96ab9c;
   --color-text-notice: #dfd2bc;
   --color-text-note: #dec395;
 
+  /* 主題強調與數值色 */
   --color-accent-primary: #7fd8a8;
   --color-accent-warm: #f09a43;
   --color-accent-price: #f2c66d;
@@ -35,6 +40,12 @@
   --color-accent-hero-emerald: #2ea86f;
   --color-accent-hero-gold: #f3ce6c;
 
+  /* 品牌 Logo 與 SVG 漸層專用登錄色 */
+  --color-logo-leaf-glow: #b8f2d1;
+  --color-logo-trunk-deep: #b86b24;
+  --color-logo-gold-bright: #fce5a2;
+
+  /* 標籤與狀態色 */
   --color-tag-type-bg: #1c382a;
   --color-tag-type-text: #ccf2dc;
   --color-tag-mech-bg: #1e2923;
@@ -46,6 +57,7 @@
   --color-status-danger-bg: #4a1f24;
   --color-status-danger-text: #fecdd3;
 
+  /* 離線字型堆疊（Noto Serif TC 由 @fontsource 本地打包） */
   --font-sans: system-ui, -apple-system, 'Microsoft JhengHei', 'PingFang TC', sans-serif;
   --font-serif: 'Noto Serif TC', Georgia, 'Songti TC', serif;
 }
@@ -53,6 +65,23 @@
 @layer base {
   :root {
     color-scheme: dark;
+
+    /* 公共版面、圓角、層級與動效節奏變數 */
+    --layout-container-max: 1430px;
+    --layout-top-nav-height: 64px;
+    --radius-card: 0.75rem;
+    --radius-panel: 0.5rem;
+    --radius-control: 0.375rem;
+    --radius-badge: 0.25rem;
+    --z-sticky-toolbar: 30;
+    --z-top-nav: 40;
+    --z-floating-action: 40;
+    --z-modal: 50;
+    --z-click-ripple: 60;
+    --z-route-loader: 70;
+    --motion-fast: 150ms;
+    --motion-base: 260ms;
+    --motion-slow: 350ms;
   }
 
   html {
@@ -77,6 +106,7 @@
   }
 }
 
+/* 六角形 BGG 評分徽章外框裁切 */
 .score-hexagon {
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
