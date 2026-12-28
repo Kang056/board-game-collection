@@ -44,7 +44,7 @@ const navItems = [
             :key="item.name"
             :to="item.to"
             :class="[
-              'inline-flex min-h-10 items-center rounded-md border px-4 py-2 text-sm font-medium no-underline transition-colors hover:no-underline',
+              'sheen-overlay inline-flex min-h-10 items-center rounded-md border px-4 py-2 text-sm font-medium no-underline transition-colors hover:no-underline',
               route.name === item.name
                 ? 'border-accent-primary bg-surface-active text-text-primary'
                 : 'border-border-strong bg-surface-elevated text-text-secondary hover:border-accent-primary hover:text-text-primary',

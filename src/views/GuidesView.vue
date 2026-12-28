@@ -52,7 +52,7 @@ useStaggerEntrance(containerRef, '[data-animate]');
         v-for="game in matchedGames"
         :key="game.id"
         data-animate
-        class="border-border-default bg-surface-panel hover:border-border-accent flex flex-col justify-between rounded-xl border p-4 transition-colors"
+        class="interactive-card border-border-default bg-surface-panel flex flex-col justify-between rounded-xl border p-4"
       >
         <div class="flex gap-3.5">
           <img

@@ -25,7 +25,7 @@ const emit = defineEmits<{
 <template>
   <article
     data-animate
-    class="print-card border-border-default bg-surface-panel my-5 grid grid-cols-1 overflow-hidden rounded-xl border md:grid-cols-[225px_1fr]"
+    class="interactive-card print-card border-border-default bg-surface-panel my-5 grid grid-cols-1 overflow-hidden rounded-xl border md:grid-cols-[225px_1fr]"
   >
     <div
       class="bg-surface-canvas md:border-border-default flex flex-col items-center gap-3.5 px-4 py-5 md:border-r"
