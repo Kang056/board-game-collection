@@ -2,6 +2,7 @@
 import gsap from 'gsap';
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import BrandLogo from '@/components/ui/BrandLogo.vue';
+import { acquireOverlayLock, releaseOverlayLock } from '@/utils/overlayLock';
 
 const props = defineProps<{
   visible: boolean;
@@ -9,7 +10,44 @@ const props = defineProps<{
 }>();
 
 const stageRef = ref<HTMLElement | null>(null);
+const lockToken = Symbol('route-transition-loader');
 let ctx: gsap.Context | null = null;
+
+const BLOCKED_LOADING_KEYS = new Set([
+  ' ',
+  'Spacebar',
+  'ArrowUp',
+  'ArrowDown',
+  'PageUp',
+  'PageDown',
+  'Home',
+  'End',
+  'Tab',
+  'Enter',
+]);
+
+const handleLoadingKeydown = (event: KeyboardEvent) => {
+  if (!props.visible) {
+    return;
+  }
+  if (BLOCKED_LOADING_KEYS.has(event.key)) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+};
+
+const syncLoadingLock = (isVisible: boolean) => {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  if (isVisible) {
+    acquireOverlayLock(lockToken);
+    window.addEventListener('keydown', handleLoadingKeydown, { capture: true });
+  } else {
+    window.removeEventListener('keydown', handleLoadingKeydown, { capture: true });
+    releaseOverlayLock(lockToken);
+  }
+};
 
 const runLogoEntrance = async () => {
   ctx?.revert();
@@ -22,6 +60,7 @@ const runLogoEntrance = async () => {
   if (!stage) {
     return;
   }
+  stage.focus({ preventScroll: true });
   const prefersReduced =
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (prefersReduced) {
@@ -79,13 +118,15 @@ const runLogoEntrance = async () => {
 
 watch(
   () => props.visible,
-  () => {
+  (isVisible) => {
+    syncLoadingLock(isVisible);
     void runLogoEntrance();
   },
   { immediate: true },
 );
 
 onBeforeUnmount(() => {
+  syncLoadingLock(false);
   ctx?.revert();
   ctx = null;
 });
@@ -106,8 +147,14 @@ onBeforeUnmount(() => {
         ref="stageRef"
         role="status"
         aria-live="polite"
+        aria-modal="true"
+        aria-busy="true"
+        tabindex="-1"
         data-testid="route-loader"
-        class="no-print bg-surface-canvas/95 fixed inset-0 z-[70] flex flex-col items-center justify-center px-6 backdrop-blur-md"
+        class="no-print bg-surface-canvas/95 fixed inset-0 z-[70] flex touch-none flex-col items-center justify-center overscroll-none px-6 backdrop-blur-md select-none focus:outline-none"
+        @wheel.prevent
+        @touchmove.prevent
+        @pointerdown.stop
       >
         <!-- =========================================================
              以桌遊圖書館生命樹 Logo 為主角之 4 層古森暖金 Loading 舞台
