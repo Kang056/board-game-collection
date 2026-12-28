@@ -30,7 +30,8 @@ board-game-collection/
 │   └── adr/                          # 架構決策紀錄（ADR-001 ~ ADR-003）
 ├── public/img/
 │   ├── covers/                       # 55 張本地靜態桌遊代表封面圖（bgg-{id}.jpg）
-│   └── hero/                         # 桌遊圖書館多層主視覺素材（library-bg / table / dice / meeples）
+│   ├── hero/                         # 桌遊圖書館多層主視覺素材（library-bg / table / dice / meeples）
+│   └── loader/                       # 桌遊圖書館 Loading 分層素材（loader-arch / astrolabe / emblem）
 ├── scripts/
 │   └── sync-bgg.mjs                  # BGG 官方資料非破壞性同步腳本（支援 BGG_API_TOKEN）
 ├── src/

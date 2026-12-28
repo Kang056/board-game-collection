@@ -53,10 +53,11 @@ test.describe('桌遊收藏總覽關鍵互動路徑（E2E）', () => {
   test('切換頁籤按鈕顯示 2 秒 Loading 特效並正確進入指南與統計儀表板', async ({ page }) => {
     await page.goto('/');
 
-    // 切換至繁中玩法指南，驗證 Loading 出現後於 2 秒後自動消失
+    // 切換至繁中玩法指南，驗證 4 層桌遊圖書館 Loading 出現後於 2 秒後自動消失
     await page.getByRole('link', { name: '繁中玩法指南' }).click();
     const loader = page.getByTestId('route-loader');
     await expect(loader).toBeVisible();
+    await expect(loader.locator('[data-loader-layer]')).toHaveCount(4);
     await expect(loader).toBeHidden({ timeout: 4000 });
     await expect(page).toHaveURL(/#\/guides/);
     await expect(page.getByText('繁中玩法指南索引（共 55 款）')).toBeVisible();
