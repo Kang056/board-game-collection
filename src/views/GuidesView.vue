@@ -20,6 +20,20 @@ const matchedGames = computed(() =>
   allGames.value.filter((game) => matchesSearchQuery(game, searchQuery.value)),
 );
 
+const guideCardDirections = [
+  'left',
+  'top',
+  'right',
+  'bottom-left',
+  'bottom',
+  'bottom-right',
+  'top-left',
+  'bottom',
+  'top-right',
+] as const;
+
+const getGuideCardDir = (idx: number) => guideCardDirections[idx % guideCardDirections.length];
+
 const containerRef = ref<HTMLElement | null>(null);
 useStaggerEntrance(containerRef, '[data-animate]', () =>
   matchedGames.value.map((game) => game.id).join(','),
@@ -28,13 +42,13 @@ useStaggerEntrance(containerRef, '[data-animate]', () =>
 
 <template>
   <div ref="containerRef" class="space-y-5">
-    <BaseCard class="space-y-3">
+    <BaseCard data-animate data-animate-dir="top" class="space-y-3">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 class="text-text-primary font-serif text-xl font-bold">
+          <h2 data-animate-text class="text-text-primary font-serif text-xl font-bold">
             繁中玩法指南索引（共 {{ allGames.length }} 款）
           </h2>
-          <p class="text-text-muted mt-1 text-xs">
+          <p data-animate-text class="text-text-muted mt-1 text-xs">
             快速檢索任一款收藏之設置概念、行動步驟流程圖、勝利方向、版本提醒與 BGG
             說明書檔案區入口。
           </p>
@@ -54,13 +68,15 @@ useStaggerEntrance(containerRef, '[data-animate]', () =>
       class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
     >
       <article
-        v-for="game in matchedGames"
+        v-for="(game, idx) in matchedGames"
         :key="game.id"
         data-animate
+        :data-animate-dir="getGuideCardDir(idx)"
         class="interactive-card border-border-default bg-surface-panel flex flex-col justify-between rounded-xl border p-4"
       >
         <div class="flex gap-3.5">
           <img
+            data-animate-media
             :src="resolveAssetUrl(game.image)"
             :alt="game.en"
             loading="lazy"
@@ -68,7 +84,7 @@ useStaggerEntrance(containerRef, '[data-animate]', () =>
           />
           <div class="min-w-0 flex-1">
             <div class="flex items-start justify-between gap-2">
-              <h3 class="text-text-primary font-serif text-base font-bold">
+              <h3 data-animate-text class="text-text-primary font-serif text-base font-bold">
                 {{ game.index }}. {{ game.cn }}
               </h3>
               <FavoriteButton
@@ -78,13 +94,13 @@ useStaggerEntrance(containerRef, '[data-animate]', () =>
                 @toggle="toggleFavorite(game.id)"
               />
             </div>
-            <p class="text-text-secondary truncate text-xs">{{ game.en }}</p>
-            <p class="text-text-muted mt-1 text-xs tabular-nums">
+            <p data-animate-text class="text-text-secondary truncate text-xs">{{ game.en }}</p>
+            <p data-animate-text class="text-text-muted mt-1 text-xs tabular-nums">
               {{ formatRange(game.minplayers, game.maxplayers) }} 人 ·
               {{ formatRange(game.mintime, game.maxtime) }} 分鐘 · 步驟 {{ game.guide.flow.length }}
               步
             </p>
-            <div class="mt-2 flex flex-wrap gap-1">
+            <div data-animate-fade class="mt-2 flex flex-wrap gap-1">
               <BaseBadge v-for="t in game.types.slice(0, 3)" :key="t" tone="type">
                 {{ t }}
               </BaseBadge>
@@ -92,11 +108,12 @@ useStaggerEntrance(containerRef, '[data-animate]', () =>
           </div>
         </div>
 
-        <p class="text-text-muted mt-3 line-clamp-2 text-xs">
+        <p data-animate-text class="text-text-muted mt-3 line-clamp-2 text-xs">
           {{ game.guide.goal }}
         </p>
 
         <div
+          data-animate-fade
           class="border-border-default mt-4 flex items-center justify-between gap-2 border-t pt-3"
         >
           <a :href="game.rulesFilesURL" target="_blank" rel="noopener noreferrer" class="text-xs">

@@ -96,14 +96,14 @@ useStaggerEntrance(containerRef, '[data-animate]', () => [
 
 <template>
   <div ref="containerRef" class="space-y-5">
-    <BaseCard class="space-y-4">
+    <BaseCard data-animate data-animate-dir="top" class="space-y-4">
       <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 class="text-text-primary font-serif text-xl font-bold">
+          <h2 data-animate-text class="text-text-primary font-serif text-xl font-bold">
             我的收藏清單（共 <span class="text-accent-price tabular-nums">{{ favoriteCount }}</span>
             款）
           </h2>
-          <p class="text-text-muted mt-1 text-xs">
+          <p data-animate-text class="text-text-muted mt-1 text-xs">
             收藏紀錄會自動保存於此瀏覽器本機，隨時可快速回顧心儀的桌遊、比較價位或匯出清單。
           </p>
         </div>
@@ -136,25 +136,37 @@ useStaggerEntrance(containerRef, '[data-animate]', () => [
         v-if="favoriteSummary"
         class="border-border-default grid grid-cols-2 gap-3 border-t pt-4 sm:grid-cols-4"
       >
-        <div class="border-border-default bg-surface-subtle rounded-lg border px-3.5 py-2.5">
+        <div
+          data-animate-fade
+          class="border-border-default bg-surface-subtle rounded-lg border px-3.5 py-2.5"
+        >
           <dt class="text-text-muted text-[11px]">已收藏桌遊</dt>
           <dd class="text-text-primary mt-0.5 text-lg font-bold tabular-nums">
             {{ favoriteSummary.totalGames }} 款
           </dd>
         </div>
-        <div class="border-border-default bg-surface-subtle rounded-lg border px-3.5 py-2.5">
+        <div
+          data-animate-fade
+          class="border-border-default bg-surface-subtle rounded-lg border px-3.5 py-2.5"
+        >
           <dt class="text-text-muted text-[11px]">平均 BGG 評分</dt>
           <dd class="text-accent-score mt-0.5 text-lg font-bold tabular-nums">
             {{ formatNumber(favoriteSummary.averageRating, 2) }}
           </dd>
         </div>
-        <div class="border-border-default bg-surface-subtle rounded-lg border px-3.5 py-2.5">
+        <div
+          data-animate-fade
+          class="border-border-default bg-surface-subtle rounded-lg border px-3.5 py-2.5"
+        >
           <dt class="text-text-muted text-[11px]">發售價合計</dt>
           <dd class="text-accent-price mt-0.5 text-lg font-bold tabular-nums">
             {{ formatPriceTWD(favoriteSummary.totalReleasePriceTWD) }}
           </dd>
         </div>
-        <div class="border-border-default bg-surface-subtle rounded-lg border px-3.5 py-2.5">
+        <div
+          data-animate-fade
+          class="border-border-default bg-surface-subtle rounded-lg border px-3.5 py-2.5"
+        >
           <dt class="text-text-muted text-[11px]">購入價合計</dt>
           <dd class="text-accent-hero-gold mt-0.5 text-lg font-bold tabular-nums">
             {{ formatPriceTWD(favoriteSummary.totalPurchasePriceTWD) }}

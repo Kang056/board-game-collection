@@ -9,7 +9,10 @@ defineProps<{
 
 <template>
   <div class="my-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-    <div class="border-border-default bg-surface-subtle/60 rounded-lg border px-4 py-3">
+    <div
+      data-animate-text
+      class="border-border-default bg-surface-subtle/60 rounded-lg border px-4 py-3"
+    >
       <strong class="print-text-dark text-text-secondary block text-sm font-semibold">
         發售價
       </strong>
@@ -21,7 +24,10 @@ defineProps<{
       </small>
     </div>
 
-    <div class="border-border-default bg-surface-subtle/60 rounded-lg border px-4 py-3">
+    <div
+      data-animate-text
+      class="border-border-default bg-surface-subtle/60 rounded-lg border px-4 py-3"
+    >
       <strong class="print-text-dark text-text-secondary block text-sm font-semibold">
         購入價
       </strong>

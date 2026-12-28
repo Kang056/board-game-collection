@@ -72,7 +72,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="bg-surface-canvas text-text-primary relative flex min-h-screen flex-col">
+  <div
+    class="bg-surface-canvas text-text-primary relative flex min-h-screen flex-col overflow-x-clip"
+  >
     <InteractiveEffects />
     <RouteTransitionLoader :visible="isRouteLoading" :label="loadingLabel" />
 
