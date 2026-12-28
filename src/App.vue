@@ -6,6 +6,7 @@ import InteractiveEffects from '@/components/layout/InteractiveEffects.vue';
 import LibraryHeroStage from '@/components/layout/LibraryHeroStage.vue';
 import RouteTransitionLoader from '@/components/layout/RouteTransitionLoader.vue';
 import SiteFooter from '@/components/layout/SiteFooter.vue';
+import SiteTopNav from '@/components/layout/SiteTopNav.vue';
 import { useFavorites } from '@/composables/useFavorites';
 import { BOARD_GAMES, COLLECTION_LAST_UPDATED } from '@/data/games';
 import { computeCollectionSummary } from '@/utils/collectionStats';
@@ -79,13 +80,14 @@ onBeforeUnmount(() => {
     <InteractiveEffects />
     <RouteTransitionLoader :visible="isRouteLoading" :label="loadingLabel" />
 
-    <LibraryHeroStage
-      :summary="summary"
+    <SiteTopNav
       :last-updated="COLLECTION_LAST_UPDATED"
       :favorite-count="favoriteCount"
-      :compact="isCompactHero"
+      :total-games="summary.totalGames"
       @explore="scrollToCatalog"
     />
+
+    <LibraryHeroStage :summary="summary" :compact="isCompactHero" @explore="scrollToCatalog" />
 
     <main class="relative z-10 mx-auto w-full max-w-[1430px] flex-1 px-4 py-6 md:px-6">
       <RouterView />
