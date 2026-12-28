@@ -26,6 +26,22 @@ const emit = defineEmits<{
 
 const playerOptions = Array.from({ length: 13 }, (_, index) => index + 1);
 
+const handleQueryInput = (event: Event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) {
+    return;
+  }
+  emit('update:query', target.value);
+};
+
+const handleTypeChange = (event: Event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLSelectElement)) {
+    return;
+  }
+  emit('update:type', target.value);
+};
+
 const handlePlayersChange = (event: Event) => {
   const target = event.target;
   if (!(target instanceof HTMLSelectElement)) {
@@ -74,14 +90,14 @@ const handleSortChange = (event: Event) => {
       aria-label="搜尋桌遊"
       placeholder="搜尋中英名稱、類型或機制"
       class="border-border-strong bg-surface-elevated text-text-primary placeholder:text-text-muted focus:border-accent-primary min-h-10 w-full rounded-md border px-3 py-2 text-sm focus:outline-none sm:w-64"
-      @input="emit('update:query', ($event.target as HTMLInputElement).value)"
+      @input="handleQueryInput"
     />
 
     <select
       :value="type"
       aria-label="遊戲類型"
       class="border-border-strong bg-surface-elevated text-text-primary focus:border-accent-primary min-h-10 rounded-md border px-3 py-2 text-sm focus:outline-none"
-      @change="emit('update:type', ($event.target as HTMLSelectElement).value)"
+      @change="handleTypeChange"
     >
       <option value="">全部類型</option>
       <option v-for="t in availableTypes" :key="t" :value="t">{{ t }}</option>

@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { onBeforeUnmount, onMounted, type Ref } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, watch, type Ref } from 'vue';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,46 +12,124 @@ function isReducedMotion(): boolean {
 
 /**
  * Layer 2：GSAP ScrollTrigger 捲動批次進場動效
- * 頁面滑動時讓元件以流暢上浮淡入呈現，並於元件卸載時徹底清理 ScrollTrigger
+ * 支援動態清單（排序／篩選／切換檢視）自動重置與刷新，確保卡片絕不殘留 opacity: 0
  */
 export function useStaggerEntrance(
   containerRef: Ref<HTMLElement | null>,
   selector = '[data-animate]',
+  refreshKey?: () => unknown,
 ) {
   let ctx: gsap.Context | null = null;
 
-  onMounted(() => {
+  const setupAnimations = (isRefresh = false) => {
+    ctx?.revert();
+    ctx = null;
+
     const container = containerRef.value;
-    if (!container || isReducedMotion()) {
+    if (!container) {
+      return;
+    }
+
+    const targets = Array.from(container.querySelectorAll<HTMLElement>(selector));
+    if (targets.length === 0) {
+      return;
+    }
+
+    // 確保先清除任何殘留之 inline opacity / transform，避免動態重排後出現隱形卡片
+    gsap.set(targets, { clearProps: 'opacity,transform' });
+
+    if (isReducedMotion()) {
       return;
     }
 
     ctx = gsap.context(() => {
-      const targets = Array.from(container.querySelectorAll<HTMLElement>(selector));
-      if (targets.length === 0) {
+      // 清單因排序、搜尋、篩選或切換檢視而更新時：絕不將卡片鎖定為 opacity: 0，
+      // 所有卡片立即可見，僅對前方卡片執行俐落微幅上浮回饋動畫
+      if (isRefresh) {
+        const leadingTargets = targets.slice(0, 6);
+        gsap.fromTo(
+          leadingTargets,
+          { opacity: 0.7, y: 12 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.26,
+            stagger: 0.025,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+          },
+        );
+        ScrollTrigger.refresh();
         return;
       }
 
-      gsap.set(targets, { opacity: 0, y: 24 });
+      const viewportThreshold = window.innerHeight * 0.98;
+      const visibleTargets: HTMLElement[] = [];
+      const belowFoldTargets: HTMLElement[] = [];
 
-      ScrollTrigger.batch(targets, {
-        start: 'top 92%',
-        once: true,
-        onEnter: (batch) => {
+      for (const el of targets) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < viewportThreshold) {
+          visibleTargets.push(el);
+        } else {
+          belowFoldTargets.push(el);
+        }
+      }
+
+      // 初次載入時，視窗內元素立即淡入顯現
+      if (visibleTargets.length > 0) {
+        gsap.fromTo(
+          visibleTargets,
+          { opacity: 0, y: 20 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.48,
+            stagger: 0.05,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          },
+        );
+      }
+
+      // 初次載入時，位於視窗下方的元素隨捲動批次上浮淡入
+      if (belowFoldTargets.length > 0) {
+        gsap.set(belowFoldTargets, { opacity: 0, y: 24 });
+
+        const revealBatch = (batch: Element[]) => {
           gsap.to(batch, {
             opacity: 1,
             y: 0,
-            duration: 0.55,
-            stagger: 0.06,
+            duration: 0.48,
+            stagger: 0.05,
             ease: 'power3.out',
+            overwrite: 'auto',
             clearProps: 'transform,opacity',
           });
-        },
-      });
+        };
+
+        ScrollTrigger.batch(belowFoldTargets, {
+          start: 'top 96%',
+          once: true,
+          onEnter: revealBatch,
+          onEnterBack: revealBatch,
+        });
+      }
 
       ScrollTrigger.refresh();
     }, container);
+  };
+
+  onMounted(() => {
+    setupAnimations(false);
   });
+
+  if (refreshKey) {
+    watch(refreshKey, async () => {
+      await nextTick();
+      setupAnimations(true);
+    });
+  }
 
   onBeforeUnmount(() => {
     ctx?.revert();
@@ -145,8 +223,7 @@ export function useMultiLayerHeroMotion(stageRef: Ref<HTMLElement | null>) {
         stagger: 0.07,
         clearProps: 'opacity,scale',
       })
-        .from('[data-hero-badge]', { opacity: 0, y: -14, duration: 0.45 }, '-=0.6')
-        .from('[data-hero-title]', { opacity: 0, y: 24, duration: 0.6 }, '-=0.35')
+        .from('[data-hero-title]', { opacity: 0, y: 24, duration: 0.6 }, '-=0.55')
         .from('[data-hero-copy]', { opacity: 0, y: 16, duration: 0.48 }, '-=0.35')
         .from('[data-hero-cta]', { opacity: 0, y: 14, stagger: 0.08, duration: 0.42 }, '-=0.3')
         .from('[data-hero-stat]', { opacity: 0, y: 12, stagger: 0.06, duration: 0.38 }, '-=0.25');

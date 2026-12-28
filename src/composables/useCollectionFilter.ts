@@ -43,6 +43,29 @@ function parsePlayers(raw: string): number | null {
   return Number.isInteger(parsed) && parsed >= 1 && parsed <= 13 ? parsed : null;
 }
 
+function normalizeRouteQuery(query: Record<string, unknown>): Record<string, string> {
+  const normalized: Record<string, string> = {};
+  for (const [key, rawValue] of Object.entries(query)) {
+    const value = getSingleQuery(rawValue);
+    if (value) {
+      normalized[key] = value;
+    }
+  }
+  return normalized;
+}
+
+function areQueriesEqual(
+  a: Readonly<Record<string, string>>,
+  b: Readonly<Record<string, string>>,
+): boolean {
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
+  if (keysA.length !== keysB.length) {
+    return false;
+  }
+  return keysA.every((key) => a[key] === b[key]);
+}
+
 /**
  * Layer 2：收藏總覽篩選、排序與 URL Query 雙向同步 Composable
  */
@@ -51,28 +74,51 @@ export function useCollectionFilter() {
   const router = useRouter();
 
   const filters = reactive<FilterState>(createDefaultFilterState());
+  let isSyncingFromRoute = false;
+  let lastPushedQuery: Record<string, string> | null = null;
 
   const syncFromRoute = () => {
-    filters.query = getSingleQuery(route.query.q);
-    filters.type = getSingleQuery(route.query.type);
-    filters.players = parsePlayers(getSingleQuery(route.query.players));
-    filters.weight = parseWeight(getSingleQuery(route.query.weight));
-    filters.sort = parseSort(getSingleQuery(route.query.sort));
-    filters.view = parseView(getSingleQuery(route.query.view));
+    isSyncingFromRoute = true;
+    try {
+      const routeQ = getSingleQuery(route.query.q);
+      // 避免使用者輸入詞彙尾端空白時被 .trim() 後的 URL Query 吃掉
+      if (filters.query.trim() !== routeQ) {
+        filters.query = routeQ;
+      }
+      filters.type = getSingleQuery(route.query.type);
+      filters.players = parsePlayers(getSingleQuery(route.query.players));
+      filters.weight = parseWeight(getSingleQuery(route.query.weight));
+      filters.sort = parseSort(getSingleQuery(route.query.sort));
+      filters.view = parseView(getSingleQuery(route.query.view));
+    } finally {
+      isSyncingFromRoute = false;
+    }
   };
 
   syncFromRoute();
 
   watch(
     () => route.query,
-    () => {
+    (nextRouteQuery) => {
+      const normalized = normalizeRouteQuery(nextRouteQuery);
+      // 若為本 Composable 剛剛推送至網址的 Query，不反向回寫，避免快速操作競態
+      if (lastPushedQuery && areQueriesEqual(normalized, lastPushedQuery)) {
+        lastPushedQuery = null;
+        return;
+      }
+      lastPushedQuery = null;
       syncFromRoute();
     },
   );
 
   const pushQueryToRoute = () => {
+    if (isSyncingFromRoute) {
+      return;
+    }
+
     const nextQuery: Record<string, string> = {};
-    if (filters.query.trim()) nextQuery.q = filters.query.trim();
+    const trimmedQuery = filters.query.trim();
+    if (trimmedQuery) nextQuery.q = trimmedQuery;
     if (filters.type) nextQuery.type = filters.type;
     if (filters.players !== null) nextQuery.players = String(filters.players);
     if (filters.weight) nextQuery.weight = filters.weight;
@@ -84,19 +130,25 @@ export function useCollectionFilter() {
       nextQuery.guide = guideParam;
     }
 
-    const currentSerialized = JSON.stringify(route.query);
-    const nextSerialized = JSON.stringify(nextQuery);
-    if (currentSerialized !== nextSerialized) {
+    const currentQuery = normalizeRouteQuery(route.query);
+    if (!areQueriesEqual(currentQuery, nextQuery)) {
+      lastPushedQuery = nextQuery;
       void router.replace({ query: nextQuery });
     }
   };
 
   watch(
-    () => ({ ...filters }),
+    () => [
+      filters.query,
+      filters.type,
+      filters.players,
+      filters.weight,
+      filters.sort,
+      filters.view,
+    ],
     () => {
       pushQueryToRoute();
     },
-    { deep: true },
   );
 
   const allGames = computed<readonly BoardGame[]>(() => BOARD_GAMES);

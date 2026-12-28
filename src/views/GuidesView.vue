@@ -18,7 +18,9 @@ const matchedGames = computed(() =>
 );
 
 const containerRef = ref<HTMLElement | null>(null);
-useStaggerEntrance(containerRef, '[data-animate]');
+useStaggerEntrance(containerRef, '[data-animate]', () =>
+  matchedGames.value.map((game) => game.id).join(','),
+);
 </script>
 
 <template>

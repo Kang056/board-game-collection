@@ -231,7 +231,7 @@ const foregroundDust: readonly DustSpeck[] = [
           <BrandLogo size="md" />
           <div>
             <span class="text-text-primary block font-serif text-base font-bold tracking-wide">
-              Howard 的桌遊收藏總覽
+              桌遊圖書館
             </span>
             <span class="text-accent-primary block text-[11px] tracking-[0.16em] uppercase">
               BOARD GAME LIBRARY · {{ lastUpdated.replace(/-/g, '.') }}
@@ -259,15 +259,6 @@ const foregroundDust: readonly DustSpeck[] = [
 
       <!-- 主視覺標題與指標區 -->
       <div :class="compact ? 'mt-6 max-w-2xl' : 'my-auto max-w-2xl space-y-5 py-8'">
-        <div
-          v-if="!compact"
-          data-hero-badge
-          class="border-accent-price/45 bg-surface-panel/80 text-accent-price inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wider backdrop-blur-sm"
-        >
-          <span class="animate-badge-beacon bg-accent-warm inline-block h-2 w-2 rounded-full" />
-          THE GRAND BOARD GAME LIBRARY · BGG 官方快照
-        </div>
-
         <h1
           data-hero-title
           :class="[
@@ -279,8 +270,7 @@ const foregroundDust: readonly DustSpeck[] = [
             {{ route.name === 'guides' ? '繁中玩法指南索引' : '典藏統計儀表板' }}
           </template>
           <template v-else>
-            Howard 的<br />
-            <span class="text-accent-price">典藏桌遊圖書館</span>
+            <span class="text-accent-price">桌遊圖書館</span>
           </template>
         </h1>
 
