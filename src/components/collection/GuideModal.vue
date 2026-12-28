@@ -3,13 +3,16 @@ import BaseModal from '@/components/ui/BaseModal.vue';
 import type { BoardGame } from '@/types/game';
 import { resolveAssetUrl } from '@/utils/formatters';
 import BundleBreakdownTable from './BundleBreakdownTable.vue';
+import FavoriteButton from './FavoriteButton.vue';
 
 defineProps<{
   game: BoardGame | null;
+  isFavorite: boolean;
 }>();
 
 const emit = defineEmits<{
   close: [];
+  toggleFavorite: [gameId: number];
 }>();
 </script>
 
@@ -26,8 +29,15 @@ const emit = defineEmits<{
           :alt="`${game.en} 代表封面`"
           class="bg-surface-canvas h-[125px] w-[95px] shrink-0 rounded object-contain p-1"
         />
-        <div>
-          <h3 class="text-text-primary font-serif text-xl font-bold">{{ game.cn }}</h3>
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <h3 class="text-text-primary font-serif text-xl font-bold">{{ game.cn }}</h3>
+            <FavoriteButton
+              :favorited="isFavorite"
+              :game-name="game.cn"
+              @toggle="emit('toggleFavorite', game.id)"
+            />
+          </div>
           <p class="text-text-secondary">{{ game.en }}</p>
           <p class="text-text-note mt-1 text-xs">{{ game.guide.status }}</p>
         </div>

@@ -8,13 +8,16 @@ import {
   formatRange,
   resolveAssetUrl,
 } from '@/utils/formatters';
+import FavoriteButton from './FavoriteButton.vue';
 
 defineProps<{
   games: readonly BoardGame[];
+  favoriteIds: ReadonlySet<number>;
 }>();
 
 const emit = defineEmits<{
   openGuide: [gameIndex: number];
+  toggleFavorite: [gameId: number];
 }>();
 </script>
 
@@ -23,6 +26,9 @@ const emit = defineEmits<{
     <table class="w-full min-w-[1600px] border-collapse text-left text-xs">
       <thead>
         <tr class="bg-surface-table-head text-text-primary">
+          <th class="border-border-default sticky top-0 border-b px-2.5 py-2.5 whitespace-nowrap">
+            收藏
+          </th>
           <th class="border-border-default sticky top-0 border-b px-2.5 py-2.5 whitespace-nowrap">
             封面
           </th>
@@ -91,6 +97,14 @@ const emit = defineEmits<{
           :key="game.id"
           class="border-border-default odd:bg-surface-panel even:bg-surface-subtle border-b"
         >
+          <td class="px-2.5 py-2.5 align-top whitespace-nowrap">
+            <FavoriteButton
+              compact
+              :favorited="favoriteIds.has(game.id)"
+              :game-name="game.cn"
+              @toggle="emit('toggleFavorite', game.id)"
+            />
+          </td>
           <td class="px-2.5 py-2.5 align-top">
             <img
               :src="resolveAssetUrl(game.image)"

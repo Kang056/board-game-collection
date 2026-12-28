@@ -8,6 +8,7 @@ import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseCard from '@/components/ui/BaseCard.vue';
 import BaseEmptyState from '@/components/ui/BaseEmptyState.vue';
 import { useCollectionFilter } from '@/composables/useCollectionFilter';
+import { useFavorites } from '@/composables/useFavorites';
 import { useStaggerEntrance } from '@/composables/useMotion';
 import { downloadCollectionCsv } from '@/utils/csvExporter';
 import { formatPriceTWD } from '@/utils/formatters';
@@ -24,6 +25,8 @@ const {
   closeGuide,
   resetFilters,
 } = useCollectionFilter();
+
+const { favoriteIdSet, isFavorite, toggleFavorite } = useFavorites();
 
 const containerRef = ref<HTMLElement | null>(null);
 useStaggerEntrance(containerRef, '[data-animate]', () => [
@@ -162,11 +165,18 @@ const handlePrint = async () => {
           v-for="game in filteredGames"
           :key="game.id"
           :game="game"
+          :is-favorite="isFavorite(game.id)"
           @open-guide="openGuide"
+          @toggle-favorite="toggleFavorite"
         />
       </section>
       <section v-else aria-label="桌遊總覽表">
-        <GameTableView :games="filteredGames" @open-guide="openGuide" />
+        <GameTableView
+          :games="filteredGames"
+          :favorite-ids="favoriteIdSet"
+          @open-guide="openGuide"
+          @toggle-favorite="toggleFavorite"
+        />
       </section>
     </template>
 
@@ -206,6 +216,11 @@ const handlePrint = async () => {
     </BaseCard>
 
     <!-- 繁中玩法指南彈窗 -->
-    <GuideModal :game="activeGuideGame" @close="closeGuide" />
+    <GuideModal
+      :game="activeGuideGame"
+      :is-favorite="activeGuideGame ? isFavorite(activeGuideGame.id) : false"
+      @close="closeGuide"
+      @toggle-favorite="toggleFavorite"
+    />
   </div>
 </template>
