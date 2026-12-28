@@ -13,8 +13,8 @@ const props = withDefaults(
 );
 
 const uid = useId();
-const strokeGradId = computed(() => `bgc-stroke-${uid}`);
-const meepleGradId = computed(() => `bgc-meeple-${uid}`);
+const archGradId = computed(() => `bgl-arch-${uid}`);
+const warmGradId = computed(() => `bgl-warm-${uid}`);
 
 const sizeClass = computed(() => {
   const map: Record<LogoSize, string> = {
@@ -36,17 +36,17 @@ const sizeClass = computed(() => {
     aria-label="Howard 的桌遊收藏總覽 Logo"
   >
     <defs>
-      <linearGradient :id="strokeGradId" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <linearGradient :id="archGradId" x1="10" y1="6" x2="54" y2="56" gradientUnits="userSpaceOnUse">
         <stop offset="0%" stop-color="#83bcec" />
         <stop offset="55%" stop-color="#20955e" />
         <stop offset="100%" stop-color="#ff943d" />
       </linearGradient>
       <linearGradient
-        :id="meepleGradId"
-        x1="20"
-        y1="18"
-        x2="44"
-        y2="50"
+        :id="warmGradId"
+        x1="36"
+        y1="22"
+        x2="48"
+        y2="44"
         gradientUnits="userSpaceOnUse"
       >
         <stop offset="0%" stop-color="#ffb66e" />
@@ -54,36 +54,55 @@ const sizeClass = computed(() => {
       </linearGradient>
     </defs>
 
-    <!-- 六角桌遊板塊外框 -->
-    <polygon
-      data-logo-hex
-      points="32,4 56,18 56,46 32,60 8,46 8,18"
+    <!-- 圖書館極簡拱門外框 -->
+    <path
+      data-logo-arch
+      d="M12 46V26C12 14.95 20.95 6 32 6C43.05 6 52 14.95 52 26V46Z"
       fill="#141822"
-      :stroke="`url(#${strokeGradId})`"
-      stroke-width="3"
+      :stroke="`url(#${archGradId})`"
+      stroke-width="2.8"
       stroke-linejoin="round"
     />
 
-    <!-- 內層極簡六角細框 -->
-    <polygon
-      data-logo-inner
-      points="32,11 50,21.5 50,42.5 32,53 14,42.5 14,21.5"
-      stroke="#83bcec"
-      stroke-opacity="0.32"
-      stroke-width="1.2"
-      stroke-linejoin="round"
-    />
-
-    <!-- 極簡幾何米寶核心 -->
-    <g data-logo-meeple>
-      <circle cx="32" cy="22.5" r="4.8" :fill="`url(#${meepleGradId})`" />
-      <path
-        d="M21 31.2C21 29.8 22.1 28.8 23.6 28.8H40.4C41.9 28.8 43 29.8 43 31.2C43 32.4 42.1 33.4 40.9 33.6L38.4 34.1L41.4 43.2C41.8 44.4 40.9 45.5 39.6 45.5H34.9L32 39.2L29.1 45.5H24.4C23.1 45.5 22.2 44.4 22.6 43.2L25.6 34.1L23.1 33.6C21.9 33.4 21 32.4 21 31.2Z"
-        :fill="`url(#${meepleGradId})`"
+    <!-- 館藏桌遊盒／精裝書脊（三冊極簡排列） -->
+    <g data-logo-books>
+      <rect data-logo-book x="20" y="25" width="5.5" height="17" rx="1.4" fill="#83bcec" />
+      <rect data-logo-book x="28.2" y="21.5" width="6" height="20.5" rx="1.4" fill="#20955e" />
+      <rect
+        data-logo-book
+        x="37.2"
+        y="24.5"
+        width="5.8"
+        height="17.5"
+        rx="1.4"
+        transform="rotate(-9 40 33)"
+        :fill="`url(#${warmGradId})`"
       />
     </g>
 
-    <!-- 頂部骰點微光節點 -->
-    <circle data-logo-dot cx="32" cy="11" r="2.2" fill="#83bcec" />
+    <!-- 拱頂極簡六角骰徽記 -->
+    <polygon
+      data-logo-die
+      points="32,11 35.8,13.2 35.8,17.6 32,19.8 28.2,17.6 28.2,13.2"
+      fill="#ffb66e"
+    />
+
+    <!-- 底部展開書頁基座 -->
+    <g data-logo-base>
+      <path
+        d="M8 49.5C15 47 23.5 47.5 32 52C40.5 47.5 49 47 56 49.5"
+        stroke="#83bcec"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M13 54.5C19.5 52.8 26 53.3 32 56.8C38 53.3 44.5 52.8 51 54.5"
+        stroke="#20955e"
+        stroke-opacity="0.75"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </g>
   </svg>
 </template>
