@@ -145,8 +145,8 @@ const handlePrint = async () => {
       </details>
     </div>
 
-    <!-- 收藏清單錨點與吸頂篩選控制列 -->
-    <div id="catalog-section" class="scroll-mt-2">
+    <!-- 收藏清單錨點與智慧吸頂篩選控制列 -->
+    <div id="catalog-section" class="scroll-mt-20">
       <FilterToolbar
         v-model:query="filters.query"
         v-model:type="filters.type"
