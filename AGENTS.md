@@ -97,7 +97,14 @@ board-game-collection/
    - Vite 8 底層使用 Rolldown，`rollupOptions.output.manualChunks` **不支援物件形式**，必須使用函式形式 `manualChunks(id: string)`（已設定於 `vite.config.ts`）。
 4. **資料快照與測試基準強耦合**：
    - 每當增刪桌遊、修改 `releasePriceTWD`／`purchasePriceTWD`、或異動 `public/img/covers/` 圖檔時，**必須同步核對並更新** `tests/unit/data-integrity.spec.ts` 與 `tests/e2e/collection.spec.ts` 中的合計金額斷言，並禁止提交 `.DS_Store` / `Thumbs.db`。
-5. **規格驅動（Spec-First）與 ADR 優先**：
+5. **跨平台換行符（LF）與 Prettier 兩段收斂防雷（CI `format:check` 最常見失敗點）**：
+   - 本專案已透過 `.gitattributes`（`eol=lf`）與 `.prettierrc.json`（`"endOfLine": "lf"`）強制鎖定 LF；在 Windows 開發時，**嚴禁在執行 `npm run format` 後又修改檔案卻未重新格式化就直接 commit**。
+   - 由於 `prettier-plugin-tailwindcss` 在部分長行斷行時需第二次才會完全收斂，提交前必須確認 `npm run format:check` 0 警告，且 `git status` 無任何漏 stage 的格式化微調檔案。
+6. **重構替換資產與元件之死碼防雷（`knip`）**：
+   - 凡替換元件、移除圖層或抽換工具函式，必須於同一功能分支內同步刪除不再使用的舊檔案、舊匯出與舊靜態圖檔，並通過 `npm run check:deadcode`。
+7. **GitHub Pages 首次部署前置條件**：
+   - 新建立之 Repository 必須先於 GitHub `Settings → Pages` 將 Source 設為 `GitHub Actions`（且免費帳號須為 Public Repo），預設 `GITHUB_TOKEN` 無權限自動建立尚未開通的 Pages 站點。
+8. **規格驅動（Spec-First）與 ADR 優先**：
    - 新增或重構功能前，先確認 `src/types/game.ts` 型別契約，並先閱讀 [`docs/adr/`](./docs/adr/) 避免把團隊刻意保留的架構改回其他常見寫法。
 
 ### 2.3 語言與命名風格規約
@@ -155,7 +162,8 @@ Layer 0: src/types/         ──▶ 零依賴純型別契約
    - `tests/unit/collection-filter.spec.ts`：覆蓋中英文與擴充模糊搜尋、多條件交集、6 種排序規則（含邊界條件）與純函式不可變性。
    - `tests/unit/csv-and-stats.spec.ts`：驗證 UTF-8 BOM、51 欄標頭順序、雙引號跳脫、統計分布加總與空值降級格式化。
 2. **關鍵路徑端到端測試（Playwright：`npm run test:e2e`）**：
-   - 覆蓋首頁桌遊圖書館 7 層視差主視覺載入、三大預設收合區塊互動、搜尋與 URL Query 同步、卡片／總覽表雙檢視切換、玩法指南彈窗開關、以及切換 `#/guides` 與 `#/stats` 頁籤時顯示 2 秒 Loading 特效與頁面驗證。
+   - 覆蓋首頁桌遊圖書館 7 層視差主視覺載入、三大預設收合區塊互動、搜尋與 URL Query 同步、卡片／總覽表雙檢視切換、玩法指南彈窗開關、以及初次載入與切換 `#/guides` 與 `#/stats` 頁籤時顯示 2 秒 Logo Loading 特效與頁面驗證。
+   - **E2E 選擇器與等待鐵律**：為避免 Playwright Strict Mode 因同名按鈕／連結出現在多個區塊而報錯，一律以語義容器（如 `getByRole('navigation', { name: '主要導覽' })`、`getByTestId(...)`）限定作用域，並在執行頁面互動前明確等待 `route-loader` 隱藏。
 3. **回歸測試鐵律**：
    - 每修復一個 Bug，必須於對應測試檔補上一條能重現該 Bug 的自動化測試，防止未來重構時回歸。
 
@@ -172,6 +180,7 @@ Layer 0: src/types/         ──▶ 零依賴純型別契約
    - 文件與設定：`docs/<簡短英文名稱>`、`chore/<簡短英文名稱>`
 2. **小步前進、即時 Commit（Incremental & Atomic Commits）**：
    - 每完成一個獨立可驗證的最小功能單元（如：型別契約、單一工具函式、單一元件、單組測試或文件更新）並通過檢查後，**立即執行 `git commit`**，嚴禁將跨模組大量變更堆成單一巨型提交。
+   - **Commit 前防漏鐵律**：所有編輯完成後，必須先跑 `npm run format` → `npm run check:all` → 檢查 `git status --short` 確認所有被 Prettier 調整的檔案皆已 `git add` 進暫存區，避免本機通過卻因漏提單一格式檔導致遠端 CI 失敗。
    - Commit Message 統一使用語義化前綴（`feat:`、`fix:`、`refactor:`、`test:`、`docs:`、`style:`、`chore:`）搭配**繁體中文**簡明描述。
 3. **合併回 `main` 與推送鐵律**：
    - 合併前必須確認所有該規模要求的檢查與測試全數通過。

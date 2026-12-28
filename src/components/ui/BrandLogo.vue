@@ -36,7 +36,14 @@ const sizeClass = computed(() => {
     aria-label="Howard 的桌遊收藏總覽 Logo"
   >
     <defs>
-      <linearGradient :id="archGradId" x1="10" y1="6" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+      <linearGradient
+        :id="archGradId"
+        x1="10"
+        y1="6"
+        x2="54"
+        y2="56"
+        gradientUnits="userSpaceOnUse"
+      >
         <stop offset="0%" stop-color="#83bcec" />
         <stop offset="55%" stop-color="#20955e" />
         <stop offset="100%" stop-color="#ff943d" />
