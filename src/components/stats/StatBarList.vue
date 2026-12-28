@@ -10,9 +10,11 @@ defineProps<{
 
 <template>
   <BaseCard>
-    <h3 class="text-text-primary mb-4 font-serif text-lg font-bold">{{ title }}</h3>
+    <h3 data-animate-text class="text-text-primary mb-4 font-serif text-lg font-bold">
+      {{ title }}
+    </h3>
     <ul class="space-y-3">
-      <li v-for="bucket in buckets" :key="bucket.label" class="space-y-1">
+      <li v-for="bucket in buckets" :key="bucket.label" data-animate-fade class="space-y-1">
         <div class="flex items-center justify-between text-xs">
           <span class="text-text-secondary">{{ bucket.label }}</span>
           <span class="text-text-primary font-semibold tabular-nums">

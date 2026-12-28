@@ -31,6 +31,7 @@ const emit = defineEmits<{
     class="interactive-card print-card border-border-default bg-surface-panel my-5 grid grid-cols-1 overflow-hidden rounded-xl border md:grid-cols-[225px_1fr]"
   >
     <div
+      data-animate-media
       class="bg-surface-canvas md:border-border-default flex flex-col items-center gap-3.5 px-4 py-5 md:border-r"
     >
       <img
@@ -50,7 +51,10 @@ const emit = defineEmits<{
 
     <div class="p-5 md:p-6">
       <!-- 排名列 -->
-      <div class="print-text-muted text-text-secondary mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+      <div
+        data-animate-fade
+        class="print-text-muted text-text-secondary mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs"
+      >
         <template v-if="game.ranks.length > 0">
           <span v-for="entry in game.ranks" :key="entry.name" class="tabular-nums">
             {{ getRankLabel(entry.name) }}：{{
@@ -70,10 +74,15 @@ const emit = defineEmits<{
 
       <!-- 標題與評分 -->
       <div class="flex items-start gap-4">
-        <ScoreHexagon :rating="game.rating" />
+        <div data-animate-media class="shrink-0">
+          <ScoreHexagon :rating="game.rating" />
+        </div>
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-start justify-between gap-2">
-            <h3 class="print-text-dark font-serif text-xl leading-snug font-bold md:text-2xl">
+            <h3
+              data-animate-text
+              class="print-text-dark font-serif text-xl leading-snug font-bold md:text-2xl"
+            >
               <span class="text-text-muted mr-1.5 text-sm font-normal tabular-nums">
                 #{{ game.index }}
               </span>
@@ -85,11 +94,11 @@ const emit = defineEmits<{
               @toggle="emit('toggleFavorite', game.id)"
             />
           </div>
-          <div class="print-text-muted text-text-secondary mt-0.5 text-base">
+          <div data-animate-text class="print-text-muted text-text-secondary mt-0.5 text-base">
             {{ game.en }}
             <span class="text-text-muted text-sm tabular-nums">({{ game.year }})</span>
           </div>
-          <div class="print-text-muted text-text-muted mt-1 text-xs tabular-nums">
+          <div data-animate-fade class="print-text-muted text-text-muted mt-1 text-xs tabular-nums">
             {{ formatNumber(game.rated) }} 人評分 · {{ formatNumber(game.comments) }} 則評論 · Geek
             Rating {{ formatNumber(game.geek, 3) }}
           </div>
@@ -122,7 +131,10 @@ const emit = defineEmits<{
       />
 
       <!-- 特色介紹 -->
-      <p class="print-text-dark text-text-secondary my-4 text-sm leading-relaxed md:text-[15px]">
+      <p
+        data-animate-text
+        class="print-text-dark text-text-secondary my-4 text-sm leading-relaxed md:text-[15px]"
+      >
         {{ game.intro }}
       </p>
 
@@ -130,7 +142,7 @@ const emit = defineEmits<{
       <div
         class="border-border-default md:divide-border-default my-4 grid grid-cols-2 border-y md:grid-cols-4 md:divide-x"
       >
-        <div class="py-3 pr-3">
+        <div data-animate-text class="py-3 pr-3">
           <b class="print-text-dark block text-lg font-bold tabular-nums">
             {{ formatRange(game.minplayers, game.maxplayers) }} 人
           </b>
@@ -140,13 +152,13 @@ const emit = defineEmits<{
             {{ formatNumber(game.playervotes) }} 票
           </small>
         </div>
-        <div class="px-3 py-3">
+        <div data-animate-text class="px-3 py-3">
           <b class="print-text-dark block text-lg font-bold tabular-nums">
             {{ formatRange(game.mintime, game.maxtime) }} 分鐘
           </b>
           <small class="print-text-muted text-text-muted block text-xs">BGG 遊玩時間</small>
         </div>
-        <div class="px-0 py-3 md:px-3">
+        <div data-animate-text class="px-0 py-3 md:px-3">
           <b class="print-text-dark block text-lg font-bold tabular-nums">
             {{ game.age }} 歲以上
           </b>
@@ -154,7 +166,7 @@ const emit = defineEmits<{
             社群：{{ game.communityage || '尚無資料' }}
           </small>
         </div>
-        <div class="px-3 py-3">
+        <div data-animate-text class="px-3 py-3">
           <b class="text-accent-warm block text-lg font-bold tabular-nums">
             {{ formatNumber(game.weight, 2) }} / 5
           </b>
@@ -166,14 +178,14 @@ const emit = defineEmits<{
       </div>
 
       <!-- 類型與機制標籤 -->
-      <div class="my-3">
+      <div data-animate-fade class="my-3">
         <strong class="text-text-secondary mb-1.5 block text-xs font-semibold">遊戲類型</strong>
         <div class="flex flex-wrap gap-1.5">
           <BaseBadge v-for="t in game.types" :key="t" tone="type">{{ t }}</BaseBadge>
         </div>
       </div>
 
-      <div class="my-3">
+      <div data-animate-fade class="my-3">
         <strong class="text-text-secondary mb-1.5 block text-xs font-semibold">遊戲機制</strong>
         <div class="flex flex-wrap gap-1.5">
           <BaseBadge v-for="mech in game.mechanisms.slice(0, 6)" :key="mech.en" tone="mechanic">
@@ -186,7 +198,7 @@ const emit = defineEmits<{
       </div>
 
       <!-- 規則與玩法指南操作列 -->
-      <div class="no-print my-4 flex flex-wrap items-center gap-2.5">
+      <div data-animate-fade class="no-print my-4 flex flex-wrap items-center gap-2.5">
         <BaseButton variant="primary" size="sm" @click="emit('openGuide', game.index)">
           開啟繁中玩法指南
         </BaseButton>
@@ -218,7 +230,10 @@ const emit = defineEmits<{
       </div>
 
       <!-- 版次備註 -->
-      <p class="border-border-default text-text-note mt-3 border-t pt-2.5 text-xs">
+      <p
+        data-animate-fade
+        class="border-border-default text-text-note mt-3 border-t pt-2.5 text-xs"
+      >
         {{ game.note }}
       </p>
 

@@ -51,9 +51,12 @@ const handlePrint = async () => {
     <div class="no-print grid grid-cols-1 gap-2.5 lg:grid-cols-3">
       <!-- 1. 發售價與購入價（預設收合） -->
       <details
+        data-animate
+        data-animate-dir="left"
         class="group border-border-default bg-surface-panel/90 text-text-secondary open:border-border-accent rounded-xl border px-4 py-3 text-sm transition-colors"
       >
         <summary
+          data-animate-text
           class="text-text-primary flex cursor-pointer list-none items-center justify-between gap-2 font-semibold select-none"
         >
           <span class="font-serif text-sm font-bold">發售價與購入價</span>
@@ -86,9 +89,12 @@ const handlePrint = async () => {
 
       <!-- 2. 官方說明書與繁中玩法指南（預設收合） -->
       <details
+        data-animate
+        data-animate-dir="top"
         class="group border-border-default bg-surface-panel/90 text-text-secondary open:border-border-accent rounded-xl border px-4 py-3 text-sm transition-colors"
       >
         <summary
+          data-animate-text
           class="text-text-primary flex cursor-pointer list-none items-center justify-between gap-2 font-semibold select-none"
         >
           <span class="font-serif text-sm font-bold">官方說明書與繁中玩法指南</span>
@@ -122,9 +128,12 @@ const handlePrint = async () => {
 
       <!-- 3. 版本提醒（預設收合） -->
       <details
+        data-animate
+        data-animate-dir="right"
         class="group border-border-default border-l-accent-warm bg-surface-notice/90 text-text-notice open:border-accent-warm/70 rounded-xl border border-l-3 px-4 py-3 text-sm transition-colors"
       >
         <summary
+          data-animate-text
           class="text-text-primary flex cursor-pointer list-none items-center justify-between gap-2 font-semibold select-none"
         >
           <span class="font-serif text-sm font-bold">版本提醒</span>
@@ -191,25 +200,29 @@ const handlePrint = async () => {
     </BaseEmptyState>
 
     <!-- 資料怎麼讀 -->
-    <BaseCard class="no-print text-text-muted space-y-2 text-xs leading-relaxed">
-      <h3 class="text-text-primary font-serif text-base font-bold">資料怎麼讀</h3>
-      <p>
+    <BaseCard
+      data-animate
+      data-animate-dir="bottom"
+      class="no-print text-text-muted space-y-2 text-xs leading-relaxed"
+    >
+      <h3 data-animate-text class="text-text-primary font-serif text-base font-bold">資料怎麼讀</h3>
+      <p data-animate-text>
         <b class="text-text-secondary">平均評分 / 10：</b>BGG 使用者的平均分數。<b
           class="text-text-secondary"
           >Geek Rating：</b
         >BGG 排名使用的貝氏調整分數，與平均評分不同。<b class="text-text-secondary">總排名：</b
         >越小越前面；特別版本缺少有效排名時引用一般版總排名與子類排名，並標明來源；其他數值仍屬特別版。
       </p>
-      <p>
+      <p data-animate-text>
         <b class="text-text-secondary">重量 / 5：</b
         >社群對規則與決策複雜度的評估，不是品質分數，也不等於純策略程度。重量區間只用於本頁篩選，不是
         BGG 官方分類。
       </p>
-      <p>
+      <p data-animate-text>
         <b class="text-text-secondary">人數、時間與年齡：</b>BGG
         條目基本資料；最佳／推薦人數來自社群投票，另顯示投票數。時間不含教學與初次設置。
       </p>
-      <p>
+      <p data-animate-text>
         <b class="text-text-secondary">遊戲類型與機制：</b>類型為中文整理標籤，展開卡片可查看 BGG
         分類原文與全部中英機制對照。CSV 匯出目前篩選結果（共 51 欄，含 UTF-8 BOM）。
       </p>
