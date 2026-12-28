@@ -14,10 +14,14 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
 
     await expect(page).toHaveTitle('桌遊圖書館');
 
+    const topNav = page.getByTestId('site-top-nav');
+    await expect(topNav).toBeVisible();
+    await expect(topNav.getByRole('img', { name: '桌遊圖書館 Logo' })).toBeVisible();
+    await expect(topNav.getByRole('navigation', { name: '主要導覽' })).toBeVisible();
+    await expect(topNav.getByTestId('nav-drawer-toggle')).toBeVisible();
+
     const heroStage = page.getByTestId('library-hero-stage');
     await expect(heroStage).toBeVisible();
-    await expect(heroStage.getByRole('img', { name: '桌遊圖書館 Logo' })).toBeVisible();
-    await expect(heroStage.getByRole('navigation', { name: '主要導覽' })).toBeVisible();
     await expect(heroStage.getByRole('heading', { level: 1 })).toHaveText('桌遊圖書館');
     await expect(heroStage.locator('[data-parallax-layer]')).toHaveCount(10);
 
@@ -86,7 +90,8 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
     await cards.nth(1).getByTestId('favorite-button').click();
     await expect(navFavCount).toHaveText('2');
 
-    // 切換至「收藏清單」頁籤並驗證 2 款收藏卡片顯示正確
+    // 收藏數變更時自動喚出固定於頂端之頁籤導覽列，切換至「收藏清單」頁籤並驗證 2 款收藏卡片顯示正確
+    await expect(page.getByTestId('site-top-nav')).toHaveAttribute('data-nav-visible', 'true');
     await mainNav.getByRole('link', { name: /收藏清單/ }).click();
     await expect(loader).toBeVisible();
     await expect(loader).toBeHidden({ timeout: 4500 });
@@ -296,6 +301,62 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
     await expect(loader).toBeHidden({ timeout: 4500 });
     await expect(page).toHaveURL(/#\/guides/);
     await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }));
+    await expect(backToTop).toBeVisible();
+    await backToTop.click();
+    await expect
+      .poll(() => page.evaluate(() => Math.round(window.scrollY)), { timeout: 3000 })
+      .toBe(0);
+  });
+
+  test('頁籤列與篩選功能列隨畫面往下捲動隱藏、往上捲動固定出現，並支援漢堡抽屜選單', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const loader = page.getByTestId('route-loader');
+    await expect(loader).toBeHidden({ timeout: 4500 });
+
+    const topNav = page.getByTestId('site-top-nav');
+    const filterToolbar = page.getByTestId('filter-toolbar');
+    const drawerToggle = page.getByTestId('nav-drawer-toggle');
+
+    // 頁首時導覽列可見且篩選列位於原始位置
+    await expect(topNav).toHaveAttribute('data-nav-visible', 'true');
+    await expect(filterToolbar).toHaveAttribute('data-pinned', 'false');
+
+    // 往下捲動超過篩選列後：頁籤列與固定篩選列同步隱藏
+    await page.evaluate(() => window.scrollTo({ top: 1400, behavior: 'instant' }));
+    await expect(topNav).toHaveAttribute('data-nav-scrolled', 'true');
+    await expect(topNav).toHaveAttribute('data-nav-visible', 'false');
+    await expect(filterToolbar).toHaveAttribute('data-pinned', 'true');
+    await expect(filterToolbar).toHaveAttribute('data-toolbar-visible', 'false');
+
+    // 往上回捲一段距離後：頁籤列與篩選列同步於頂端出現
+    await page.evaluate(() => window.scrollTo({ top: 1180, behavior: 'instant' }));
+    await expect(topNav).toHaveAttribute('data-nav-visible', 'true');
+    await expect(filterToolbar).toHaveAttribute('data-pinned', 'true');
+    await expect(filterToolbar).toHaveAttribute('data-toolbar-visible', 'true');
+
+    // 點擊右上角漢堡按鈕展開右側導覽抽屜，開啟期間鎖定後方畫面操作
+    await drawerToggle.click();
+    const drawer = page.getByTestId('nav-drawer');
+    await expect(drawer).toBeVisible();
+    await expect(page.locator('body')).toHaveAttribute('data-overlay-locked', 'true');
+    expect(await page.locator('#app').evaluate((el) => el instanceof HTMLElement && el.inert)).toBe(
+      true,
+    );
+
+    // 透過抽屜切換至統計儀表板頁籤
+    await drawer.getByRole('link', { name: /統計儀表板/ }).click();
+    await expect(drawer).toBeHidden();
+    await expect(loader).toBeVisible();
+    await expect(loader).toBeHidden({ timeout: 4500 });
+    await expect(page).toHaveURL(/#\/stats/);
+    await expect(page.getByText('BGG 評分區間分布')).toBeVisible();
+
+    // 在統計儀表板頁捲動並驗證 Go Top 按鈕同樣可用
+    const backToTop = page.getByTestId('back-to-top-btn');
+    await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' }));
     await expect(backToTop).toBeVisible();
     await backToTop.click();
     await expect
