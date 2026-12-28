@@ -196,7 +196,7 @@ onBeforeUnmount(() => {
           {{ label }}
         </p>
         <p class="text-accent-primary mt-1 text-xs tracking-[0.2em] uppercase">
-          HOWARD BOARD GAME COLLECTION
+          BOARD GAME LIBRARY
         </p>
 
         <!-- 2 秒精準商業色流光進度條 -->
