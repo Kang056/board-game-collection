@@ -27,6 +27,8 @@ Tailwind v4 會將 `@theme` 內的 `--color-*` 自動映射為 `bg-*`、`text-*`
 | `--color-accent-warm`      | `#ff943d` | 重量指標（複雜度）、警示左框、高亮數字                    |
 | `--color-accent-price`     | `#ffb66e` | 發售價／購入價金額、步驟標號                              |
 | `--color-accent-score`     | `#20955e` | BGG 六角形評分徽章、主遊戲標籤                            |
+| `--color-accent-hero-red`  | `#e62429` | 漫威主視覺能量紅光、狀態呼吸燈與動效點綴                  |
+| `--color-accent-hero-gold` | `#f5c451` | 漫威主視覺金光、餘燼粒子與點擊印記波紋                    |
 | `--color-tag-type-bg`      | `#27374b` | 遊戲類型標籤底色（文字 `--color-tag-type-text: #d6e5fa`） |
 | `--color-tag-mech-bg`      | `#252931` | 遊戲機制標籤底色（文字 `--color-tag-mech-text: #cad1dc`） |
 | `--color-status-danger-bg` | `#4c1d24` | 錯誤／高警示標籤與狀態底色（文字 `#fecdd3`）              |

@@ -1,6 +1,7 @@
 import '@fontsource/noto-serif-tc/400.css';
 import '@fontsource/noto-serif-tc/700.css';
 import './styles/tokens.css';
+import './styles/motion.css';
 import './styles/print.css';
 
 import { createApp } from 'vue';

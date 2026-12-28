@@ -1,0 +1,224 @@
+/**
+ * 全站 CSS3 動效系統（配合 GSAP 3 + ScrollTrigger）
+ * 全面支援 prefers-reduced-motion: reduce 無障礙降載
+ */
+
+@keyframes hero-aura-pulse {
+  0%,
+  100% {
+    opacity: 0.48;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.82;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes hero-mist-drift {
+  0% {
+    transform: translate3d(-4%, 0, 0);
+  }
+  50% {
+    transform: translate3d(4%, -2%, 0);
+  }
+  100% {
+    transform: translate3d(-4%, 0, 0);
+  }
+}
+
+@keyframes hero-card-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes sheen-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+  }
+}
+
+@keyframes ember-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.6);
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--ember-drift, 24px), -110vh, 0) scale(1.1);
+  }
+}
+
+@keyframes ripple-burst {
+  0% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.6);
+  }
+}
+
+@keyframes loader-orbit-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loader-orbit-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes loader-bar-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes badge-beacon {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent-hero-red) 65%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+.animate-hero-aura {
+  animation: hero-aura-pulse 6.5s ease-in-out infinite;
+}
+
+.animate-hero-mist {
+  animation: hero-mist-drift 16s ease-in-out infinite;
+}
+
+.animate-hero-float {
+  animation: hero-card-float 5.2s ease-in-out infinite;
+}
+
+.animate-badge-beacon {
+  animation: badge-beacon 2.2s ease-in-out infinite;
+}
+
+.animate-orbit-cw {
+  animation: loader-orbit-cw 1.9s linear infinite;
+}
+
+.animate-orbit-ccw {
+  animation: loader-orbit-ccw 2.6s linear infinite;
+}
+
+.animate-loader-fill {
+  transform-origin: left center;
+  animation: loader-bar-fill 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ember-particle {
+  position: fixed;
+  bottom: -16px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    var(--color-accent-hero-gold) 0%,
+    var(--color-accent-warm) 55%,
+    transparent 100%
+  );
+  animation-name: ember-rise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.click-ripple-ring {
+  position: fixed;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 2px solid var(--color-accent-hero-gold);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--color-accent-hero-red) 65%, transparent);
+  pointer-events: none;
+  z-index: 60;
+  animation: ripple-burst 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.interactive-card {
+  position: relative;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.28s ease;
+}
+
+.interactive-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-border-accent);
+  box-shadow: 0 14px 32px -12px color-mix(in srgb, var(--color-accent-primary) 26%, transparent);
+}
+
+.sheen-overlay {
+  position: relative;
+  overflow: hidden;
+}
+
+.sheen-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--color-text-primary) 16%, transparent) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-22deg);
+  pointer-events: none;
+}
+
+.sheen-overlay:hover::after {
+  animation: sheen-sweep 0.9s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-aura,
+  .animate-hero-mist,
+  .animate-hero-float,
+  .animate-badge-beacon,
+  .animate-orbit-cw,
+  .animate-orbit-ccw,
+  .ember-particle,
+  .click-ripple-ring {
+    animation: none !important;
+  }
+
+  .interactive-card:hover {
+    transform: none;
+  }
+}
