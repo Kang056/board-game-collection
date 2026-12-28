@@ -72,7 +72,7 @@ Tailwind v4 會將 `@theme` 內的 `--color-*` 自動映射為 `bg-*`、`text-*`
 
 ### 2.2 領域與版面共用元件（依功能歸類於 `src/components/{layout,collection,guides,stats}/`）
 
-- `src/components/layout/`：`SiteHeader.vue`、`SiteFooter.vue`（全站導覽列、統計摘要與頁尾）
+- `src/components/layout/`：`LibraryHeroStage.vue`、`TreeOfLifeParallaxArtwork.vue`、`RouteTransitionLoader.vue`、`InteractiveEffects.vue`、`BackToTopButton.vue`、`SiteFooter.vue`（全站主視覺、頁籤載入遮罩、動態特效、回到頂部按鈕與頁尾）
 - `src/components/collection/`：收藏總覽專屬元件（下表）
 - `src/components/guides/`：玩法指南索引專屬元件（與 `GuideModal.vue` 共用）
 - `src/components/stats/`：收藏價格與 BGG 數據儀表板圖表與統計卡元件

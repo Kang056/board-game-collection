@@ -224,4 +224,82 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
     );
     expect(hasHorizontalOverflow).toBe(false);
   });
+
+  test('Loading 狀態與彈跳視窗開啟時鎖定後方捲動與操作，且全站頁面皆提供 Go Top 回到頂部按鈕', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    // 1. Loading 顯示期間：鎖定捲動與設定 #app inert，滾輪與鍵盤皆不會捲動後方畫面
+    const loader = page.getByTestId('route-loader');
+    await expect(loader).toBeVisible();
+    await expect(page.locator('body')).toHaveAttribute('data-overlay-locked', 'true');
+    await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+    await expect(page.locator('#app')).toHaveAttribute('aria-hidden', 'true');
+    expect(await page.locator('#app').evaluate((el) => el instanceof HTMLElement && el.inert)).toBe(
+      true,
+    );
+
+    await page.mouse.wheel(0, 900);
+    await page.keyboard.press('PageDown');
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+    // Loading 結束後恢復正常操作與捲動
+    await expect(loader).toBeHidden({ timeout: 4500 });
+    await expect(page.locator('body')).not.toHaveAttribute('data-overlay-locked', 'true');
+    expect(await page.locator('#app').evaluate((el) => el instanceof HTMLElement && el.inert)).toBe(
+      false,
+    );
+
+    // 2. 頁首時 Go Top 按鈕隱藏；向下捲動後浮現，且開啟彈窗時鎖定後方捲動與操作
+    const backToTop = page.getByTestId('back-to-top-btn');
+    await expect(backToTop).toBeHidden();
+
+    await page.evaluate(() => window.scrollTo({ top: 1100, behavior: 'instant' }));
+    await expect(backToTop).toBeVisible();
+
+    // 開啟繁中玩法指南彈窗並確認背景鎖定與不可捲動後方畫面
+    await page.getByRole('button', { name: '開啟繁中玩法指南' }).first().click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(page.locator('body')).toHaveAttribute('data-overlay-locked', 'true');
+    await expect(page.locator('#app')).toHaveAttribute('aria-hidden', 'true');
+    expect(await page.locator('#app').evaluate((el) => el instanceof HTMLElement && el.inert)).toBe(
+      true,
+    );
+
+    // 記錄彈窗開啟當下的捲動位置，在彈窗遮罩區域滾輪不得捲動後方主畫面
+    const scrollWhenModalOpened = await page.evaluate(() => window.scrollY);
+    await page.mouse.move(10, 10);
+    await page.mouse.wheel(0, 800);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrollWhenModalOpened);
+
+    // 關閉彈窗後解除鎖定
+    await dialog.getByRole('button', { name: '關閉' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('body')).not.toHaveAttribute('data-overlay-locked', 'true');
+    expect(await page.locator('#app').evaluate((el) => el instanceof HTMLElement && el.inert)).toBe(
+      false,
+    );
+
+    // 3. 點擊 Go Top 按鈕平滑捲回頁首並自動隱藏
+    await backToTop.click();
+    await expect
+      .poll(() => page.evaluate(() => Math.round(window.scrollY)), { timeout: 3000 })
+      .toBe(0);
+    await expect(backToTop).toBeHidden();
+
+    // 4. 切換至繁中玩法指南頁籤，確認子頁面同樣提供 Go Top 按鈕
+    const mainNav = page.getByRole('navigation', { name: '主要導覽' });
+    await mainNav.getByRole('link', { name: '繁中玩法指南' }).click();
+    await expect(loader).toBeVisible();
+    await expect(loader).toBeHidden({ timeout: 4500 });
+    await expect(page).toHaveURL(/#\/guides/);
+    await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }));
+    await expect(backToTop).toBeVisible();
+    await backToTop.click();
+    await expect
+      .poll(() => page.evaluate(() => Math.round(window.scrollY)), { timeout: 3000 })
+      .toBe(0);
+  });
 });
