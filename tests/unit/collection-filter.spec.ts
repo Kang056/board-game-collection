@@ -54,25 +54,47 @@ describe('收藏篩選與排序核心行為（collection-filter）', () => {
     expect(matchesWeightBucket(3.0, '3')).toBe(true);
   });
 
-  it('六種排序規則行為正確且不變更原始陣列順序', () => {
+  it('六種排序規則全序列單調性正確（含無排名置底）且不變更原始陣列順序', () => {
     const originalFirstId = BOARD_GAMES[0]?.id;
 
+    const byIndex = sortBoardGames(BOARD_GAMES, 'index');
+    for (let i = 1; i < byIndex.length; i += 1) {
+      expect((byIndex[i - 1]?.index ?? 0) < (byIndex[i]?.index ?? 0)).toBe(true);
+    }
+
     const byRating = sortBoardGames(BOARD_GAMES, 'rating');
-    expect((byRating[0]?.rating ?? 0) >= (byRating[1]?.rating ?? 0)).toBe(true);
+    for (let i = 1; i < byRating.length; i += 1) {
+      expect((byRating[i - 1]?.rating ?? 0) >= (byRating[i]?.rating ?? 0)).toBe(true);
+    }
 
     const byWeight = sortBoardGames(BOARD_GAMES, 'weight');
-    expect((byWeight[0]?.weight ?? 0) >= (byWeight[1]?.weight ?? 0)).toBe(true);
+    for (let i = 1; i < byWeight.length; i += 1) {
+      expect((byWeight[i - 1]?.weight ?? 0) >= (byWeight[i]?.weight ?? 0)).toBe(true);
+    }
 
     const byYear = sortBoardGames(BOARD_GAMES, 'year');
-    expect((byYear[0]?.year ?? 0) >= (byYear[1]?.year ?? 0)).toBe(true);
+    for (let i = 1; i < byYear.length; i += 1) {
+      expect((byYear[i - 1]?.year ?? 0) >= (byYear[i]?.year ?? 0)).toBe(true);
+    }
 
     const byTime = sortBoardGames(BOARD_GAMES, 'time');
-    expect((byTime[0]?.maxtime ?? 999) <= (byTime[byTime.length - 1]?.maxtime ?? 0)).toBe(true);
+    for (let i = 1; i < byTime.length; i += 1) {
+      expect((byTime[i - 1]?.maxtime ?? 0) <= (byTime[i]?.maxtime ?? 0)).toBe(true);
+    }
 
     const byRank = sortBoardGames(BOARD_GAMES, 'rank');
-    const firstRank = byRank[0] ? getOverallRank(byRank[0]) : 0;
-    expect(firstRank).toBeGreaterThan(0);
-    expect(firstRank).toBeLessThan(100);
+    const firstByRank = byRank[0];
+    expect(firstByRank?.cn).toBe('沙丘－起義');
+    expect(firstByRank ? getOverallRank(firstByRank) : 0).toBe(4);
+    for (let i = 1; i < byRank.length; i += 1) {
+      const prev = byRank[i - 1];
+      const curr = byRank[i];
+      const prevRank = prev ? getOverallRank(prev) || 999_999 : 999_999;
+      const currRank = curr ? getOverallRank(curr) || 999_999 : 999_999;
+      expect(prevRank).toBeLessThanOrEqual(currRank);
+    }
+    // 無有效總排名（炸彈競技場）必置於最末
+    expect(byRank[byRank.length - 1]?.cn).toBe('炸彈競技場');
 
     // 確認未污染原陣列
     expect(BOARD_GAMES[0]?.id).toBe(originalFirstId);
