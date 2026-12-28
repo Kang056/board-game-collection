@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
 import InteractiveEffects from '@/components/layout/InteractiveEffects.vue';
 import RouteTransitionLoader from '@/components/layout/RouteTransitionLoader.vue';
@@ -13,8 +13,8 @@ const ROUTE_LOADING_MS = 2000;
 const summary = computeCollectionSummary(BOARD_GAMES);
 const route = useRoute();
 
-const isRouteLoading = ref(false);
-const loadingLabel = ref('正在切換頁面…');
+const isRouteLoading = ref(true);
+const loadingLabel = ref('正在開啟典藏桌遊圖書館…');
 let loadingTimer: number | null = null;
 
 const routeLabels: Readonly<Record<string, string>> = {
@@ -30,19 +30,29 @@ const clearLoadingTimer = () => {
   }
 };
 
+const triggerLoader = (path: string, initial = false) => {
+  clearLoadingTimer();
+  loadingLabel.value = initial
+    ? (routeLabels[path] ?? '正在開啟典藏桌遊圖書館…')
+    : (routeLabels[path] ?? '正在切換頁面…');
+  isRouteLoading.value = true;
+  loadingTimer = window.setTimeout(() => {
+    isRouteLoading.value = false;
+    loadingTimer = null;
+  }, ROUTE_LOADING_MS);
+};
+
+onMounted(() => {
+  triggerLoader(route.path, true);
+});
+
 watch(
   () => route.path,
   (nextPath, prevPath) => {
     if (!prevPath || nextPath === prevPath) {
       return;
     }
-    clearLoadingTimer();
-    loadingLabel.value = routeLabels[nextPath] ?? '正在切換頁面…';
-    isRouteLoading.value = true;
-    loadingTimer = window.setTimeout(() => {
-      isRouteLoading.value = false;
-      loadingTimer = null;
-    }, ROUTE_LOADING_MS);
+    triggerLoader(nextPath);
   },
 );
 
