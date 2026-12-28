@@ -44,6 +44,8 @@ jobs:
       - name: 設定 GitHub Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: 上傳 Pages 產物
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
