@@ -131,8 +131,16 @@
   animation: loader-orbit-cw 1.9s linear infinite;
 }
 
+.animate-orbit-slow {
+  animation: loader-orbit-cw 14s linear infinite;
+}
+
 .animate-orbit-ccw {
   animation: loader-orbit-ccw 2.6s linear infinite;
+}
+
+.animate-orbit-ccw-slow {
+  animation: loader-orbit-ccw 9s linear infinite;
 }
 
 .animate-loader-fill {
@@ -222,7 +230,9 @@
   .animate-hero-float,
   .animate-badge-beacon,
   .animate-orbit-cw,
+  .animate-orbit-slow,
   .animate-orbit-ccw,
+  .animate-orbit-ccw-slow,
   .ember-particle,
   .click-ripple-ring {
     animation: none !important;
