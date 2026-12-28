@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "src/main.ts",
+    "scripts/sync-bgg.mjs",
+    "tests/unit/**/*.spec.ts",
+    "tests/e2e/**/*.spec.ts"
+  ],
+  "project": ["src/**/*.{ts,vue}", "scripts/**/*.mjs", "tests/**/*.ts"],
+  "ignoreDependencies": ["tailwindcss", "prettier-plugin-tailwindcss", "@vue/tsconfig", "vue-tsc"]
+}
