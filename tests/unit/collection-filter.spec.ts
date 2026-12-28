@@ -10,8 +10,14 @@ import {
 import { getOverallRank } from '@/utils/formatters';
 
 describe('收藏篩選與排序核心行為（collection-filter）', () => {
-  it('支援中英文名稱、機制與擴充名稱模糊搜尋', () => {
+  it('預設排序為年份新至舊，並支援中英文名稱、機制與擴充名稱模糊搜尋', () => {
     const base = createDefaultFilterState();
+    expect(base.sort).toBe('year');
+
+    const defaultSorted = filterAndSortGames(BOARD_GAMES, base);
+    for (let i = 1; i < defaultSorted.length; i += 1) {
+      expect((defaultSorted[i - 1]?.year ?? 0) >= (defaultSorted[i]?.year ?? 0)).toBe(true);
+    }
 
     const byChinese = filterAndSortGames(BOARD_GAMES, { ...base, query: '漫威' });
     expect(byChinese.some((g) => g.id === 285774)).toBe(true);
@@ -21,6 +27,12 @@ describe('收藏篩選與排序核心行為（collection-filter）', () => {
 
     const byExpansion = filterAndSortGames(BOARD_GAMES, { ...base, query: '金剛狼' });
     expect(byExpansion.some((g) => g.id === 285774)).toBe(true);
+
+    const byWaterdeepExpansion = filterAndSortGames(BOARD_GAMES, {
+      ...base,
+      query: '骷髏港惡棍',
+    });
+    expect(byWaterdeepExpansion.some((g) => g.id === 110327 && g.cn === '深水城領主')).toBe(true);
   });
 
   it('支援類型、人數與重量區間多條件交集篩選', () => {

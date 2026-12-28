@@ -55,5 +55,10 @@ describe('桌遊收藏資料完整性契約（data-integrity）', () => {
     expect(summary.totalReleasePriceTWD).toBe(96069);
     expect(summary.totalPurchasePriceTWD).toBe(85211);
     expect(summary.bundledGameCount).toBe(5);
+
+    const waterdeep = BOARD_GAMES.find((game) => game.id === 110327);
+    expect(waterdeep?.cn).toBe('深水城領主');
+    expect(waterdeep?.en).toBe('Lords of Waterdeep');
+    expect(waterdeep?.bundleParts?.length).toBeGreaterThanOrEqual(2);
   });
 });
