@@ -32,7 +32,7 @@ board-game-collection/
 │   ├── favicon.svg                   # 流線漸層重疊「展翼書頁 × 卡牌扇面 × 六角光稜」桌遊圖書館品牌 Logo
 │   └── img/
 │       ├── covers/                   # 55 張本地靜態桌遊代表封面圖（bgg-{id}.jpg）
-│       └── hero/                     # 桌遊圖書館多層主視覺素材（library-bg / table / dice / meeples）
+│       └── hero/                     # 生命樹桌遊圖書館多層主視覺素材（tol-layer-01~07-*.jpg）
 ├── scripts/
 │   └── sync-bgg.mjs                  # BGG 官方資料非破壞性同步腳本（支援 BGG_API_TOKEN）
 ├── src/
@@ -162,7 +162,7 @@ Layer 0: src/types/         ──▶ 零依賴純型別契約
    - `tests/unit/collection-filter.spec.ts`：覆蓋中英文與擴充模糊搜尋、多條件交集、6 種排序規則（含邊界條件）與純函式不可變性。
    - `tests/unit/csv-and-stats.spec.ts`：驗證 UTF-8 BOM、51 欄標頭順序、雙引號跳脫、統計分布加總與空值降級格式化。
 2. **關鍵路徑端到端測試（Playwright：`npm run test:e2e`）**：
-   - 覆蓋首頁桌遊圖書館 7 層視差主視覺載入、三大預設收合區塊互動、搜尋與 URL Query 同步、卡片／總覽表雙檢視切換、玩法指南彈窗開關、以及初次載入與切換 `#/guides` 與 `#/stats` 頁籤時顯示 2 秒 Logo Loading 特效與頁面驗證。
+   - 覆蓋首頁生命樹主題 10 層視差主視覺載入、三大預設收合區塊互動、搜尋與 URL Query 同步、卡片／總覽表雙檢視切換、玩法指南彈窗開關、以及初次載入與切換 `#/guides` 與 `#/stats` 頁籤時顯示 2 秒 Logo Loading 特效與頁面驗證。
    - **E2E 選擇器與等待鐵律**：為避免 Playwright Strict Mode 因同名按鈕／連結出現在多個區塊而報錯，一律以語義容器（如 `getByRole('navigation', { name: '主要導覽' })`、`getByTestId(...)`）限定作用域，並在執行頁面互動前明確等待 `route-loader` 隱藏。
 3. **回歸測試鐵律**：
    - 每修復一個 Bug，必須於對應測試檔補上一條能重現該 Bug 的自動化測試，防止未來重構時回歸。
