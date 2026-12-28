@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import FavoriteButton from '@/components/collection/FavoriteButton.vue';
 import GuideModal from '@/components/collection/GuideModal.vue';
 import BaseBadge from '@/components/ui/BaseBadge.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseCard from '@/components/ui/BaseCard.vue';
 import BaseEmptyState from '@/components/ui/BaseEmptyState.vue';
 import { useCollectionFilter } from '@/composables/useCollectionFilter';
+import { useFavorites } from '@/composables/useFavorites';
 import { useStaggerEntrance } from '@/composables/useMotion';
 import { matchesSearchQuery } from '@/utils/collectionFilter';
 import { formatRange, resolveAssetUrl } from '@/utils/formatters';
 
 const { allGames, activeGuideGame, openGuide, closeGuide } = useCollectionFilter();
+const { isFavorite, toggleFavorite } = useFavorites();
 const searchQuery = ref('');
 
 const matchedGames = computed(() =>
@@ -64,9 +67,17 @@ useStaggerEntrance(containerRef, '[data-animate]', () =>
             class="bg-surface-canvas h-24 w-20 shrink-0 rounded object-contain p-1"
           />
           <div class="min-w-0 flex-1">
-            <h3 class="text-text-primary font-serif text-base font-bold">
-              {{ game.index }}. {{ game.cn }}
-            </h3>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-text-primary font-serif text-base font-bold">
+                {{ game.index }}. {{ game.cn }}
+              </h3>
+              <FavoriteButton
+                compact
+                :favorited="isFavorite(game.id)"
+                :game-name="game.cn"
+                @toggle="toggleFavorite(game.id)"
+              />
+            </div>
             <p class="text-text-secondary truncate text-xs">{{ game.en }}</p>
             <p class="text-text-muted mt-1 text-xs tabular-nums">
               {{ formatRange(game.minplayers, game.maxplayers) }} 人 ·
@@ -104,6 +115,11 @@ useStaggerEntrance(containerRef, '[data-animate]', () =>
       </template>
     </BaseEmptyState>
 
-    <GuideModal :game="activeGuideGame" @close="closeGuide" />
+    <GuideModal
+      :game="activeGuideGame"
+      :is-favorite="activeGuideGame ? isFavorite(activeGuideGame.id) : false"
+      @close="closeGuide"
+      @toggle-favorite="toggleFavorite"
+    />
   </div>
 </template>

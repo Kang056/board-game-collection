@@ -10,28 +10,28 @@
 所有樣式數值集中定義於 `src/styles/tokens.css`（Tailwind CSS v4 `@theme` 區塊），**禁止在元件中使用未登錄的任意色碼（arbitrary hex values）或 Tailwind 預設色票（如 `bg-red-800`、`text-white`）**。  
 Tailwind v4 會將 `@theme` 內的 `--color-*` 自動映射為 `bg-*`、`text-*`、`border-*`（例如 `--color-text-primary` 對應 `text-text-primary`，`--color-surface-panel` 對應 `bg-surface-panel`）。若現有語義色不敷使用，必須先於 `tokens.css` 與本文件表格同步新增語義 Token，再於元件使用。
 
-### 1.1 語義色彩系統（Dark Modern Collector 主題）
+### 1.1 語義色彩系統（生命樹圖書館：深邃古森翡翠綠 × 暖金樹脈主題）
 
-| Token 名稱                 | 色碼      | 用途說明                                                  |
-| :------------------------- | :-------- | :-------------------------------------------------------- |
-| `--color-surface-canvas`   | `#090b11` | 全站主背景底色                                            |
-| `--color-surface-panel`    | `#141822` | 卡片、彈窗、摘要面板背景                                  |
-| `--color-surface-elevated` | `#1b2230` | 表單輸入框、按鈕、次級高亮區塊                            |
-| `--color-surface-subtle`   | `#101723` | 表格偶數列、擴充明細內嵌容器、封面底框                    |
-| `--color-border-default`   | `#303644` | 卡片邊框、分隔線、表格格線                                |
-| `--color-border-strong`    | `#465064` | 表單邊框、按鈕邊框、彈窗外框                              |
-| `--color-text-primary`     | `#f2f4f8` | 主標題、主要內文、關鍵數值                                |
-| `--color-text-secondary`   | `#c8d3e1` | 英文副標題、標籤標題、次級重點                            |
-| `--color-text-muted`       | `#a4adbd` | 說明文字、評分人數、元資料（Meta）                        |
-| `--color-accent-primary`   | `#83bcec` | 連結、強調 Eyebrow、Focus 外框、展開摘要                  |
-| `--color-accent-warm`      | `#ff943d` | 重量指標（複雜度）、警示左框、高亮數字                    |
-| `--color-accent-price`     | `#ffb66e` | 發售價／購入價金額、步驟標號                              |
-| `--color-accent-score`     | `#20955e` | BGG 六角形評分徽章、主遊戲標籤                            |
-| `--color-accent-hero-red`  | `#e62429` | 漫威主視覺能量紅光、狀態呼吸燈與動效點綴                  |
-| `--color-accent-hero-gold` | `#f5c451` | 漫威主視覺金光、餘燼粒子與點擊印記波紋                    |
-| `--color-tag-type-bg`      | `#27374b` | 遊戲類型標籤底色（文字 `--color-tag-type-text: #d6e5fa`） |
-| `--color-tag-mech-bg`      | `#252931` | 遊戲機制標籤底色（文字 `--color-tag-mech-text: #cad1dc`） |
-| `--color-status-danger-bg` | `#4c1d24` | 錯誤／高警示標籤與狀態底色（文字 `#fecdd3`）              |
+| Token 名稱                    | 色碼      | 用途說明                                                  |
+| :---------------------------- | :-------- | :-------------------------------------------------------- |
+| `--color-surface-canvas`      | `#070d0a` | 全站古森夜幕主背景底色                                    |
+| `--color-surface-panel`       | `#0f1a14` | 卡片、彈窗、摘要面板背景                                  |
+| `--color-surface-elevated`    | `#16261d` | 表單輸入框、按鈕、次級高亮區塊                            |
+| `--color-surface-subtle`      | `#0c1510` | 表格偶數列、擴充明細內嵌容器、封面底框                    |
+| `--color-border-default`      | `#243b2f` | 卡片邊框、分隔線、表格格線                                |
+| `--color-border-strong`       | `#365444` | 表單邊框、按鈕邊框、彈窗外框                              |
+| `--color-text-primary`        | `#f1f5f0` | 主標題、主要內文、關鍵數值                                |
+| `--color-text-secondary`      | `#c7d7cb` | 英文副標題、標籤標題、次級重點                            |
+| `--color-text-muted`          | `#96ab9c` | 說明文字、評分人數、元資料（Meta）                        |
+| `--color-accent-primary`      | `#7fd8a8` | 生命樹葉脈翠綠連結、強調 Focus 外框、展開摘要             |
+| `--color-accent-warm`         | `#f09a43` | 重量指標（複雜度）、警示左框、琥珀高亮數字                |
+| `--color-accent-price`        | `#f2c66d` | 生命樹暖金樹脈金額、收藏高亮與步驟標號                    |
+| `--color-accent-score`        | `#2db573` | BGG 六角形評分徽章、主遊戲標籤                            |
+| `--color-accent-hero-emerald` | `#2ea86f` | 生命樹主視覺翠綠樹脈微光、狀態呼吸燈與動效點綴            |
+| `--color-accent-hero-gold`    | `#f3ce6c` | 生命樹主視覺暖金光孢、已收藏愛心高亮與點擊印記波紋        |
+| `--color-tag-type-bg`         | `#1c382a` | 遊戲類型標籤底色（文字 `--color-tag-type-text: #ccf2dc`） |
+| `--color-tag-mech-bg`         | `#1e2923` | 遊戲機制標籤底色（文字 `--color-tag-mech-text: #c4d4c9`） |
+| `--color-status-danger-bg`    | `#4a1f24` | 錯誤／高警示標籤與狀態底色（文字 `#fecdd3`）              |
 
 ### 1.2 字體與排版階層（Typography Scale）
 
@@ -81,8 +81,9 @@ Tailwind v4 會將 `@theme` 內的 `--color-*` 自動映射為 `bg-*`、`text-*`
   | `ScoreHexagon.vue`         | 六角形 BGG 平均評分徽章（統一尺寸與 `tabular-nums`）                         |
   | `PriceComparison.vue`      | 發售價與購入價雙欄對比卡（統一幣別格式 `NT$X,XXX`）                          |
   | `BundleBreakdownTable.vue` | 擴充／角色包內容與價位明細表（同時複用於卡片與玩法指南彈窗）                 |
-  | `GameCard.vue`             | 單款桌遊收藏卡片（左圖右文、指標四宮格、標籤、詳細折疊區）                   |
-  | `GameTableView.vue`        | 桌遊總覽表格（20 欄吸頂表頭、斑馬紋、懶載入縮圖）                            |
+  | `FavoriteButton.vue`       | 單款桌遊收藏切換按鈕（愛心圖示、支援標準與表格精簡模式）                     |
+  | `GameCard.vue`             | 單款桌遊收藏卡片（左圖右文、收藏按鈕、指標四宮格、標籤、詳細折疊區）         |
+  | `GameTableView.vue`        | 桌遊總覽表格（21 欄吸頂表頭含收藏按鈕、斑馬紋、懶載入縮圖）                  |
   | `FilterToolbar.vue`        | 吸頂控制列（搜尋、類型、人數、重量、排序、檢視切換、CSV、列印、重設）        |
   | `GuideModal.vue`           | 繁中玩法指南彈窗（封面、擴充明細、準備遊戲、步驟流程圖、勝利方向、BGG 連結） |
 

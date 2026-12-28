@@ -2,6 +2,11 @@ import type { BoardGame, FilterState, SortKey, WeightBucket } from '@/types/game
 import { getOverallRank } from './formatters';
 
 /**
+ * 預設排序鍵（年份新至舊）
+ */
+export const DEFAULT_SORT_KEY: SortKey = 'year';
+
+/**
  * 建立預設篩選狀態
  */
 export function createDefaultFilterState(): FilterState {
@@ -10,7 +15,7 @@ export function createDefaultFilterState(): FilterState {
     type: '',
     players: null,
     weight: '',
-    sort: 'index',
+    sort: DEFAULT_SORT_KEY,
     view: 'cards',
   };
 }

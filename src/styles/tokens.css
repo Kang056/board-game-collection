@@ -1,49 +1,49 @@
 @import 'tailwindcss';
 
 /**
- * 系統一致性 Design Tokens（對應 docs/DESIGN_SYSTEM.md）
+ * 系統一致性 Design Tokens（生命樹圖書館：深邃古森翡翠綠 × 暖金樹脈主題，對應 docs/DESIGN_SYSTEM.md）
  * 全站禁止使用未登錄色碼與 Tailwind 預設色票
  */
 @theme {
-  --color-surface-canvas: #090b11;
-  --color-surface-panel: #141822;
-  --color-surface-elevated: #1b2230;
-  --color-surface-subtle: #101723;
-  --color-surface-header-start: #1c283b;
-  --color-surface-header-end: #0c1019;
-  --color-surface-notice: #1d1917;
-  --color-surface-table-head: #25344a;
-  --color-surface-bundle-head: #1a2738;
-  --color-surface-step: #1c2a3d;
-  --color-surface-active: #275571;
+  --color-surface-canvas: #070d0a;
+  --color-surface-panel: #0f1a14;
+  --color-surface-elevated: #16261d;
+  --color-surface-subtle: #0c1510;
+  --color-surface-header-start: #142d20;
+  --color-surface-header-end: #08110c;
+  --color-surface-notice: #1b1a12;
+  --color-surface-table-head: #1b3426;
+  --color-surface-bundle-head: #152a1f;
+  --color-surface-step: #162b20;
+  --color-surface-active: #1f513b;
 
-  --color-border-default: #303644;
-  --color-border-strong: #465064;
-  --color-border-subtle: #263244;
-  --color-border-accent: #4a6480;
+  --color-border-default: #243b2f;
+  --color-border-strong: #365444;
+  --color-border-subtle: #1c3025;
+  --color-border-accent: #4f7d64;
 
-  --color-text-primary: #f2f4f8;
-  --color-text-secondary: #c8d3e1;
-  --color-text-muted: #a4adbd;
-  --color-text-notice: #dbcbbb;
-  --color-text-note: #dbbd99;
+  --color-text-primary: #f1f5f0;
+  --color-text-secondary: #c7d7cb;
+  --color-text-muted: #96ab9c;
+  --color-text-notice: #dfd2bc;
+  --color-text-note: #dec395;
 
-  --color-accent-primary: #83bcec;
-  --color-accent-warm: #ff943d;
-  --color-accent-price: #ffb66e;
-  --color-accent-score: #20955e;
-  --color-accent-hero-red: #e62429;
-  --color-accent-hero-gold: #f5c451;
+  --color-accent-primary: #7fd8a8;
+  --color-accent-warm: #f09a43;
+  --color-accent-price: #f2c66d;
+  --color-accent-score: #2db573;
+  --color-accent-hero-emerald: #2ea86f;
+  --color-accent-hero-gold: #f3ce6c;
 
-  --color-tag-type-bg: #27374b;
-  --color-tag-type-text: #d6e5fa;
-  --color-tag-mech-bg: #252931;
-  --color-tag-mech-text: #cad1dc;
-  --color-tag-main-bg: #20543e;
+  --color-tag-type-bg: #1c382a;
+  --color-tag-type-text: #ccf2dc;
+  --color-tag-mech-bg: #1e2923;
+  --color-tag-mech-text: #c4d4c9;
+  --color-tag-main-bg: #1d4f38;
   --color-tag-main-text: #d2f6e3;
-  --color-tag-exp-bg: #24384e;
-  --color-tag-exp-text: #d6e9ff;
-  --color-status-danger-bg: #4c1d24;
+  --color-tag-exp-bg: #2a361f;
+  --color-tag-exp-text: #e6f0c5;
+  --color-status-danger-bg: #4a1f24;
   --color-status-danger-text: #fecdd3;
 
   --font-sans: system-ui, -apple-system, 'Microsoft JhengHei', 'PingFang TC', sans-serif;

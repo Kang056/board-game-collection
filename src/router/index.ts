@@ -2,7 +2,7 @@ import { createRouter, createWebHashHistory } from 'vue-router';
 
 /**
  * Layer 5：全站 Hash 路由設定
- * 支援三大核心頁籤（#/、#/guides、#/stats）與 URL Query 同步
+ * 支援四大核心頁籤（#/、#/favorites、#/guides、#/stats）與 URL Query 同步
  */
 export const router = createRouter({
   history: createWebHashHistory(),
@@ -11,6 +11,11 @@ export const router = createRouter({
       path: '/',
       name: 'collection',
       component: () => import('@/views/CollectionView.vue'),
+    },
+    {
+      path: '/favorites',
+      name: 'favorites',
+      component: () => import('@/views/FavoritesView.vue'),
     },
     {
       path: '/guides',

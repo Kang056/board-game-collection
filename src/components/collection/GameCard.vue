@@ -10,15 +10,18 @@ import {
   resolveAssetUrl,
 } from '@/utils/formatters';
 import BundleBreakdownTable from './BundleBreakdownTable.vue';
+import FavoriteButton from './FavoriteButton.vue';
 import PriceComparison from './PriceComparison.vue';
 import ScoreHexagon from './ScoreHexagon.vue';
 
 defineProps<{
   game: BoardGame;
+  isFavorite: boolean;
 }>();
 
 const emit = defineEmits<{
   openGuide: [gameIndex: number];
+  toggleFavorite: [gameId: number];
 }>();
 </script>
 
@@ -69,12 +72,19 @@ const emit = defineEmits<{
       <div class="flex items-start gap-4">
         <ScoreHexagon :rating="game.rating" />
         <div class="min-w-0 flex-1">
-          <h3 class="print-text-dark font-serif text-xl leading-snug font-bold md:text-2xl">
-            <span class="text-text-muted mr-1.5 text-sm font-normal tabular-nums">
-              #{{ game.index }}
-            </span>
-            {{ game.cn }}
-          </h3>
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <h3 class="print-text-dark font-serif text-xl leading-snug font-bold md:text-2xl">
+              <span class="text-text-muted mr-1.5 text-sm font-normal tabular-nums">
+                #{{ game.index }}
+              </span>
+              {{ game.cn }}
+            </h3>
+            <FavoriteButton
+              :favorited="isFavorite"
+              :game-name="game.cn"
+              @toggle="emit('toggleFavorite', game.id)"
+            />
+          </div>
           <div class="print-text-muted text-text-secondary mt-0.5 text-base">
             {{ game.en }}
             <span class="text-text-muted text-sm tabular-nums">({{ game.year }})</span>

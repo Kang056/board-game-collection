@@ -14,12 +14,12 @@ const props = withDefaults(
 
 const uid = useId();
 const ids = computed(() => ({
-  blueDeep: `rb-blue-deep-${uid}`,
-  blueIce: `rb-blue-ice-${uid}`,
-  emerald: `rb-emerald-${uid}`,
-  amber: `rb-amber-${uid}`,
-  goldSoft: `rb-gold-soft-${uid}`,
-  shadow: `rb-shadow-${uid}`,
+  forestDeep: `tol-forest-deep-${uid}`,
+  jadeLeaf: `tol-jade-leaf-${uid}`,
+  emeraldGlow: `tol-emerald-glow-${uid}`,
+  goldTrunk: `tol-gold-trunk-${uid}`,
+  goldLight: `tol-gold-light-${uid}`,
+  shadow: `tol-shadow-${uid}`,
 }));
 
 const sizeClass = computed(() => {
@@ -39,152 +39,181 @@ const sizeClass = computed(() => {
     viewBox="0 0 120 120"
     fill="none"
     role="img"
-    aria-label="桌遊圖書館 Logo"
+    aria-label="生命樹圖書館 Logo"
   >
     <defs>
       <linearGradient
-        :id="ids.blueDeep"
+        :id="ids.forestDeep"
         x1="18"
-        y1="88"
-        x2="72"
-        y2="26"
-        gradientUnits="userSpaceOnUse"
-      >
-        <stop offset="0%" stop-color="#1c283b" />
-        <stop offset="48%" stop-color="#275571" />
-        <stop offset="100%" stop-color="#83bcec" />
-      </linearGradient>
-      <linearGradient
-        :id="ids.blueIce"
-        x1="22"
-        y1="74"
-        x2="62"
-        y2="22"
-        gradientUnits="userSpaceOnUse"
-      >
-        <stop offset="0%" stop-color="#275571" />
-        <stop offset="100%" stop-color="#83bcec" />
-      </linearGradient>
-      <linearGradient
-        :id="ids.emerald"
-        x1="48"
         y1="96"
         x2="96"
-        y2="34"
+        y2="24"
         gradientUnits="userSpaceOnUse"
       >
-        <stop offset="0%" stop-color="#145a3c" />
-        <stop offset="55%" stop-color="#20955e" />
-        <stop offset="100%" stop-color="#56c596" />
+        <stop offset="0%" stop-color="#142d20" />
+        <stop offset="52%" stop-color="#1f513b" />
+        <stop offset="100%" stop-color="#2db573" />
       </linearGradient>
       <linearGradient
-        :id="ids.amber"
-        x1="56"
-        y1="78"
-        x2="108"
-        y2="22"
+        :id="ids.jadeLeaf"
+        x1="22"
+        y1="72"
+        x2="98"
+        y2="20"
         gradientUnits="userSpaceOnUse"
       >
-        <stop offset="0%" stop-color="#c95b16" />
-        <stop offset="52%" stop-color="#ff943d" />
-        <stop offset="100%" stop-color="#ffb66e" />
+        <stop offset="0%" stop-color="#1f513b" />
+        <stop offset="55%" stop-color="#2db573" />
+        <stop offset="100%" stop-color="#7fd8a8" />
       </linearGradient>
       <linearGradient
-        :id="ids.goldSoft"
-        x1="58"
+        :id="ids.emeraldGlow"
+        x1="34"
         y1="62"
-        x2="104"
-        y2="18"
+        x2="86"
+        y2="16"
         gradientUnits="userSpaceOnUse"
       >
-        <stop offset="0%" stop-color="#ff943d" />
-        <stop offset="100%" stop-color="#ffd599" />
+        <stop offset="0%" stop-color="#2ea86f" />
+        <stop offset="100%" stop-color="#b8f2d1" />
+      </linearGradient>
+      <linearGradient
+        :id="ids.goldTrunk"
+        x1="46"
+        y1="104"
+        x2="78"
+        y2="24"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0%" stop-color="#b86b24" />
+        <stop offset="52%" stop-color="#f09a43" />
+        <stop offset="100%" stop-color="#f3ce6c" />
+      </linearGradient>
+      <linearGradient
+        :id="ids.goldLight"
+        x1="48"
+        y1="44"
+        x2="74"
+        y2="14"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0%" stop-color="#f09a43" />
+        <stop offset="100%" stop-color="#fce5a2" />
       </linearGradient>
       <linearGradient
         :id="ids.shadow"
-        x1="40"
-        y1="72"
-        x2="78"
-        y2="48"
+        x1="44"
+        y1="78"
+        x2="76"
+        y2="52"
         gradientUnits="userSpaceOnUse"
       >
-        <stop offset="0%" stop-color="#090b11" stop-opacity="0.52" />
-        <stop offset="100%" stop-color="#090b11" stop-opacity="0" />
+        <stop offset="0%" stop-color="#070d0a" stop-opacity="0.5" />
+        <stop offset="100%" stop-color="#070d0a" stop-opacity="0" />
       </linearGradient>
     </defs>
 
-    <!-- 右側展翼書頁／策略卡牌扇面（4 片流線漸層重疊） -->
-    <path
-      data-logo-wing
-      d="M57 69C69 44 87 26 108 18C99 35 89 49 72 64L57 69Z"
-      :fill="`url(#${ids.goldSoft})`"
-    />
-    <path
-      data-logo-wing
-      d="M56 72C71 50 91 37 111 33C99 48 86 60 66 74L56 72Z"
-      :fill="`url(#${ids.amber})`"
-    />
-    <path
-      data-logo-wing
-      d="M55 76C72 60 92 52 108 53C94 64 79 73 61 81L55 76Z"
-      :fill="`url(#${ids.emerald})`"
-    />
-    <path
-      data-logo-wing
-      d="M54 81C70 72 86 69 99 73C85 81 71 86 56 88L54 81Z"
-      :fill="`url(#${ids.blueIce})`"
-      fill-opacity="0.92"
+    <!-- 生命樹冠外環光圈（細緻古森星環） -->
+    <circle
+      data-logo-ribbon
+      cx="60"
+      cy="54"
+      r="43"
+      stroke="#7fd8a8"
+      stroke-opacity="0.24"
+      stroke-width="1.5"
+      stroke-dasharray="4 5"
     />
 
-    <!-- 右翼交疊立體折影 -->
+    <!-- 生命樹繁茂翠綠樹冠（左右交疊 6 片流線葉冠） -->
     <path
       data-logo-wing
-      d="M55 75C65 62 76 52 87 46C77 58 68 68 58 79L55 75Z"
+      d="M60 56C44 48 31 35 24 20C39 24 51 35 60 50Z"
+      :fill="`url(#${ids.jadeLeaf})`"
+    />
+    <path
+      data-logo-wing
+      d="M60 56C76 48 89 35 96 20C81 24 69 35 60 50Z"
+      :fill="`url(#${ids.goldLight})`"
+      fill-opacity="0.92"
+    />
+    <path
+      data-logo-wing
+      d="M58 63C38 58 22 48 14 34C30 35 46 44 59 57Z"
+      :fill="`url(#${ids.emeraldGlow})`"
+    />
+    <path
+      data-logo-wing
+      d="M62 63C82 58 98 48 106 34C90 35 74 44 61 57Z"
+      :fill="`url(#${ids.jadeLeaf})`"
+    />
+    <path
+      data-logo-wing
+      d="M57 70C38 69 24 63 15 52C31 51 46 56 58 65Z"
+      :fill="`url(#${ids.forestDeep})`"
+    />
+    <path
+      data-logo-wing
+      d="M63 70C82 69 96 63 105 52C89 51 74 56 62 65Z"
+      :fill="`url(#${ids.forestDeep})`"
+    />
+
+    <!-- 展開的圖書館典籍雙翼（承載生命樹根脈） -->
+    <path
+      data-logo-page
+      d="M58 92C41 87 24 85 13 89C19 79 34 75 58 83Z"
+      :fill="`url(#${ids.jadeLeaf})`"
+    />
+    <path
+      data-logo-page
+      d="M62 92C79 87 96 85 107 89C101 79 86 75 62 83Z"
+      :fill="`url(#${ids.jadeLeaf})`"
+    />
+    <path
+      data-logo-page
+      d="M58 97C42 93 26 92 16 97C25 89 40 88 58 92Z"
+      :fill="`url(#${ids.forestDeep})`"
+    />
+    <path
+      data-logo-page
+      d="M62 97C78 93 94 92 104 97C95 89 80 88 62 92Z"
+      :fill="`url(#${ids.forestDeep})`"
+    />
+
+    <!-- 交織樹冠陰影增加立體層次 -->
+    <path
+      data-logo-wing
+      d="M54 68C60 56 67 48 75 42C68 54 63 63 59 74Z"
       :fill="`url(#${ids.shadow})`"
     />
 
-    <!-- 左側展開書冊與典藏書脊弧面（3 片流線重疊） -->
-    <path
-      data-logo-page
-      d="M58 84C42 78 24 63 14 42C29 48 44 58 58 72L58 84Z"
-      :fill="`url(#${ids.blueIce})`"
-    />
-    <path
-      data-logo-page
-      d="M57 88C39 84 22 73 12 58C27 63 42 71 57 80L57 88Z"
-      :fill="`url(#${ids.emerald})`"
-      fill-opacity="0.9"
-    />
-    <path
-      data-logo-page
-      d="M58 92C41 91 27 86 18 77C31 79 44 83 58 86L58 92Z"
-      :fill="`url(#${ids.blueDeep})`"
-    />
-
-    <!-- 中央主交織流體絲帶（融合展開書脊與騰躍之姿） -->
+    <!-- 中央暖金生命樹幹與向上延展枝脈 -->
     <path
       data-logo-ribbon
-      d="M23 36C34 39 45 48 56 64C67 45 81 30 98 20C82 36 70 54 61 78C58 87 57 96 60 105C49 97 45 85 48 72C40 58 31 46 23 36Z"
-      :fill="`url(#${ids.blueDeep})`"
+      d="M55 96C56 83 56 71 53 60C49 48 41 40 31 35C44 37 53 44 58 55C60 44 62 35 60 27C64 35 64 45 63 55C68 44 77 37 89 35C79 40 71 48 67 60C64 71 64 83 65 96C62 94 58 94 55 96Z"
+      :fill="`url(#${ids.goldTrunk})`"
     />
 
-    <!-- 底部書頁收束尾羽 -->
+    <!-- 書脊下方交織樹根（呼應知識紮根） -->
     <path
       data-logo-tail
-      d="M51 86C46 95 40 102 32 108C39 99 44 92 48 82L51 86Z"
-      :fill="`url(#${ids.blueIce})`"
+      d="M57 94C51 101 44 106 34 109C44 103 50 98 55 91Z"
+      :fill="`url(#${ids.goldTrunk})`"
     />
     <path
       data-logo-tail
-      d="M56 89C53 98 48 106 42 112C48 104 52 96 54 87L56 89Z"
-      :fill="`url(#${ids.emerald})`"
+      d="M63 94C69 101 76 106 86 109C76 103 70 98 65 91Z"
+      :fill="`url(#${ids.goldTrunk})`"
     />
 
-    <!-- 品牌核心：流線六角暖金光稜（象徵桌遊骰子與知識火光） -->
+    <!-- 樹冠頂端核心：暖金六角知識果實／骰子光稜 -->
     <g data-logo-core>
-      <path d="M56 17L65.5 22.5V33.5L56 39L46.5 33.5V22.5L56 17Z" :fill="`url(#${ids.amber})`" />
-      <path d="M56 17L65.5 22.5L56 28L46.5 22.5L56 17Z" fill="#ffd599" fill-opacity="0.72" />
-      <path d="M56 28L65.5 22.5V33.5L56 39V28Z" fill="#c95b16" fill-opacity="0.38" />
+      <path
+        d="M60 11L69.5 16.5V27.5L60 33L50.5 27.5V16.5L60 11Z"
+        :fill="`url(#${ids.goldTrunk})`"
+      />
+      <path d="M60 11L69.5 16.5L60 22L50.5 16.5L60 11Z" fill="#fce5a2" fill-opacity="0.78" />
+      <path d="M60 22L69.5 16.5V27.5L60 33V22Z" fill="#b86b24" fill-opacity="0.38" />
     </g>
   </svg>
 </template>

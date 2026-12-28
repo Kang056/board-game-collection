@@ -131,12 +131,12 @@ const handleSortChange = (event: Event) => {
       class="border-border-strong bg-surface-elevated text-text-primary focus:border-accent-primary min-h-10 rounded-md border px-3 py-2 text-sm focus:outline-none"
       @change="handleSortChange"
     >
+      <option value="year">年份新至舊（預設）</option>
       <option value="index">原清單順序</option>
       <option value="rating">評分高至低</option>
       <option value="rank">總排名優先</option>
       <option value="weight">重量高至低</option>
       <option value="time">最長時間短至長</option>
-      <option value="year">年份新至舊</option>
     </select>
 
     <div class="flex flex-wrap gap-2">

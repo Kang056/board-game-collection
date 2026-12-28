@@ -11,6 +11,7 @@ withDefaults(
   defineProps<{
     summary: CollectionSummary;
     lastUpdated: string;
+    favoriteCount: number;
     compact?: boolean;
   }>(),
   {
@@ -28,9 +29,16 @@ const { handlePointerMove, handlePointerLeave } = useMultiLayerHeroMotion(stageR
 
 const navItems = [
   { to: '/', label: '收藏總覽', name: 'collection' },
+  { to: '/favorites', label: '收藏清單', name: 'favorites' },
   { to: '/guides', label: '繁中玩法指南', name: 'guides' },
   { to: '/stats', label: '統計儀表板', name: 'stats' },
 ] as const;
+
+const compactTitles: Readonly<Record<string, string>> = {
+  favorites: '我的收藏清單',
+  guides: '繁中玩法指南索引',
+  stats: '典藏統計儀表板',
+};
 
 const libraryBgUrl = resolveAssetUrl('img/hero/library-bg.jpg');
 const libraryTableUrl = resolveAssetUrl('img/hero/library-table.jpg');
@@ -69,11 +77,11 @@ const foregroundDust: readonly DustSpeck[] = [
     @mouseleave="handlePointerLeave"
   >
     <!-- =========================================================
-         7 層獨立疊放之桌遊圖書館 GSAP 滑鼠上下左右視差舞台
+         7 層獨立疊放之生命樹圖書館 GSAP 滑鼠上下左右視差舞台
          每層皆綁定不同 X / Y / 旋轉景深係數，隨滑鼠平滑立體位移
          ========================================================= -->
 
-    <!-- Layer 1（最遠景）：桌遊圖書館宏偉藏書閣全景 -->
+    <!-- Layer 1（最遠景）：生命樹圖書館宏偉古森藏書閣全景 -->
     <div
       data-parallax-layer="1"
       data-parallax-x="-14"
@@ -92,7 +100,7 @@ const foregroundDust: readonly DustSpeck[] = [
       />
     </div>
 
-    <!-- Layer 2（中遠景）：冷藍拱窗月光與暖金吊燈氛圍光柱 -->
+    <!-- Layer 2（中遠景）：古森翠綠樹冠流光與暖金樹脈氛圍光柱 -->
     <div
       data-parallax-layer="2"
       data-parallax-x="-24"
@@ -101,7 +109,7 @@ const foregroundDust: readonly DustSpeck[] = [
       class="no-print pointer-events-none absolute -inset-8 z-[2]"
     >
       <div
-        class="animate-hero-aura bg-accent-primary/22 absolute -top-20 left-[12%] h-96 w-96 rounded-full blur-3xl"
+        class="animate-hero-aura bg-accent-primary/20 absolute -top-20 left-[12%] h-96 w-96 rounded-full blur-3xl"
       />
       <div
         class="animate-hero-aura bg-accent-price/24 absolute top-[18%] right-[16%] h-80 w-80 rounded-full blur-3xl"
@@ -221,7 +229,7 @@ const foregroundDust: readonly DustSpeck[] = [
         compact ? 'min-h-[210px] py-6' : 'min-h-[560px] py-6 md:min-h-[620px] md:py-8',
       ]"
     >
-      <!-- 頂部品牌 Logo 與三大 Tab 頁籤按鈕（已移入主視覺特效區塊內） -->
+      <!-- 頂部品牌 Logo 與四大 Tab 頁籤按鈕 -->
       <div class="flex flex-wrap items-center justify-between gap-4">
         <RouterLink
           to="/"
@@ -231,10 +239,10 @@ const foregroundDust: readonly DustSpeck[] = [
           <BrandLogo size="md" />
           <div>
             <span class="text-text-primary block font-serif text-base font-bold tracking-wide">
-              桌遊圖書館
+              生命樹圖書館
             </span>
             <span class="text-accent-primary block text-[11px] tracking-[0.16em] uppercase">
-              BOARD GAME LIBRARY · {{ lastUpdated.replace(/-/g, '.') }}
+              TREE OF LIFE LIBRARY · {{ lastUpdated.replace(/-/g, '.') }}
             </span>
           </div>
         </RouterLink>
@@ -246,13 +254,25 @@ const foregroundDust: readonly DustSpeck[] = [
             :to="item.to"
             data-gsap-btn
             :class="[
-              'sheen-overlay inline-flex min-h-10 items-center rounded-md border px-4 py-2 text-sm font-medium no-underline backdrop-blur-sm transition-colors hover:no-underline',
+              'sheen-overlay inline-flex min-h-10 items-center gap-1.5 rounded-md border px-4 py-2 text-sm font-medium no-underline backdrop-blur-sm transition-colors hover:no-underline',
               route.name === item.name
                 ? 'border-accent-primary bg-surface-active/90 text-text-primary shadow-md'
                 : 'border-border-strong/90 bg-surface-panel/80 text-text-secondary hover:border-accent-primary hover:text-text-primary',
             ]"
           >
-            {{ item.label }}
+            <span>{{ item.label }}</span>
+            <span
+              v-if="item.name === 'favorites'"
+              data-testid="nav-favorites-count"
+              :class="[
+                'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] leading-none font-bold tabular-nums',
+                favoriteCount > 0
+                  ? 'bg-accent-price text-surface-canvas'
+                  : 'bg-surface-elevated text-text-muted',
+              ]"
+            >
+              {{ favoriteCount }}
+            </span>
           </RouterLink>
         </nav>
       </div>
@@ -267,22 +287,22 @@ const foregroundDust: readonly DustSpeck[] = [
           ]"
         >
           <template v-if="compact">
-            {{ route.name === 'guides' ? '繁中玩法指南索引' : '典藏統計儀表板' }}
+            {{ compactTitles[String(route.name)] ?? '生命樹圖書館' }}
           </template>
           <template v-else>
-            <span class="text-accent-price">桌遊圖書館</span>
+            <span class="text-accent-price">生命樹圖書館</span>
           </template>
         </h1>
 
         <p
           v-if="!compact"
           data-hero-copy
-          class="bg-surface-canvas/45 text-text-secondary max-w-xl rounded-lg p-3 text-sm leading-relaxed backdrop-blur-[2px] md:text-base"
+          class="bg-surface-canvas/55 text-text-secondary max-w-xl rounded-lg p-3 text-sm leading-relaxed backdrop-blur-[2px] md:text-base"
         >
-          橫跨策略、合作、派對與主題冒險，完整典藏 {{ summary.totalGames }} 款精選桌遊、{{
+          在古老生命樹庇蔭的桌遊藏書閣中，完整典藏 {{ summary.totalGames }} 款精選桌遊、{{
             summary.bundledGameCount
           }}
-          組擴充合輯與原創繁中玩法指南。移動滑鼠探索 7 層立體景深空間，或立即檢索全館收藏。
+          組擴充合輯與原創繁中玩法指南。移動滑鼠探索 7 層立體光影空間，或立即檢索全館收藏。
         </p>
 
         <!-- 快捷探索按鈕（僅首頁顯示） -->
