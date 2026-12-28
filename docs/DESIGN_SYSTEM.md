@@ -74,15 +74,15 @@ Tailwind v4 會將 `@theme` 內的 `--color-*` 自動映射為 `bg-*`、`text-*`
 - `src/components/collection/`：收藏總覽專屬元件（下表）
 - `src/components/guides/`：玩法指南索引專屬元件（與 `GuideModal.vue` 共用）
 - `src/components/stats/`：收藏價格與 BGG 數據儀表板圖表與統計卡元件
-  | 元件名稱 | 職責 |
-  | :--- | :--- |
-  | `ScoreHexagon.vue` | 六角形 BGG 平均評分徽章（統一尺寸與 `tabular-nums`） |
-  | `PriceComparison.vue` | 發售價與購入價雙欄對比卡（統一幣別格式 `NT$X,XXX`） |
-  | `BundleBreakdownTable.vue` | 擴充／角色包內容與價位明細表（同時複用於卡片與玩法指南彈窗） |
-  | `GameCard.vue` | 單款桌遊收藏卡片（左圖右文、指標四宮格、標籤、詳細折疊區） |
-  | `GameTableView.vue` | 桌遊總覽表格（20 欄吸頂表頭、斑馬紋、懶載入縮圖） |
-  | `FilterToolbar.vue` | 吸頂控制列（搜尋、類型、人數、重量、排序、檢視切換、CSV、列印、重設） |
-  | `GuideModal.vue` | 繁中玩法指南彈窗（封面、擴充明細、準備遊戲、步驟流程圖、勝利方向、BGG 連結） |
+  | 元件名稱                   | 職責                                                                         |
+  | :------------------------- | :--------------------------------------------------------------------------- |
+  | `ScoreHexagon.vue`         | 六角形 BGG 平均評分徽章（統一尺寸與 `tabular-nums`）                         |
+  | `PriceComparison.vue`      | 發售價與購入價雙欄對比卡（統一幣別格式 `NT$X,XXX`）                          |
+  | `BundleBreakdownTable.vue` | 擴充／角色包內容與價位明細表（同時複用於卡片與玩法指南彈窗）                 |
+  | `GameCard.vue`             | 單款桌遊收藏卡片（左圖右文、指標四宮格、標籤、詳細折疊區）                   |
+  | `GameTableView.vue`        | 桌遊總覽表格（20 欄吸頂表頭、斑馬紋、懶載入縮圖）                            |
+  | `FilterToolbar.vue`        | 吸頂控制列（搜尋、類型、人數、重量、排序、檢視切換、CSV、列印、重設）        |
+  | `GuideModal.vue`           | 繁中玩法指南彈窗（封面、擴充明細、準備遊戲、步驟流程圖、勝利方向、BGG 連結） |
 
 ---
 

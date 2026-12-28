@@ -67,9 +67,7 @@ const handlePrint = async () => {
       <h2 class="text-text-primary font-serif text-lg font-bold">官方說明書與繁中玩法指南</h2>
       <p class="text-text-muted text-xs leading-relaxed">
         全數
-        {{
-          summary.totalGames
-        }}
+        {{ summary.totalGames }}
         款皆有規則來源入口及原創繁中玩法提要，附圖像、設置概念、行動流程圖、勝利方向與版次提醒。這些提要不是整本說明書翻譯；標示「待核實」的內容不能當作完整開局規則。
       </p>
       <p class="text-text-note text-xs">
