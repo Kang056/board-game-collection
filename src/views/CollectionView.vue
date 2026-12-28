@@ -4,7 +4,6 @@ import FilterToolbar from '@/components/collection/FilterToolbar.vue';
 import GameCard from '@/components/collection/GameCard.vue';
 import GameTableView from '@/components/collection/GameTableView.vue';
 import GuideModal from '@/components/collection/GuideModal.vue';
-import LibraryHeroStage from '@/components/layout/LibraryHeroStage.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseCard from '@/components/ui/BaseCard.vue';
 import BaseEmptyState from '@/components/ui/BaseEmptyState.vue';
@@ -27,12 +26,7 @@ const {
 } = useCollectionFilter();
 
 const containerRef = ref<HTMLElement | null>(null);
-const catalogAnchorRef = ref<HTMLElement | null>(null);
 useStaggerEntrance(containerRef, '[data-animate]');
-
-const scrollToCatalog = () => {
-  catalogAnchorRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-};
 
 const handleExportCsv = () => {
   downloadCollectionCsv(filteredGames.value, lastUpdated);
@@ -47,9 +41,6 @@ const handlePrint = async () => {
 
 <template>
   <div ref="containerRef" class="space-y-4">
-    <!-- 第一畫面：典藏桌遊圖書館 7 層 GSAP 滑鼠視差動態舞台 -->
-    <LibraryHeroStage :summary="summary" :last-updated="lastUpdated" @explore="scrollToCatalog" />
-
     <!-- 三大說明與提醒區塊（預設收合，不佔用首屏空間） -->
     <div class="no-print grid grid-cols-1 gap-2.5 lg:grid-cols-3">
       <!-- 1. 發售價與購入價（預設收合） -->
@@ -140,7 +131,7 @@ const handlePrint = async () => {
     </div>
 
     <!-- 收藏清單錨點與吸頂篩選控制列 -->
-    <div ref="catalogAnchorRef" class="scroll-mt-2">
+    <div id="catalog-section" class="scroll-mt-2">
       <FilterToolbar
         v-model:query="filters.query"
         v-model:type="filters.type"

@@ -1,22 +1,36 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRoute } from 'vue-router';
 import BaseButton from '@/components/ui/BaseButton.vue';
+import BrandLogo from '@/components/ui/BrandLogo.vue';
 import { useMultiLayerHeroMotion } from '@/composables/useMotion';
 import type { CollectionSummary } from '@/types/game';
 import { formatPriceTWD, resolveAssetUrl } from '@/utils/formatters';
 
-defineProps<{
-  summary: CollectionSummary;
-  lastUpdated: string;
-}>();
+withDefaults(
+  defineProps<{
+    summary: CollectionSummary;
+    lastUpdated: string;
+    compact?: boolean;
+  }>(),
+  {
+    compact: false,
+  },
+);
 
 const emit = defineEmits<{
   explore: [];
 }>();
 
+const route = useRoute();
 const stageRef = ref<HTMLElement | null>(null);
 const { handlePointerMove, handlePointerLeave } = useMultiLayerHeroMotion(stageRef);
+
+const navItems = [
+  { to: '/', label: '收藏總覽', name: 'collection' },
+  { to: '/guides', label: '繁中玩法指南', name: 'guides' },
+  { to: '/stats', label: '統計儀表板', name: 'stats' },
+] as const;
 
 const libraryBgUrl = resolveAssetUrl('img/hero/library-bg.jpg');
 const libraryTableUrl = resolveAssetUrl('img/hero/library-table.jpg');
@@ -44,10 +58,13 @@ const foregroundDust: readonly DustSpeck[] = [
 </script>
 
 <template>
-  <section
+  <header
     ref="stageRef"
     data-testid="library-hero-stage"
-    class="no-print border-border-accent/70 bg-surface-canvas relative mb-8 min-h-[540px] overflow-hidden rounded-2xl border shadow-2xl md:min-h-[600px]"
+    :class="[
+      'border-border-accent/70 bg-surface-canvas relative overflow-hidden border-b shadow-2xl',
+      compact ? 'min-h-[210px]' : 'min-h-[560px] md:min-h-[620px]',
+    ]"
     @mousemove="handlePointerMove"
     @mouseleave="handlePointerLeave"
   >
@@ -62,7 +79,7 @@ const foregroundDust: readonly DustSpeck[] = [
       data-parallax-x="-14"
       data-parallax-y="-10"
       data-parallax-duration="0.9"
-      class="pointer-events-none absolute -inset-8 z-[1]"
+      class="no-print pointer-events-none absolute -inset-8 z-[1]"
     >
       <img
         :src="libraryBgUrl"
@@ -71,7 +88,7 @@ const foregroundDust: readonly DustSpeck[] = [
         class="h-full w-full object-cover object-center opacity-78"
       />
       <div
-        class="from-surface-canvas/90 via-surface-canvas/55 to-surface-canvas/45 absolute inset-0 bg-gradient-to-r"
+        class="from-surface-canvas/92 via-surface-canvas/58 to-surface-canvas/45 absolute inset-0 bg-gradient-to-r"
       />
     </div>
 
@@ -81,7 +98,7 @@ const foregroundDust: readonly DustSpeck[] = [
       data-parallax-x="-24"
       data-parallax-y="-16"
       data-parallax-duration="0.82"
-      class="pointer-events-none absolute -inset-8 z-[2]"
+      class="no-print pointer-events-none absolute -inset-8 z-[2]"
     >
       <div
         class="animate-hero-aura bg-accent-primary/22 absolute -top-20 left-[12%] h-96 w-96 rounded-full blur-3xl"
@@ -100,13 +117,16 @@ const foregroundDust: readonly DustSpeck[] = [
       data-parallax-x="-36"
       data-parallax-y="-22"
       data-parallax-duration="0.74"
-      class="pointer-events-none absolute inset-x-[-6%] -bottom-10 z-[3] flex justify-end opacity-78 mix-blend-screen"
+      class="no-print pointer-events-none absolute inset-x-[-6%] -bottom-10 z-[3] flex justify-end opacity-78 mix-blend-screen"
     >
       <img
         :src="libraryTableUrl"
         alt=""
         aria-hidden="true"
-        class="hero-mask-soft h-[340px] w-auto max-w-none object-contain md:h-[430px]"
+        :class="[
+          'hero-mask-soft w-auto max-w-none object-contain',
+          compact ? 'h-[220px]' : 'h-[340px] md:h-[430px]',
+        ]"
       />
     </div>
 
@@ -117,13 +137,16 @@ const foregroundDust: readonly DustSpeck[] = [
       data-parallax-y="32"
       data-parallax-rotate="3.5"
       data-parallax-duration="0.65"
-      class="pointer-events-none absolute -bottom-8 -left-6 z-[4] hidden opacity-82 mix-blend-lighten md:block lg:left-[2%]"
+      class="no-print pointer-events-none absolute -bottom-8 -left-6 z-[4] hidden opacity-82 mix-blend-lighten md:block lg:left-[2%]"
     >
       <img
         :src="libraryDiceUrl"
         alt=""
         aria-hidden="true"
-        class="animate-hero-float hero-mask-radial h-52 w-52 object-contain lg:h-64 lg:w-64"
+        :class="[
+          'animate-hero-float hero-mask-radial object-contain',
+          compact ? 'h-32 w-32' : 'h-52 w-52 lg:h-64 lg:w-64',
+        ]"
       />
     </div>
 
@@ -134,13 +157,16 @@ const foregroundDust: readonly DustSpeck[] = [
       data-parallax-y="38"
       data-parallax-rotate="-4"
       data-parallax-duration="0.58"
-      class="pointer-events-none absolute top-6 right-2 z-[5] opacity-90 mix-blend-lighten md:top-10 md:right-[4%]"
+      class="no-print pointer-events-none absolute top-14 right-2 z-[5] opacity-90 mix-blend-lighten md:top-16 md:right-[4%]"
     >
       <img
         :src="libraryMeeplesUrl"
         alt=""
         aria-hidden="true"
-        class="animate-hero-float hero-mask-radial h-44 w-44 object-contain sm:h-56 sm:w-56 lg:h-72 lg:w-72"
+        :class="[
+          'animate-hero-float hero-mask-radial object-contain',
+          compact ? 'h-32 w-32 sm:h-36 sm:w-36' : 'h-44 w-44 sm:h-56 sm:w-56 lg:h-72 lg:w-72',
+        ]"
       />
     </div>
 
@@ -151,7 +177,7 @@ const foregroundDust: readonly DustSpeck[] = [
       data-parallax-y="44"
       data-parallax-rotate="2"
       data-parallax-duration="0.52"
-      class="pointer-events-none absolute inset-0 z-[6] overflow-hidden"
+      class="no-print pointer-events-none absolute inset-0 z-[6] overflow-hidden"
     >
       <div
         class="border-accent-price/25 absolute -top-24 -right-24 h-80 w-80 rounded-full border"
@@ -170,7 +196,7 @@ const foregroundDust: readonly DustSpeck[] = [
       data-parallax-x="92"
       data-parallax-y="54"
       data-parallax-duration="0.45"
-      class="pointer-events-none absolute -inset-12 z-[7]"
+      class="no-print pointer-events-none absolute -inset-12 z-[7]"
     >
       <span
         v-for="speck in foregroundDust"
@@ -187,29 +213,79 @@ const foregroundDust: readonly DustSpeck[] = [
     </div>
 
     <!-- =========================================================
-         前景互動內容層（標題、數據膠囊、CTA）
+         前景互動內容層：頂部 Logo + Tab 導覽列 & 典藏主視覺內容
          ========================================================= -->
     <div
-      class="relative z-10 flex min-h-[540px] flex-col justify-center px-6 py-10 md:min-h-[600px] md:px-12 md:py-14"
+      :class="[
+        'relative z-10 mx-auto flex max-w-[1430px] flex-col justify-between px-4 md:px-6',
+        compact ? 'min-h-[210px] py-6' : 'min-h-[560px] py-6 md:min-h-[620px] md:py-8',
+      ]"
     >
-      <div class="max-w-2xl space-y-5">
+      <!-- 頂部品牌 Logo 與三大 Tab 頁籤按鈕（已移入主視覺特效區塊內） -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <RouterLink
+          to="/"
+          data-gsap-btn
+          class="text-text-primary inline-flex items-center gap-3 no-underline hover:no-underline"
+        >
+          <BrandLogo size="md" />
+          <div>
+            <span class="text-text-primary block font-serif text-base font-bold tracking-wide">
+              Howard 的桌遊收藏總覽
+            </span>
+            <span class="text-accent-primary block text-[11px] tracking-[0.16em] uppercase">
+              BOARD GAME LIBRARY · {{ lastUpdated.replace(/-/g, '.') }}
+            </span>
+          </div>
+        </RouterLink>
+
+        <nav class="no-print flex flex-wrap items-center gap-2" aria-label="主要導覽">
+          <RouterLink
+            v-for="item in navItems"
+            :key="item.name"
+            :to="item.to"
+            data-gsap-btn
+            :class="[
+              'sheen-overlay inline-flex min-h-10 items-center rounded-md border px-4 py-2 text-sm font-medium no-underline backdrop-blur-sm transition-colors hover:no-underline',
+              route.name === item.name
+                ? 'border-accent-primary bg-surface-active/90 text-text-primary shadow-md'
+                : 'border-border-strong/90 bg-surface-panel/80 text-text-secondary hover:border-accent-primary hover:text-text-primary',
+            ]"
+          >
+            {{ item.label }}
+          </RouterLink>
+        </nav>
+      </div>
+
+      <!-- 主視覺標題與指標區 -->
+      <div :class="compact ? 'mt-6 max-w-2xl' : 'my-auto max-w-2xl space-y-5 py-8'">
         <div
+          v-if="!compact"
           data-hero-badge
           class="border-accent-price/45 bg-surface-panel/80 text-accent-price inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wider backdrop-blur-sm"
         >
           <span class="animate-badge-beacon bg-accent-warm inline-block h-2 w-2 rounded-full" />
-          THE GRAND BOARD GAME LIBRARY · {{ lastUpdated.replace(/-/g, '.') }} 同步更新
+          THE GRAND BOARD GAME LIBRARY · BGG 官方快照
         </div>
 
-        <h2
+        <h1
           data-hero-title
-          class="text-text-primary font-serif text-3xl leading-tight font-bold tracking-tight drop-shadow-md md:text-5xl"
+          :class="[
+            'print-text-dark text-text-primary font-serif leading-tight font-bold tracking-tight drop-shadow-md',
+            compact ? 'text-2xl md:text-3xl' : 'text-3xl md:text-5xl',
+          ]"
         >
-          歡迎踏入 Howard 的<br />
-          <span class="text-accent-price">典藏桌遊圖書館</span>
-        </h2>
+          <template v-if="compact">
+            {{ route.name === 'guides' ? '繁中玩法指南索引' : '典藏統計儀表板' }}
+          </template>
+          <template v-else>
+            Howard 的<br />
+            <span class="text-accent-price">典藏桌遊圖書館</span>
+          </template>
+        </h1>
 
         <p
+          v-if="!compact"
           data-hero-copy
           class="bg-surface-canvas/45 text-text-secondary max-w-xl rounded-lg p-3 text-sm leading-relaxed backdrop-blur-[2px] md:text-base"
         >
@@ -219,8 +295,8 @@ const foregroundDust: readonly DustSpeck[] = [
           組擴充合輯與原創繁中玩法指南。移動滑鼠探索 7 層立體景深空間，或立即檢索全館收藏。
         </p>
 
-        <!-- 快捷 CTA -->
-        <div class="flex flex-wrap items-center gap-3 pt-1">
+        <!-- 快捷探索按鈕（僅首頁顯示） -->
+        <div v-if="!compact" class="no-print flex flex-wrap items-center gap-3 pt-1">
           <BaseButton
             data-hero-cta
             variant="primary"
@@ -229,31 +305,17 @@ const foregroundDust: readonly DustSpeck[] = [
           >
             立即探索 {{ summary.totalGames }} 款藏書 ↓
           </BaseButton>
-          <RouterLink
-            data-hero-cta
-            to="/guides"
-            class="sheen-overlay border-border-strong bg-surface-panel/85 text-text-primary hover:border-accent-primary inline-flex min-h-10 items-center rounded-md border px-4 py-2 text-sm font-medium no-underline backdrop-blur-xs transition-colors hover:no-underline"
-          >
-            繁中玩法指南
-          </RouterLink>
-          <RouterLink
-            data-hero-cta
-            to="/stats"
-            class="sheen-overlay border-border-strong bg-surface-panel/85 text-text-secondary hover:border-accent-primary hover:text-text-primary inline-flex min-h-10 items-center rounded-md border px-4 py-2 text-sm font-medium no-underline backdrop-blur-xs transition-colors hover:no-underline"
-          >
-            統計儀表板 →
-          </RouterLink>
         </div>
 
-        <!-- 四大核心典藏指標 -->
-        <dl class="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
+        <!-- 四大核心典藏指標（僅首頁顯示，保留 #gameTotal 供檢核） -->
+        <dl v-if="!compact" class="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
           <div
             data-hero-stat
             class="border-border-default bg-surface-panel/80 rounded-lg border px-3.5 py-2.5 backdrop-blur-sm"
           >
             <dt class="text-text-muted text-[11px]">館藏主系列</dt>
             <dd class="text-text-primary mt-0.5 text-xl font-bold tabular-nums">
-              {{ summary.totalGames }} 款
+              <span id="gameTotal">{{ summary.totalGames }}</span> 款
             </dd>
           </div>
           <div
@@ -286,5 +348,5 @@ const foregroundDust: readonly DustSpeck[] = [
         </dl>
       </div>
     </div>
-  </section>
+  </header>
 </template>

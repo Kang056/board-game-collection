@@ -164,3 +164,136 @@ export function useMultiLayerHeroMotion(stageRef: Ref<HTMLElement | null>) {
     handlePointerLeave,
   };
 }
+
+/**
+ * Layer 2：全站按鈕 GSAP 磁吸與彈性按壓互動（事件委派）
+ * 自動覆蓋所有 <button> 與 [data-gsap-btn] 導覽連結，並尊重 prefers-reduced-motion
+ */
+export function useGsapButtonInteractions() {
+  const selector = 'button:not(:disabled), a[data-gsap-btn]';
+  let activeEl: HTMLElement | null = null;
+
+  const findTarget = (node: EventTarget | null): HTMLElement | null => {
+    if (!(node instanceof Element)) {
+      return null;
+    }
+    const matched = node.closest<HTMLElement>(selector);
+    return matched;
+  };
+
+  const resetEl = (el: HTMLElement) => {
+    gsap.to(el, {
+      x: 0,
+      y: 0,
+      scale: 1,
+      duration: 0.55,
+      ease: 'elastic.out(1, 0.55)',
+      overwrite: 'auto',
+    });
+  };
+
+  const handlePointerOver = (event: PointerEvent) => {
+    if (isReducedMotion() || event.pointerType === 'touch') {
+      return;
+    }
+    const target = findTarget(event.target);
+    if (!target || target === activeEl) {
+      return;
+    }
+    if (activeEl) {
+      resetEl(activeEl);
+    }
+    activeEl = target;
+    gsap.to(target, {
+      scale: 1.035,
+      duration: 0.24,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
+  };
+
+  const handlePointerMove = (event: PointerEvent) => {
+    if (isReducedMotion() || event.pointerType === 'touch' || !activeEl) {
+      return;
+    }
+    if (!activeEl.contains(event.target as Node)) {
+      resetEl(activeEl);
+      activeEl = null;
+      return;
+    }
+    const rect = activeEl.getBoundingClientRect();
+    const relX = (event.clientX - rect.left) / rect.width - 0.5;
+    const relY = (event.clientY - rect.top) / rect.height - 0.5;
+    gsap.to(activeEl, {
+      x: relX * 8,
+      y: relY * 5,
+      duration: 0.25,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
+  };
+
+  const handlePointerOut = (event: PointerEvent) => {
+    if (!activeEl) {
+      return;
+    }
+    const next = event.relatedTarget;
+    if (next instanceof Node && activeEl.contains(next)) {
+      return;
+    }
+    resetEl(activeEl);
+    activeEl = null;
+  };
+
+  const handlePointerDown = (event: PointerEvent) => {
+    if (isReducedMotion()) {
+      return;
+    }
+    const target = findTarget(event.target);
+    if (!target) {
+      return;
+    }
+    gsap.to(target, {
+      scale: 0.96,
+      duration: 0.12,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
+  };
+
+  const handlePointerUp = (event: PointerEvent) => {
+    if (isReducedMotion()) {
+      return;
+    }
+    const target = findTarget(event.target);
+    if (!target) {
+      return;
+    }
+    gsap.to(target, {
+      scale: target === activeEl ? 1.03 : 1,
+      duration: 0.3,
+      ease: 'back.out(2)',
+      overwrite: 'auto',
+    });
+  };
+
+  onMounted(() => {
+    document.addEventListener('pointerover', handlePointerOver, { passive: true });
+    document.addEventListener('pointermove', handlePointerMove, { passive: true });
+    document.addEventListener('pointerout', handlePointerOut, { passive: true });
+    document.addEventListener('pointerdown', handlePointerDown, { passive: true });
+    document.addEventListener('pointerup', handlePointerUp, { passive: true });
+  });
+
+  onBeforeUnmount(() => {
+    document.removeEventListener('pointerover', handlePointerOver);
+    document.removeEventListener('pointermove', handlePointerMove);
+    document.removeEventListener('pointerout', handlePointerOut);
+    document.removeEventListener('pointerdown', handlePointerDown);
+    document.removeEventListener('pointerup', handlePointerUp);
+    if (activeEl) {
+      gsap.killTweensOf(activeEl);
+      activeEl = null;
+    }
+  });
+}
