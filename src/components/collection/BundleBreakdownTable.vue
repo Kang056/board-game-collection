@@ -3,13 +3,21 @@ import BaseBadge from '@/components/ui/BaseBadge.vue';
 import type { BundlePart } from '@/types/game';
 import { formatNumber, formatPriceTWD } from '@/utils/formatters';
 
+/**
+ * 合輯擴充／角色包內容與價位明細表（同時複用於 GameCard 與 GuideModal）
+ */
 defineProps<{
+  /** 合輯內各細項清單 */
   parts: readonly BundlePart[];
+  /** 合輯整合內容摘要 */
   summary?: string;
+  /** 合計發售價顯示文字 */
   totalReleaseText: string;
+  /** 合計購入價顯示文字 */
   totalPurchaseText: string;
 }>();
 
+/** 組合單一擴充細項之 BGG 評分、重量與評分人數摘要字串 */
 function formatPartStats(part: BundlePart): string {
   const bits: string[] = [];
   if (part.rating !== null && part.rating !== undefined) {
