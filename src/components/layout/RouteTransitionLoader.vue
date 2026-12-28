@@ -110,17 +110,17 @@ onBeforeUnmount(() => {
         class="no-print bg-surface-canvas/95 fixed inset-0 z-[70] flex flex-col items-center justify-center px-6 backdrop-blur-md"
       >
         <!-- =========================================================
-             以極簡桌遊 Logo 為主角之 4 層商業主題色 Loading 舞台
-             Layer 1: 商務冰藍與暖琥珀柔和脈衝底光
-             Layer 2: 精密六角幾何雙光環（順時針緩轉）
-             Layer 3: BrandLogo 核心（GSAP 彈性演繹＋懸浮呼吸）
-             Layer 4: 逆時針星軌三色光點環（冰藍 / 翡翠 / 暖橘）
+             以生命樹圖書館 Logo 為主角之 4 層古森暖金 Loading 舞台
+             Layer 1: 翠綠樹冠與暖金樹脈柔和脈衝底光
+             Layer 2: 精密六角幾何星環（順時針緩轉）
+             Layer 3: BrandLogo 生命樹核心（GSAP 綻放演繹＋懸浮呼吸）
+             Layer 4: 逆時針星軌三色光孢環（翠綠 / 翡翠 / 暖金）
              ========================================================= -->
         <div class="relative flex h-52 w-52 items-center justify-center sm:h-56 sm:w-56">
-          <!-- Layer 1：系統商業色柔和脈衝底光 -->
+          <!-- Layer 1：古森翡翠與暖金柔和脈衝底光 -->
           <div
             data-loader-layer="1"
-            class="animate-hero-aura from-accent-primary/28 via-accent-score/20 to-accent-warm/24 pointer-events-none absolute inset-4 z-[1] rounded-full bg-gradient-to-br blur-2xl"
+            class="animate-hero-aura from-accent-primary/28 via-accent-score/22 to-accent-price/26 pointer-events-none absolute inset-4 z-[1] rounded-full bg-gradient-to-br blur-2xl"
           />
 
           <!-- Layer 2：六角幾何精工外環（順時針緩轉） -->
@@ -135,39 +135,39 @@ onBeforeUnmount(() => {
               cx="100"
               cy="100"
               r="92"
-              stroke="#83bcec"
+              stroke="#7fd8a8"
               stroke-opacity="0.28"
               stroke-width="1.5"
               stroke-dasharray="6 10"
             />
             <polygon
               points="100,12 176,56 176,144 100,188 24,144 24,56"
-              stroke="#83bcec"
+              stroke="#7fd8a8"
               stroke-opacity="0.45"
               stroke-width="1.5"
               stroke-linejoin="round"
             />
             <path
               d="M 100 18 A 82 82 0 0 1 171 59"
-              stroke="#83bcec"
+              stroke="#7fd8a8"
               stroke-width="3"
               stroke-linecap="round"
             />
             <path
               d="M 171 141 A 82 82 0 0 1 100 182"
-              stroke="#20955e"
+              stroke="#2db573"
               stroke-width="3"
               stroke-linecap="round"
             />
             <path
               d="M 29 141 A 82 82 0 0 1 29 59"
-              stroke="#ff943d"
+              stroke="#f2c66d"
               stroke-width="3"
               stroke-linecap="round"
             />
           </svg>
 
-          <!-- Layer 3：全新極簡桌遊 BrandLogo 主角 -->
+          <!-- Layer 3：生命樹圖書館 BrandLogo 主角 -->
           <div
             data-loader-layer="3"
             class="animate-hero-float relative z-[3] flex items-center justify-center drop-shadow-2xl"
@@ -175,7 +175,7 @@ onBeforeUnmount(() => {
             <BrandLogo size="xl" />
           </div>
 
-          <!-- Layer 4：逆時針商業三色光點星軌 -->
+          <!-- Layer 4：逆時針古森三色光孢星軌 -->
           <div
             data-loader-layer="4"
             class="animate-orbit-ccw-slow border-border-accent/60 pointer-events-none absolute inset-3 z-[4] rounded-full border border-dashed"
@@ -187,7 +187,7 @@ onBeforeUnmount(() => {
               class="bg-accent-score absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full"
             />
             <span
-              class="bg-accent-warm absolute top-1/2 -right-1 h-2 w-2 -translate-y-1/2 rounded-full"
+              class="bg-accent-price absolute top-1/2 -right-1 h-2 w-2 -translate-y-1/2 rounded-full"
             />
           </div>
         </div>
@@ -196,15 +196,15 @@ onBeforeUnmount(() => {
           {{ label }}
         </p>
         <p class="text-accent-primary mt-1 text-xs tracking-[0.2em] uppercase">
-          BOARD GAME LIBRARY
+          TREE OF LIFE LIBRARY
         </p>
 
-        <!-- 2 秒精準商業色流光進度條 -->
+        <!-- 2 秒古森暖金流光進度條 -->
         <div
           class="border-border-strong bg-surface-elevated mt-4 h-1.5 w-60 overflow-hidden rounded-full border"
         >
           <div
-            class="animate-loader-fill from-accent-primary via-accent-score to-accent-warm h-full w-full bg-gradient-to-r"
+            class="animate-loader-fill from-accent-score via-accent-primary to-accent-price h-full w-full bg-gradient-to-r"
           />
         </div>
       </div>

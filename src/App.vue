@@ -5,22 +5,25 @@ import InteractiveEffects from '@/components/layout/InteractiveEffects.vue';
 import LibraryHeroStage from '@/components/layout/LibraryHeroStage.vue';
 import RouteTransitionLoader from '@/components/layout/RouteTransitionLoader.vue';
 import SiteFooter from '@/components/layout/SiteFooter.vue';
+import { useFavorites } from '@/composables/useFavorites';
 import { BOARD_GAMES, COLLECTION_LAST_UPDATED } from '@/data/games';
 import { computeCollectionSummary } from '@/utils/collectionStats';
 
 const ROUTE_LOADING_MS = 2000;
 
 const summary = computeCollectionSummary(BOARD_GAMES);
+const { favoriteCount } = useFavorites();
 const route = useRoute();
 
 const isCompactHero = computed(() => route.name !== 'collection');
 
 const isRouteLoading = ref(true);
-const loadingLabel = ref('正在開啟桌遊圖書館…');
+const loadingLabel = ref('正在開啟生命樹圖書館…');
 let loadingTimer: number | null = null;
 
 const routeLabels: Readonly<Record<string, string>> = {
-  '/': '正在載入收藏總覽…',
+  '/': '正在載入館藏總覽…',
+  '/favorites': '正在開啟我的收藏清單…',
   '/guides': '正在開啟繁中玩法指南…',
   '/stats': '正在彙算統計儀表板…',
 };
@@ -35,7 +38,7 @@ const clearLoadingTimer = () => {
 const triggerLoader = (path: string, initial = false) => {
   clearLoadingTimer();
   loadingLabel.value = initial
-    ? (routeLabels[path] ?? '正在開啟桌遊圖書館…')
+    ? (routeLabels[path] ?? '正在開啟生命樹圖書館…')
     : (routeLabels[path] ?? '正在切換頁面…');
   isRouteLoading.value = true;
   loadingTimer = window.setTimeout(() => {
@@ -76,6 +79,7 @@ onBeforeUnmount(() => {
     <LibraryHeroStage
       :summary="summary"
       :last-updated="COLLECTION_LAST_UPDATED"
+      :favorite-count="favoriteCount"
       :compact="isCompactHero"
       @explore="scrollToCatalog"
     />

@@ -87,12 +87,12 @@ onBeforeUnmount(() => {
     aria-hidden="true"
   >
     <div
-      class="from-accent-hero-red via-accent-warm to-accent-hero-gold h-full bg-gradient-to-r transition-[width] duration-100"
+      class="from-accent-score via-accent-primary to-accent-hero-gold h-full bg-gradient-to-r transition-[width] duration-100"
       :style="{ width: `${scrollProgress}%` }"
     />
   </div>
 
-  <!-- 滑鼠移動能量提燈光暈（僅桌機指標裝置） -->
+  <!-- 滑鼠移動生命樹提燈光暈（僅桌機指標裝置） -->
   <div
     v-if="pointerVisible"
     class="no-print pointer-events-none fixed z-30 hidden h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-22 blur-3xl md:block"
@@ -101,11 +101,11 @@ onBeforeUnmount(() => {
       left: `${cursorX}px`,
       top: `${cursorY}px`,
       background:
-        'radial-gradient(circle, var(--color-accent-hero-gold) 0%, var(--color-accent-hero-red) 45%, transparent 72%)',
+        'radial-gradient(circle, var(--color-accent-hero-gold) 0%, var(--color-accent-hero-emerald) 45%, transparent 72%)',
     }"
   />
 
-  <!-- 全站漂浮背景餘燼粒子 -->
+  <!-- 全站漂浮生命樹金色光孢粒子 -->
   <div class="no-print pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
     <span
       v-for="ember in embers"

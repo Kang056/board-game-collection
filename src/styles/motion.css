@@ -104,7 +104,7 @@
 @keyframes badge-beacon {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent-hero-red) 65%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent-hero-emerald) 65%, transparent);
   }
   50% {
     box-shadow: 0 0 0 7px transparent;
@@ -156,7 +156,7 @@
   background: radial-gradient(
     circle,
     var(--color-accent-hero-gold) 0%,
-    var(--color-accent-warm) 55%,
+    var(--color-accent-primary) 55%,
     transparent 100%
   );
   animation-name: ember-rise;
@@ -170,7 +170,7 @@
   height: 36px;
   border-radius: 9999px;
   border: 2px solid var(--color-accent-hero-gold);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--color-accent-hero-red) 65%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--color-accent-hero-emerald) 65%, transparent);
   pointer-events: none;
   z-index: 60;
   animation: ripple-burst 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
