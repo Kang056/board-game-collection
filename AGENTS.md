@@ -28,10 +28,11 @@ board-game-collection/
 ├── docs/
 │   ├── DESIGN_SYSTEM.md              # 系統一致性設計規範與共用元件契約
 │   └── adr/                          # 架構決策紀錄（ADR-001 ~ ADR-003）
-├── public/img/
-│   ├── covers/                       # 55 張本地靜態桌遊代表封面圖（bgg-{id}.jpg）
-│   ├── hero/                         # 桌遊圖書館多層主視覺素材（library-bg / table / dice / meeples）
-│   └── loader/                       # 桌遊圖書館商業主題色 Loading 分層素材（loader-arch / ring / emblem）
+├── public/
+│   ├── favicon.svg                   # 極簡「桌遊圖書館」主題網站 Logo（拱門＋三冊桌遊盒＋展開書頁＋六角骰）
+│   └── img/
+│       ├── covers/                   # 55 張本地靜態桌遊代表封面圖（bgg-{id}.jpg）
+│       └── hero/                     # 桌遊圖書館多層主視覺素材（library-bg / table / dice / meeples）
 ├── scripts/
 │   └── sync-bgg.mjs                  # BGG 官方資料非破壞性同步腳本（支援 BGG_API_TOKEN）
 ├── src/

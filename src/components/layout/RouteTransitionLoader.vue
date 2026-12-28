@@ -1,14 +1,78 @@
 <script setup lang="ts">
-import { resolveAssetUrl } from '@/utils/formatters';
+import gsap from 'gsap';
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import BrandLogo from '@/components/ui/BrandLogo.vue';
 
-defineProps<{
+const props = defineProps<{
   visible: boolean;
   label: string;
 }>();
 
-const galleryBgUrl = resolveAssetUrl('img/loader/loader-arch.jpg');
-const commercialRingUrl = resolveAssetUrl('img/loader/loader-ring.svg');
-const coreEmblemUrl = resolveAssetUrl('img/loader/loader-emblem.jpg');
+const stageRef = ref<HTMLElement | null>(null);
+let ctx: gsap.Context | null = null;
+
+const runLogoEntrance = async () => {
+  ctx?.revert();
+  ctx = null;
+  if (!props.visible) {
+    return;
+  }
+  await nextTick();
+  const stage = stageRef.value;
+  if (!stage) {
+    return;
+  }
+  const prefersReduced =
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) {
+    return;
+  }
+
+  ctx = gsap.context(() => {
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    tl.from('[data-logo-arch]', {
+      scale: 0.78,
+      opacity: 0,
+      transformOrigin: '50% 60%',
+      duration: 0.45,
+    })
+      .from(
+        '[data-logo-book]',
+        { y: 12, opacity: 0, stagger: 0.08, duration: 0.4, ease: 'back.out(1.6)' },
+        '-=0.22',
+      )
+      .from(
+        '[data-logo-base]',
+        { scaleX: 0.5, opacity: 0, transformOrigin: '50% 50%', duration: 0.35 },
+        '-=0.25',
+      )
+      .from(
+        '[data-logo-die]',
+        {
+          scale: 0,
+          rotation: -60,
+          opacity: 0,
+          transformOrigin: '50% 50%',
+          duration: 0.4,
+          ease: 'back.out(2)',
+        },
+        '-=0.18',
+      );
+  }, stage);
+};
+
+watch(
+  () => props.visible,
+  () => {
+    void runLogoEntrance();
+  },
+  { immediate: true },
+);
+
+onBeforeUnmount(() => {
+  ctx?.revert();
+  ctx = null;
+});
 </script>
 
 <template>
@@ -23,68 +87,91 @@ const coreEmblemUrl = resolveAssetUrl('img/loader/loader-emblem.jpg');
     >
       <div
         v-if="visible"
+        ref="stageRef"
         role="status"
         aria-live="polite"
         data-testid="route-loader"
-        class="no-print bg-surface-canvas/94 fixed inset-0 z-[70] flex flex-col items-center justify-center px-6 backdrop-blur-md"
+        class="no-print bg-surface-canvas/95 fixed inset-0 z-[70] flex flex-col items-center justify-center px-6 backdrop-blur-md"
       >
         <!-- =========================================================
-             現代商業典藏桌遊館 4 層獨立疊放動態 Loading 舞台
-             全面對齊系統商業主題色（深藍黑 / 商務冰藍 / 翡翠綠 / 暖琥珀橘）
+             以極簡桌遊 Logo 為主角之 4 層商業主題色 Loading 舞台
+             Layer 1: 商務冰藍與暖琥珀柔和脈衝底光
+             Layer 2: 精密六角幾何雙光環（順時針緩轉）
+             Layer 3: BrandLogo 核心（GSAP 彈性演繹＋懸浮呼吸）
+             Layer 4: 逆時針星軌三色光點環（冰藍 / 翡翠 / 暖橘）
              ========================================================= -->
-        <div class="relative flex h-64 w-64 items-center justify-center sm:h-72 sm:w-72">
-          <!-- Layer 1：現代深藍黑商業桌遊展示館圓形底景 -->
+        <div class="relative flex h-52 w-52 items-center justify-center sm:h-56 sm:w-56">
+          <!-- Layer 1：系統商業色柔和脈衝底光 -->
           <div
             data-loader-layer="1"
-            class="animate-hero-aura pointer-events-none absolute inset-4 z-[1] overflow-hidden rounded-full"
-          >
-            <img
-              :src="galleryBgUrl"
-              alt=""
-              aria-hidden="true"
-              class="hero-mask-radial h-full w-full scale-105 object-cover opacity-90"
-            />
-          </div>
+            class="animate-hero-aura from-accent-primary/28 via-accent-score/20 to-accent-warm/24 pointer-events-none absolute inset-4 z-[1] rounded-full bg-gradient-to-br blur-2xl"
+          />
 
-          <!-- Layer 2：系統商業色精密六角幾何光環（順時針緩轉） -->
-          <div
+          <!-- Layer 2：六角幾何精工外環（順時針緩轉） -->
+          <svg
             data-loader-layer="2"
-            class="animate-orbit-slow pointer-events-none absolute inset-0 z-[2]"
+            viewBox="0 0 200 200"
+            fill="none"
+            aria-hidden="true"
+            class="animate-orbit-slow pointer-events-none absolute inset-0 z-[2] h-full w-full"
           >
-            <img
-              :src="commercialRingUrl"
-              alt=""
-              aria-hidden="true"
-              class="h-full w-full object-contain opacity-95"
+            <circle
+              cx="100"
+              cy="100"
+              r="92"
+              stroke="#83bcec"
+              stroke-opacity="0.28"
+              stroke-width="1.5"
+              stroke-dasharray="6 10"
             />
-          </div>
+            <polygon
+              points="100,12 176,56 176,144 100,188 24,144 24,56"
+              stroke="#83bcec"
+              stroke-opacity="0.45"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M 100 18 A 82 82 0 0 1 171 59"
+              stroke="#83bcec"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <path
+              d="M 171 141 A 82 82 0 0 1 100 182"
+              stroke="#20955e"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <path
+              d="M 29 141 A 82 82 0 0 1 29 59"
+              stroke="#ff943d"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+          </svg>
 
-          <!-- Layer 3：3D 商業核心徽章（翡翠綠 D20＋冰藍與暖橘米寶＋六角玻璃展台） -->
+          <!-- Layer 3：全新極簡桌遊 BrandLogo 主角 -->
           <div
             data-loader-layer="3"
-            class="animate-hero-float pointer-events-none relative z-[3] flex h-40 w-40 items-center justify-center mix-blend-lighten sm:h-44 sm:w-44"
+            class="animate-hero-float relative z-[3] flex items-center justify-center drop-shadow-2xl"
           >
-            <img
-              :src="coreEmblemUrl"
-              alt=""
-              aria-hidden="true"
-              class="hero-mask-radial h-full w-full object-contain"
-            />
+            <BrandLogo size="xl" />
           </div>
 
-          <!-- Layer 4：前景逆向旋轉商務冰藍與翡翠綠星軌光環 -->
+          <!-- Layer 4：逆時針商業三色光點星軌 -->
           <div
             data-loader-layer="4"
-            class="animate-orbit-ccw-slow border-accent-primary/45 pointer-events-none absolute inset-3 z-[4] rounded-full border border-dashed"
+            class="animate-orbit-ccw-slow border-border-accent/60 pointer-events-none absolute inset-3 z-[4] rounded-full border border-dashed"
           >
             <span
-              class="bg-accent-primary absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full shadow-sm"
+              class="bg-accent-primary absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full"
             />
             <span
-              class="bg-accent-score absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full shadow-sm"
+              class="bg-accent-score absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full"
             />
             <span
-              class="bg-accent-warm absolute top-1/2 -right-1 h-2 w-2 -translate-y-1/2 rounded-full shadow-sm"
+              class="bg-accent-warm absolute top-1/2 -right-1 h-2 w-2 -translate-y-1/2 rounded-full"
             />
           </div>
         </div>
@@ -93,10 +180,10 @@ const coreEmblemUrl = resolveAssetUrl('img/loader/loader-emblem.jpg');
           {{ label }}
         </p>
         <p class="text-accent-primary mt-1 text-xs tracking-[0.2em] uppercase">
-          BOARD GAME COLLECTION · GALLERY
+          HOWARD BOARD GAME COLLECTION
         </p>
 
-        <!-- 2 秒精準商業色流光進度條（冰藍 → 翡翠綠 → 暖琥珀橘） -->
+        <!-- 2 秒精準商業色流光進度條 -->
         <div
           class="border-border-strong bg-surface-elevated mt-4 h-1.5 w-60 overflow-hidden rounded-full border"
         >

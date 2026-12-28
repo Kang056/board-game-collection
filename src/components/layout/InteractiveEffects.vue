@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { useGsapButtonInteractions } from '@/composables/useMotion';
+
+useGsapButtonInteractions();
 
 interface EmberSeed {
   readonly id: number;
