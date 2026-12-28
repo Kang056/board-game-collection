@@ -30,7 +30,7 @@ board-game-collection/
 │   └── adr/                          # 架構決策紀錄（ADR-001 ~ ADR-003）
 ├── public/img/
 │   ├── covers/                       # 55 張本地靜態桌遊代表封面圖（bgg-{id}.jpg）
-│   └── hero/                         # 主視覺靜態素材（marvel-champions-hero.jpg）
+│   └── hero/                         # 桌遊圖書館多層主視覺素材（library-bg / table / dice / meeples）
 ├── scripts/
 │   └── sync-bgg.mjs                  # BGG 官方資料非破壞性同步腳本（支援 BGG_API_TOKEN）
 ├── src/
@@ -153,7 +153,7 @@ Layer 0: src/types/         ──▶ 零依賴純型別契約
    - `tests/unit/collection-filter.spec.ts`：覆蓋中英文與擴充模糊搜尋、多條件交集、6 種排序規則（含邊界條件）與純函式不可變性。
    - `tests/unit/csv-and-stats.spec.ts`：驗證 UTF-8 BOM、51 欄標頭順序、雙引號跳脫、統計分布加總與空值降級格式化。
 2. **關鍵路徑端到端測試（Playwright：`npm run test:e2e`）**：
-   - 覆蓋首頁漫威主視覺載入、三大預設收合區塊互動、搜尋與 URL Query 同步、卡片／總覽表雙檢視切換、玩法指南彈窗開關、以及切換 `#/guides` 與 `#/stats` 頁籤時顯示 2 秒 Loading 特效與頁面驗證。
+   - 覆蓋首頁桌遊圖書館 7 層視差主視覺載入、三大預設收合區塊互動、搜尋與 URL Query 同步、卡片／總覽表雙檢視切換、玩法指南彈窗開關、以及切換 `#/guides` 與 `#/stats` 頁籤時顯示 2 秒 Loading 特效與頁面驗證。
 3. **回歸測試鐵律**：
    - 每修復一個 Bug，必須於對應測試檔補上一條能重現該 Bug 的自動化測試，防止未來重構時回歸。
 
