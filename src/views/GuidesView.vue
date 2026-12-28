@@ -58,7 +58,7 @@ useStaggerEntrance(containerRef, '[data-animate]', () =>
           type="search"
           aria-label="搜尋玩法指南"
           placeholder="篩選遊戲名稱、類型或機制"
-          class="border-border-strong bg-surface-elevated text-text-primary placeholder:text-text-muted focus:border-accent-primary min-h-10 w-full rounded-md border px-3 py-2 text-sm focus:outline-none sm:w-72"
+          class="ds-input w-full sm:w-72"
         />
       </div>
     </BaseCard>
@@ -80,6 +80,7 @@ useStaggerEntrance(containerRef, '[data-animate]', () =>
             :src="resolveAssetUrl(game.image)"
             :alt="game.en"
             loading="lazy"
+            decoding="async"
             class="bg-surface-canvas h-24 w-20 shrink-0 rounded object-contain p-1"
           />
           <div class="min-w-0 flex-1">

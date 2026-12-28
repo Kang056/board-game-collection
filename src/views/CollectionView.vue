@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue';
 import FilterToolbar from '@/components/collection/FilterToolbar.vue';
-import GameCard from '@/components/collection/GameCard.vue';
 import GameTableView from '@/components/collection/GameTableView.vue';
 import GuideModal from '@/components/collection/GuideModal.vue';
+import VirtualGameList from '@/components/collection/VirtualGameList.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseCard from '@/components/ui/BaseCard.vue';
 import BaseEmptyState from '@/components/ui/BaseEmptyState.vue';
@@ -167,18 +167,16 @@ const handlePrint = async () => {
       {{ summary.totalGames }} 款桌遊 · BGG 統計快照日期 {{ summary.latestSnapshotDate }}
     </div>
 
-    <!-- 檢視區：卡片或總覽表 -->
+    <!-- 檢視區：虛擬捲軸卡片列表或總覽表 -->
     <template v-if="filteredGames.length > 0">
-      <section v-if="filters.view === 'cards'" aria-label="桌遊卡片列表">
-        <GameCard
-          v-for="game in filteredGames"
-          :key="game.id"
-          :game="game"
-          :is-favorite="isFavorite(game.id)"
-          @open-guide="openGuide"
-          @toggle-favorite="toggleFavorite"
-        />
-      </section>
+      <VirtualGameList
+        v-if="filters.view === 'cards'"
+        :games="filteredGames"
+        :favorite-ids="favoriteIdSet"
+        aria-label="桌遊卡片列表"
+        @open-guide="openGuide"
+        @toggle-favorite="toggleFavorite"
+      />
       <section v-else aria-label="桌遊總覽表">
         <GameTableView
           :games="filteredGames"
