@@ -30,33 +30,49 @@ const runLogoEntrance = async () => {
 
   ctx = gsap.context(() => {
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    tl.from('[data-logo-arch]', {
-      scale: 0.78,
+    tl.from('[data-logo-ribbon]', {
+      scale: 0.72,
       opacity: 0,
-      transformOrigin: '50% 60%',
-      duration: 0.45,
+      transformOrigin: '50% 65%',
+      duration: 0.48,
     })
       .from(
-        '[data-logo-book]',
-        { y: 12, opacity: 0, stagger: 0.08, duration: 0.4, ease: 'back.out(1.6)' },
-        '-=0.22',
+        '[data-logo-wing]',
+        {
+          rotation: -18,
+          scale: 0.75,
+          opacity: 0,
+          transformOrigin: '48% 68%',
+          stagger: 0.06,
+          duration: 0.45,
+          ease: 'back.out(1.5)',
+        },
+        '-=0.28',
       )
       .from(
-        '[data-logo-base]',
-        { scaleX: 0.5, opacity: 0, transformOrigin: '50% 50%', duration: 0.35 },
-        '-=0.25',
+        '[data-logo-page]',
+        {
+          rotation: 16,
+          scale: 0.8,
+          opacity: 0,
+          transformOrigin: '50% 72%',
+          stagger: 0.06,
+          duration: 0.42,
+        },
+        '-=0.38',
       )
+      .from('[data-logo-tail]', { y: -8, opacity: 0, stagger: 0.05, duration: 0.3 }, '-=0.25')
       .from(
-        '[data-logo-die]',
+        '[data-logo-core]',
         {
           scale: 0,
-          rotation: -60,
+          rotation: -45,
           opacity: 0,
           transformOrigin: '50% 50%',
-          duration: 0.4,
+          duration: 0.45,
           ease: 'back.out(2)',
         },
-        '-=0.18',
+        '-=0.22',
       );
   }, stage);
 };
