@@ -4,7 +4,7 @@ import FilterToolbar from '@/components/collection/FilterToolbar.vue';
 import GameCard from '@/components/collection/GameCard.vue';
 import GameTableView from '@/components/collection/GameTableView.vue';
 import GuideModal from '@/components/collection/GuideModal.vue';
-import MarvelHeroStage from '@/components/layout/MarvelHeroStage.vue';
+import LibraryHeroStage from '@/components/layout/LibraryHeroStage.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseCard from '@/components/ui/BaseCard.vue';
 import BaseEmptyState from '@/components/ui/BaseEmptyState.vue';
@@ -47,13 +47,8 @@ const handlePrint = async () => {
 
 <template>
   <div ref="containerRef" class="space-y-4">
-    <!-- 第一畫面：漫威傳奇再起 GSAP 動態主視覺舞台 -->
-    <MarvelHeroStage
-      :summary="summary"
-      :last-updated="lastUpdated"
-      @explore="scrollToCatalog"
-      @open-featured-guide="openGuide(1)"
-    />
+    <!-- 第一畫面：典藏桌遊圖書館 7 層 GSAP 滑鼠視差動態舞台 -->
+    <LibraryHeroStage :summary="summary" :last-updated="lastUpdated" @explore="scrollToCatalog" />
 
     <!-- 三大說明與提醒區塊（預設收合，不佔用首屏空間） -->
     <div class="no-print grid grid-cols-1 gap-2.5 lg:grid-cols-3">

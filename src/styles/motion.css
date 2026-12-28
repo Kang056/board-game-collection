@@ -206,6 +206,16 @@
   animation: sheen-sweep 0.9s ease-out;
 }
 
+.hero-mask-radial {
+  mask-image: radial-gradient(circle at center, #000 54%, transparent 86%);
+  -webkit-mask-image: radial-gradient(circle at center, #000 54%, transparent 86%);
+}
+
+.hero-mask-soft {
+  mask-image: linear-gradient(to top, #000 62%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, #000 62%, transparent 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-hero-aura,
   .animate-hero-mist,
