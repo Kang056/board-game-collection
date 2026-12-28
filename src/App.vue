@@ -74,9 +74,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div
-    class="bg-surface-canvas text-text-primary relative flex min-h-screen flex-col overflow-x-clip"
-  >
+  <div class="ds-page-shell">
     <InteractiveEffects />
     <RouteTransitionLoader :visible="isRouteLoading" :label="loadingLabel" />
 
@@ -89,7 +87,7 @@ onBeforeUnmount(() => {
 
     <LibraryHeroStage :summary="summary" :compact="isCompactHero" @explore="scrollToCatalog" />
 
-    <main class="relative z-10 mx-auto w-full max-w-[1430px] flex-1 px-4 py-6 md:px-6">
+    <main class="ds-container relative z-10 flex-1 py-6">
       <RouterView />
     </main>
     <SiteFooter :last-updated="COLLECTION_LAST_UPDATED" />

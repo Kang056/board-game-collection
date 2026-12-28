@@ -14,21 +14,33 @@ import FavoriteButton from './FavoriteButton.vue';
 import PriceComparison from './PriceComparison.vue';
 import ScoreHexagon from './ScoreHexagon.vue';
 
-defineProps<{
-  game: BoardGame;
-  isFavorite: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    /** 單款桌遊完整結構化資料 */
+    game: BoardGame;
+    /** 是否已被使用者加入本機收藏清單 */
+    isFavorite: boolean;
+    /** 是否由虛擬捲軸接管單卡進場動效（避免與外層 ScrollTrigger 重複綁定） */
+    virtualized?: boolean;
+  }>(),
+  {
+    virtualized: false,
+  },
+);
 
 const emit = defineEmits<{
+  /** 開啟該款桌遊之繁中玩法指南彈窗 */
   openGuide: [gameIndex: number];
+  /** 切換該款桌遊收藏狀態 */
   toggleFavorite: [gameId: number];
 }>();
 </script>
 
 <template>
   <article
-    data-animate
-    class="interactive-card print-card border-border-default bg-surface-panel my-5 grid grid-cols-1 overflow-hidden rounded-xl border md:grid-cols-[225px_1fr]"
+    :data-animate="props.virtualized ? undefined : ''"
+    :data-virtual-card="props.virtualized ? '' : undefined"
+    class="interactive-card print-card ds-card my-5 grid grid-cols-1 overflow-hidden md:grid-cols-[225px_1fr]"
   >
     <div
       data-animate-media
@@ -38,6 +50,7 @@ const emit = defineEmits<{
         :src="resolveAssetUrl(game.image)"
         :alt="`${game.en} BGG 代表封面`"
         loading="lazy"
+        decoding="async"
         class="h-[200px] max-w-full object-contain md:h-[260px]"
       />
       <small class="text-text-muted text-center text-[11px] leading-relaxed">

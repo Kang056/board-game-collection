@@ -2,10 +2,21 @@
 import BaseCard from '@/components/ui/BaseCard.vue';
 import type { DistributionBucket } from '@/types/game';
 
+/**
+ * 統計儀表板水平分布長條圖卡片
+ * 使用公共 .ds-bar-track / .ds-bar-fill 與 --bar-scale（GPU scaleX）渲染比例長條，
+ * 避免觸發寬度重排（Layout Reflow）。
+ */
 defineProps<{
+  /** 圖表卡片標題 */
   title: string;
+  /** 各區間統計資料清單 */
   buckets: readonly DistributionBucket[];
 }>();
+
+/** 計算長條圖 GPU 縮放比例（最小保底 0.03 確保極小數值仍具視覺識別） */
+const getBarScale = (percentage: number): string =>
+  String(Math.min(1, Math.max(percentage / 100, 0.03)));
 </script>
 
 <template>
@@ -21,11 +32,8 @@ defineProps<{
             {{ bucket.count }} 款（{{ bucket.percentage }}%）
           </span>
         </div>
-        <div class="bg-surface-subtle h-2.5 w-full overflow-hidden rounded-full">
-          <div
-            class="bg-accent-primary h-full rounded-full transition-all duration-300"
-            :style="{ width: `${Math.max(bucket.percentage, 3)}%` }"
-          />
+        <div class="ds-bar-track">
+          <div class="ds-bar-fill" :style="{ '--bar-scale': getBarScale(bucket.percentage) }" />
         </div>
       </li>
     </ul>

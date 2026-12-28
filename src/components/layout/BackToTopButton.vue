@@ -1,16 +1,26 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
+/** 顯示 Go Top 按鈕的垂直捲動門檻（px） */
 const SHOW_THRESHOLD_PX = 240;
+/** 外環閱讀進度圓半徑（對應 52×52 viewBox） */
 const RING_RADIUS = 22;
+/** 外環周長，用於 stroke-dashoffset 精準計算閱讀百分比 */
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
+/** 按鈕是否可見 */
 const isVisible = ref(false);
+/** 目前閱讀進度比例（0–1） */
 const scrollProgress = ref(0);
 
+/** 依閱讀進度推算 SVG 圓環 stroke-dashoffset */
 const dashOffset = computed(() => RING_CIRCUMFERENCE * (1 - scrollProgress.value));
 
-const updateScrollState = () => {
+let rafId: number | null = null;
+
+/** 讀取視窗捲動位置並同步顯示狀態與外環進度 */
+const flushScrollState = () => {
+  rafId = null;
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return;
   }
@@ -23,6 +33,15 @@ const updateScrollState = () => {
   isVisible.value = scrollTop >= SHOW_THRESHOLD_PX;
 };
 
+/** 以 requestAnimationFrame 合併高頻捲動／視窗縮放事件，降低重排負擔 */
+const scheduleScrollUpdate = () => {
+  if (typeof window === 'undefined' || rafId !== null) {
+    return;
+  }
+  rafId = window.requestAnimationFrame(flushScrollState);
+};
+
+/** 平滑捲動回到頁面頂端（自動尊重 prefers-reduced-motion） */
 const scrollToTop = () => {
   if (typeof window === 'undefined') {
     return;
@@ -35,15 +54,19 @@ const scrollToTop = () => {
 };
 
 onMounted(() => {
-  updateScrollState();
-  window.addEventListener('scroll', updateScrollState, { passive: true });
-  window.addEventListener('resize', updateScrollState, { passive: true });
+  flushScrollState();
+  window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
+  window.addEventListener('resize', scheduleScrollUpdate, { passive: true });
 });
 
 onBeforeUnmount(() => {
   if (typeof window !== 'undefined') {
-    window.removeEventListener('scroll', updateScrollState);
-    window.removeEventListener('resize', updateScrollState);
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    window.removeEventListener('scroll', scheduleScrollUpdate);
+    window.removeEventListener('resize', scheduleScrollUpdate);
   }
 });
 </script>

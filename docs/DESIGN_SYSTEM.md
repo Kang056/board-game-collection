@@ -29,6 +29,9 @@ Tailwind v4 會將 `@theme` 內的 `--color-*` 自動映射為 `bg-*`、`text-*`
 | `--color-accent-score`        | `#2db573` | BGG 六角形評分徽章、主遊戲標籤                            |
 | `--color-accent-hero-emerald` | `#2ea86f` | 生命樹主視覺翠綠樹脈微光、狀態呼吸燈與動效點綴            |
 | `--color-accent-hero-gold`    | `#f3ce6c` | 生命樹主視覺暖金光孢、已收藏愛心高亮與點擊印記波紋        |
+| `--color-logo-leaf-glow`      | `#b8f2d1` | 品牌 Logo 生命樹葉冠高光漸層                              |
+| `--color-logo-trunk-deep`     | `#b86b24` | 品牌 Logo 樹幹與六角核心深琥珀陰影                        |
+| `--color-logo-gold-bright`    | `#fce5a2` | 品牌 Logo 頂端六角知識核心亮金高光                        |
 | `--color-tag-type-bg`         | `#1c382a` | 遊戲類型標籤底色（文字 `--color-tag-type-text: #ccf2dc`） |
 | `--color-tag-mech-bg`         | `#1e2923` | 遊戲機制標籤底色（文字 `--color-tag-mech-text: #c4d4c9`） |
 | `--color-status-danger-bg`    | `#4a1f24` | 錯誤／高警示標籤與狀態底色（文字 `#fecdd3`）              |
@@ -44,14 +47,10 @@ Tailwind v4 會將 `@theme` 內的 `--color-*` 自動映射為 `bg-*`、`text-*`
   - `Meta / Caption`：`text-xs text-text-muted`
 - **數字對齊**：所有評分、排名、價格、年份與表格數字**一律加上 `tabular-nums`**，確保直欄數字精準對齊。
 
-### 1.3 間距、圓角與容器寬度
+### 1.3 間距、圓角、容器寬度與公共語義類別（`src/styles/components.css`）
 
-- **版心最大寬度**：`max-w-[1430px] mx-auto px-4 md:px-6`
-- **圓角規範**：
-  - 卡片與彈窗容器：`rounded-xl`（12px）
-  - 內部面板（價格框、擴充明細、步驟卡）：`rounded-lg`（8px）
-  - 按鈕與表單控制項：`rounded-md`（6px）
-  - 標籤（Tag / Badge）：`rounded`（4px）
+- **公共 CSS 變數集中於 `src/styles/tokens.css` `:root`**：統一管理 `--layout-container-max`（`1430px`）、`--layout-top-nav-height`（`64px`）、圓角 `--radius-{card,panel,control,badge}`、層級 `--z-{sticky-toolbar,top-nav,floating-action,modal,click-ripple,route-loader}` 與動效節奏 `--motion-{fast,base,slow}`。
+- **公共語義 Class 集中於 `src/styles/components.css`**：所有頁面與元件優先使用 `.ds-page-shell`、`.ds-container`、`.ds-card` / `.ds-card-{sm,md}`、`.ds-panel-subtle`、`.ds-stat-tile`、`.ds-empty-state`、`.ds-btn` / `.ds-btn-*`、`.ds-input`、`.ds-select`、`.ds-badge` / `.ds-badge-*`、`.ds-count-badge`、`.ds-top-nav`、`.ds-nav-link`、`.ds-filter-bar-pinned`、`.ds-modal-backdrop`、`.ds-scroll-progress-*`、`.ds-cursor-aura`、`.ds-bar-track` / `.ds-bar-fill`、`.ds-virtual-list`；所有 SVG 與動態視覺一律改以公共 CSS 變數 `var(--color-*)` 與 `--*` Custom Properties 驅動，避免於元件內各自寫死 inline style。
 - **行動端觸控熱區**：所有可點擊按鈕、下拉選單與連結在行動端最小高度 `min-h-10`（40px 以上）。
 
 ---

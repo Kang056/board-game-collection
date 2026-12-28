@@ -92,6 +92,8 @@ const foregroundDust: readonly DustSpeck[] = [
         :src="sanctuaryLayerUrl"
         alt=""
         aria-hidden="true"
+        fetchpriority="high"
+        decoding="async"
         class="h-full w-full object-cover object-center opacity-88"
       />
       <div
@@ -122,6 +124,7 @@ const foregroundDust: readonly DustSpeck[] = [
         :src="bookshelvesLayerUrl"
         alt=""
         aria-hidden="true"
+        decoding="async"
         class="hero-mask-right h-full w-full object-cover object-right"
       />
     </div>
@@ -158,6 +161,7 @@ const foregroundDust: readonly DustSpeck[] = [
         :src="gamingTableLayerUrl"
         alt=""
         aria-hidden="true"
+        decoding="async"
         :class="[
           'hero-mask-soft w-auto max-w-none object-contain',
           compact ? 'h-[220px]' : 'h-[360px] md:h-[500px] xl:h-[580px]',
@@ -179,6 +183,7 @@ const foregroundDust: readonly DustSpeck[] = [
         :src="emeraldDiceLayerUrl"
         alt=""
         aria-hidden="true"
+        decoding="async"
         :class="[
           'animate-hero-float hero-mask-radial object-contain',
           compact ? 'h-32 w-32' : 'h-52 w-52 lg:h-68 lg:w-68',
@@ -200,6 +205,7 @@ const foregroundDust: readonly DustSpeck[] = [
         :src="meeplesCardsLayerUrl"
         alt=""
         aria-hidden="true"
+        decoding="async"
         :class="[
           'animate-hero-float hero-mask-radial object-contain',
           compact ? 'h-32 w-32 sm:h-36 sm:w-36' : 'h-48 w-48 sm:h-60 sm:w-60 lg:h-78 lg:w-78',
@@ -245,15 +251,14 @@ const foregroundDust: readonly DustSpeck[] = [
         v-for="speck in foregroundDust"
         :key="speck.id"
         :class="[
-          'animate-hero-aura absolute rounded-full blur-[1px]',
+          'animate-hero-aura ds-hero-dust',
           speck.tone === 'gold' ? 'bg-accent-price' : 'bg-accent-primary',
         ]"
         :style="{
-          left: speck.left,
-          top: speck.top,
-          width: speck.size,
-          height: speck.size,
-          opacity: speck.opacity,
+          '--dust-left': speck.left,
+          '--dust-top': speck.top,
+          '--dust-size': speck.size,
+          '--dust-opacity': speck.opacity,
         }"
       />
     </div>
@@ -270,7 +275,7 @@ const foregroundDust: readonly DustSpeck[] = [
          ========================================================= -->
     <div
       :class="[
-        'relative z-20 mx-auto flex max-w-[1430px] flex-col justify-center px-4 md:px-6',
+        'ds-container relative z-20 flex flex-col justify-center',
         compact ? 'min-h-[210px] pt-22 pb-7' : 'h-full pt-24 pb-16 md:pt-28 md:pb-20',
       ]"
     >
@@ -314,39 +319,27 @@ const foregroundDust: readonly DustSpeck[] = [
           </BaseButton>
         </div>
 
-        <!-- 四大核心典藏指標（僅首頁顯示，保留 #gameTotal 供檢核） -->
+        <!-- 四大核心典藏指標（僅首頁顯示，統一套用公共 .ds-stat-tile 規格） -->
         <dl v-if="!compact" class="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
-          <div
-            data-hero-stat
-            class="border-border-default bg-surface-panel/80 rounded-lg border px-3.5 py-2.5 backdrop-blur-sm"
-          >
+          <div data-hero-stat class="ds-stat-tile">
             <dt class="text-text-muted text-[11px]">館藏主系列</dt>
             <dd class="text-text-primary mt-0.5 text-xl font-bold tabular-nums">
               <span id="gameTotal">{{ summary.totalGames }}</span> 款
             </dd>
           </div>
-          <div
-            data-hero-stat
-            class="border-border-default bg-surface-panel/80 rounded-lg border px-3.5 py-2.5 backdrop-blur-sm"
-          >
+          <div data-hero-stat class="ds-stat-tile">
             <dt class="text-text-muted text-[11px]">平均 BGG 評分</dt>
             <dd class="text-accent-score mt-0.5 text-xl font-bold tabular-nums">
               {{ summary.averageRating }}
             </dd>
           </div>
-          <div
-            data-hero-stat
-            class="border-border-default bg-surface-panel/80 rounded-lg border px-3.5 py-2.5 backdrop-blur-sm"
-          >
+          <div data-hero-stat class="ds-stat-tile">
             <dt class="text-text-muted text-[11px]">發售價合計</dt>
             <dd class="text-accent-price mt-0.5 text-lg font-bold tabular-nums">
               {{ formatPriceTWD(summary.totalReleasePriceTWD) }}
             </dd>
           </div>
-          <div
-            data-hero-stat
-            class="border-border-default bg-surface-panel/80 rounded-lg border px-3.5 py-2.5 backdrop-blur-sm"
-          >
+          <div data-hero-stat class="ds-stat-tile">
             <dt class="text-text-muted text-[11px]">購入價合計</dt>
             <dd class="text-accent-hero-gold mt-0.5 text-lg font-bold tabular-nums">
               {{ formatPriceTWD(summary.totalPurchasePriceTWD) }}

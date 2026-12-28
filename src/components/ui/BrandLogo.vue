@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue';
 
+/** 品牌 Logo 顯示尺寸等級 */
 type LogoSize = 'sm' | 'md' | 'lg' | 'xl';
 
+/**
+ * 桌遊圖書館生命樹品牌 Logo（純離線向量 SVG）
+ * 所有漸層與描邊皆引用 src/styles/tokens.css 公共 CSS 變數，
+ * 並以 data-logo-* 屬性配合 RouteTransitionLoader 執行 GSAP 綻放進場動畫。
+ */
 const props = withDefaults(
   defineProps<{
+    /** Logo 顯示尺寸 */
     size?: LogoSize;
   }>(),
   {
@@ -12,6 +19,7 @@ const props = withDefaults(
   },
 );
 
+/** 以 Vue useId 產生實例唯一漸層 ID，避免同頁多個 Logo 碰撞 */
 const uid = useId();
 const ids = computed(() => ({
   forestDeep: `tol-forest-deep-${uid}`,
@@ -22,6 +30,7 @@ const ids = computed(() => ({
   shadow: `tol-shadow-${uid}`,
 }));
 
+/** 依尺寸等級映射寬高樣式 */
 const sizeClass = computed(() => {
   const map: Record<LogoSize, string> = {
     sm: 'h-9 w-9',
@@ -50,9 +59,9 @@ const sizeClass = computed(() => {
         y2="24"
         gradientUnits="userSpaceOnUse"
       >
-        <stop offset="0%" stop-color="#142d20" />
-        <stop offset="52%" stop-color="#1f513b" />
-        <stop offset="100%" stop-color="#2db573" />
+        <stop offset="0%" stop-color="var(--color-surface-header-start)" />
+        <stop offset="52%" stop-color="var(--color-surface-active)" />
+        <stop offset="100%" stop-color="var(--color-accent-score)" />
       </linearGradient>
       <linearGradient
         :id="ids.jadeLeaf"
@@ -62,9 +71,9 @@ const sizeClass = computed(() => {
         y2="20"
         gradientUnits="userSpaceOnUse"
       >
-        <stop offset="0%" stop-color="#1f513b" />
-        <stop offset="55%" stop-color="#2db573" />
-        <stop offset="100%" stop-color="#7fd8a8" />
+        <stop offset="0%" stop-color="var(--color-surface-active)" />
+        <stop offset="55%" stop-color="var(--color-accent-score)" />
+        <stop offset="100%" stop-color="var(--color-accent-primary)" />
       </linearGradient>
       <linearGradient
         :id="ids.emeraldGlow"
@@ -74,8 +83,8 @@ const sizeClass = computed(() => {
         y2="16"
         gradientUnits="userSpaceOnUse"
       >
-        <stop offset="0%" stop-color="#2ea86f" />
-        <stop offset="100%" stop-color="#b8f2d1" />
+        <stop offset="0%" stop-color="var(--color-accent-hero-emerald)" />
+        <stop offset="100%" stop-color="var(--color-logo-leaf-glow)" />
       </linearGradient>
       <linearGradient
         :id="ids.goldTrunk"
@@ -85,9 +94,9 @@ const sizeClass = computed(() => {
         y2="24"
         gradientUnits="userSpaceOnUse"
       >
-        <stop offset="0%" stop-color="#b86b24" />
-        <stop offset="52%" stop-color="#f09a43" />
-        <stop offset="100%" stop-color="#f3ce6c" />
+        <stop offset="0%" stop-color="var(--color-logo-trunk-deep)" />
+        <stop offset="52%" stop-color="var(--color-accent-warm)" />
+        <stop offset="100%" stop-color="var(--color-accent-hero-gold)" />
       </linearGradient>
       <linearGradient
         :id="ids.goldLight"
@@ -97,8 +106,8 @@ const sizeClass = computed(() => {
         y2="14"
         gradientUnits="userSpaceOnUse"
       >
-        <stop offset="0%" stop-color="#f09a43" />
-        <stop offset="100%" stop-color="#fce5a2" />
+        <stop offset="0%" stop-color="var(--color-accent-warm)" />
+        <stop offset="100%" stop-color="var(--color-logo-gold-bright)" />
       </linearGradient>
       <linearGradient
         :id="ids.shadow"
@@ -108,8 +117,8 @@ const sizeClass = computed(() => {
         y2="52"
         gradientUnits="userSpaceOnUse"
       >
-        <stop offset="0%" stop-color="#070d0a" stop-opacity="0.5" />
-        <stop offset="100%" stop-color="#070d0a" stop-opacity="0" />
+        <stop offset="0%" stop-color="var(--color-surface-canvas)" stop-opacity="0.5" />
+        <stop offset="100%" stop-color="var(--color-surface-canvas)" stop-opacity="0" />
       </linearGradient>
     </defs>
 
@@ -119,7 +128,7 @@ const sizeClass = computed(() => {
       cx="60"
       cy="54"
       r="43"
-      stroke="#7fd8a8"
+      stroke="var(--color-accent-primary)"
       stroke-opacity="0.24"
       stroke-width="1.5"
       stroke-dasharray="4 5"
@@ -212,8 +221,16 @@ const sizeClass = computed(() => {
         d="M60 11L69.5 16.5V27.5L60 33L50.5 27.5V16.5L60 11Z"
         :fill="`url(#${ids.goldTrunk})`"
       />
-      <path d="M60 11L69.5 16.5L60 22L50.5 16.5L60 11Z" fill="#fce5a2" fill-opacity="0.78" />
-      <path d="M60 22L69.5 16.5V27.5L60 33V22Z" fill="#b86b24" fill-opacity="0.38" />
+      <path
+        d="M60 11L69.5 16.5L60 22L50.5 16.5L60 11Z"
+        fill="var(--color-logo-gold-bright)"
+        fill-opacity="0.78"
+      />
+      <path
+        d="M60 22L69.5 16.5V27.5L60 33V22Z"
+        fill="var(--color-logo-trunk-deep)"
+        fill-opacity="0.38"
+      />
     </g>
   </svg>
 </template>

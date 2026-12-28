@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { formatNumber } from '@/utils/formatters';
 
+/**
+ * 六角形 BGG 平均評分徽章（套用 tokens.css 之 .score-hexagon 裁切與等寬數字對齊）
+ */
 defineProps<{
+  /** BGG 平均評分（滿分 10） */
   rating: number;
 }>();
 </script>

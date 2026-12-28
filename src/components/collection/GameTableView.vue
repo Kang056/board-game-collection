@@ -10,13 +10,21 @@ import {
 } from '@/utils/formatters';
 import FavoriteButton from './FavoriteButton.vue';
 
+/**
+ * 21 欄桌遊總覽表格檢視（GameTableView）
+ * 提供緊湊多欄位資料比對、吸頂表頭、懶載入縮圖與快捷收藏／指南操作。
+ */
 defineProps<{
+  /** 待顯示的桌遊資料陣列 */
   games: readonly BoardGame[];
+  /** 已收藏之桌遊 ID 集合 */
   favoriteIds: ReadonlySet<number>;
 }>();
 
 const emit = defineEmits<{
+  /** 開啟繁中玩法指南彈窗 */
   openGuide: [gameIndex: number];
+  /** 切換桌遊收藏狀態 */
   toggleFavorite: [gameId: number];
 }>();
 </script>
@@ -110,6 +118,7 @@ const emit = defineEmits<{
               :src="resolveAssetUrl(game.image)"
               :alt="game.en"
               loading="lazy"
+              decoding="async"
               class="h-[70px] w-[60px] object-contain"
             />
           </td>

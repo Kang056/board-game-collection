@@ -1,14 +1,22 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
+/** 按鈕視覺樣式變體 */
 type ButtonVariant = 'default' | 'primary' | 'ghost';
+
+/** 按鈕尺寸規格 */
 type ButtonSize = 'sm' | 'md';
 
+/** 基礎按鈕元件 Props（全站統一套用 components.css 之 .ds-btn 規範） */
 const props = withDefaults(
   defineProps<{
+    /** 按鈕語義變體 */
     variant?: ButtonVariant;
+    /** 按鈕高度與字級尺寸 */
     size?: ButtonSize;
+    /** 是否為啟用／選中狀態（優先套用 .ds-btn-active） */
     active?: boolean;
+    /** 原生 HTML button 類型 */
     type?: 'button' | 'submit' | 'reset';
   }>(),
   {
@@ -19,29 +27,24 @@ const props = withDefaults(
   },
 );
 
+/** 依尺寸、變體與選中狀態組合公共 Design System 類別清單 */
 const buttonClasses = computed(() => {
-  const base =
-    'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-primary disabled:cursor-not-allowed disabled:opacity-50';
-
-  const sizeMap: Record<ButtonSize, string> = {
-    sm: 'min-h-9 px-3 py-1.5 text-xs',
-    md: 'min-h-10 px-3.5 py-2 text-sm',
+  const sizeClass: Record<ButtonSize, string> = {
+    sm: 'ds-btn-sm',
+    md: 'ds-btn-md',
   };
 
   if (props.active) {
-    return `${base} ${sizeMap[props.size]} border-accent-primary bg-surface-active text-text-primary`;
+    return ['ds-btn', sizeClass[props.size], 'ds-btn-active'];
   }
 
-  const variantMap: Record<ButtonVariant, string> = {
-    default:
-      'border-border-strong bg-surface-elevated text-text-primary hover:border-accent-primary',
-    primary:
-      'border-accent-primary bg-surface-active text-text-primary hover:bg-surface-table-head',
-    ghost:
-      'border-transparent bg-transparent text-text-secondary hover:border-border-default hover:bg-surface-elevated hover:text-text-primary',
+  const variantClass: Record<ButtonVariant, string> = {
+    default: 'ds-btn-default',
+    primary: 'ds-btn-primary',
+    ghost: 'ds-btn-ghost',
   };
 
-  return `${base} ${sizeMap[props.size]} ${variantMap[props.variant]}`;
+  return ['ds-btn', sizeClass[props.size], variantClass[props.variant]];
 });
 </script>
 

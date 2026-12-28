@@ -5,13 +5,20 @@ import { resolveAssetUrl } from '@/utils/formatters';
 import BundleBreakdownTable from './BundleBreakdownTable.vue';
 import FavoriteButton from './FavoriteButton.vue';
 
+/**
+ * 原創繁體中文玩法指南彈窗（封裝 BaseModal 並提供封面、擴充明細、設置、步驟流程圖與 BGG 規則連結）
+ */
 defineProps<{
+  /** 目前欲檢視之桌遊物件；為 null 時關閉彈窗 */
   game: BoardGame | null;
+  /** 該款桌遊是否已加入收藏清單 */
   isFavorite: boolean;
 }>();
 
 const emit = defineEmits<{
+  /** 關閉玩法指南彈窗 */
   close: [];
+  /** 切換桌遊收藏狀態 */
   toggleFavorite: [gameId: number];
 }>();
 </script>

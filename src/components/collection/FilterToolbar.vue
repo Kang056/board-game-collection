@@ -159,8 +159,8 @@ const handleSortChange = (event: Event) => {
   <!-- 哨兵與等高佔位：捲動超過原位切入 fixed 時避免下方卡片版面跳動 -->
   <div
     ref="sentinelRef"
-    class="no-print"
-    :style="isPinned ? { minHeight: `${placeholderHeight}px` } : undefined"
+    class="no-print ds-filter-placeholder"
+    :style="isPinned ? { '--filter-placeholder-height': `${placeholderHeight}px` } : undefined"
   >
     <div
       ref="toolbarRef"
@@ -171,7 +171,7 @@ const handleSortChange = (event: Event) => {
         'no-print border-border-default transition-all duration-300 ease-out',
         isPinned
           ? [
-              'border-border-accent/60 bg-surface-canvas/94 fixed inset-x-0 top-16 z-30 border-b shadow-xl backdrop-blur-md',
+              'ds-filter-bar-pinned',
               isToolbarShown
                 ? 'pointer-events-auto translate-y-0 opacity-100'
                 : 'pointer-events-none -translate-y-[calc(100%+72px)] opacity-0',
@@ -181,27 +181,17 @@ const handleSortChange = (event: Event) => {
       @focusin="handleFocusIn"
       @focusout="handleFocusOut"
     >
-      <div
-        :class="[
-          'flex flex-wrap items-center gap-2.5 py-3.5',
-          isPinned ? 'mx-auto max-w-[1430px] px-4 md:px-6' : '',
-        ]"
-      >
+      <div :class="['flex flex-wrap items-center gap-2.5 py-3.5', isPinned ? 'ds-container' : '']">
         <input
           :value="query"
           type="search"
           aria-label="搜尋桌遊"
           placeholder="搜尋中英名稱、類型或機制"
-          class="border-border-strong bg-surface-elevated text-text-primary placeholder:text-text-muted focus:border-accent-primary min-h-10 w-full rounded-md border px-3 py-2 text-sm focus:outline-none sm:w-64"
+          class="ds-input w-full sm:w-64"
           @input="handleQueryInput"
         />
 
-        <select
-          :value="type"
-          aria-label="遊戲類型"
-          class="border-border-strong bg-surface-elevated text-text-primary focus:border-accent-primary min-h-10 rounded-md border px-3 py-2 text-sm focus:outline-none"
-          @change="handleTypeChange"
-        >
+        <select :value="type" aria-label="遊戲類型" class="ds-select" @change="handleTypeChange">
           <option value="">全部類型</option>
           <option v-for="t in availableTypes" :key="t" :value="t">{{ t }}</option>
         </select>
@@ -209,31 +199,21 @@ const handleSortChange = (event: Event) => {
         <select
           :value="players ?? ''"
           aria-label="人數"
-          class="border-border-strong bg-surface-elevated text-text-primary focus:border-accent-primary min-h-10 rounded-md border px-3 py-2 text-sm focus:outline-none"
+          class="ds-select"
           @change="handlePlayersChange"
         >
           <option value="">不限人數</option>
           <option v-for="count in playerOptions" :key="count" :value="count">{{ count }}人</option>
         </select>
 
-        <select
-          :value="weight"
-          aria-label="重量"
-          class="border-border-strong bg-surface-elevated text-text-primary focus:border-accent-primary min-h-10 rounded-md border px-3 py-2 text-sm focus:outline-none"
-          @change="handleWeightChange"
-        >
+        <select :value="weight" aria-label="重量" class="ds-select" @change="handleWeightChange">
           <option value="">全部重量</option>
           <option value="1">重量低於 2</option>
           <option value="2">重量 2 至未滿 3</option>
           <option value="3">重量 3 以上</option>
         </select>
 
-        <select
-          :value="sort"
-          aria-label="排序"
-          class="border-border-strong bg-surface-elevated text-text-primary focus:border-accent-primary min-h-10 rounded-md border px-3 py-2 text-sm focus:outline-none"
-          @change="handleSortChange"
-        >
+        <select :value="sort" aria-label="排序" class="ds-select" @change="handleSortChange">
           <option value="year">年份新至舊（預設）</option>
           <option value="index">原清單順序</option>
           <option value="rating">評分高至低</option>

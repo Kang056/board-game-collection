@@ -1,8 +1,14 @@
 <script setup lang="ts">
+/**
+ * 單款桌遊收藏切換按鈕（支援標準文字模式與表格／指南卡精簡圖示模式）
+ */
 const props = withDefaults(
   defineProps<{
+    /** 目前是否已收藏 */
     favorited: boolean;
+    /** 桌遊中文名稱（用於無障礙 aria-label 與 title 提示） */
     gameName: string;
+    /** 是否為精簡純愛心圖示模式 */
     compact?: boolean;
   }>(),
   {
@@ -11,6 +17,7 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
+  /** 切換收藏狀態事件 */
   toggle: [];
 }>();
 </script>

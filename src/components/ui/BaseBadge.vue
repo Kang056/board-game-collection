@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
+/** 標籤語義色調（對應 src/styles/components.css 的 .ds-badge-* 公共規範） */
 type BadgeTone = 'type' | 'mechanic' | 'main' | 'expansion' | 'accent' | 'danger';
 
 const props = withDefaults(
   defineProps<{
+    /** 標籤語義色調 */
     tone?: BadgeTone;
   }>(),
   {
@@ -12,21 +14,22 @@ const props = withDefaults(
   },
 );
 
-const toneClasses = computed(() => {
-  const map: Record<BadgeTone, string> = {
-    type: 'bg-tag-type-bg text-tag-type-text',
-    mechanic: 'bg-tag-mech-bg text-tag-mech-text',
-    main: 'bg-tag-main-bg text-tag-main-text',
-    expansion: 'bg-tag-exp-bg text-tag-exp-text',
-    accent: 'bg-surface-active text-text-primary',
-    danger: 'bg-status-danger-bg text-status-danger-text',
+/** 依語義色調映射公共設計系統標籤 class */
+const badgeClasses = computed(() => {
+  const toneClassMap: Record<BadgeTone, string> = {
+    type: 'ds-badge-type',
+    mechanic: 'ds-badge-mechanic',
+    main: 'ds-badge-main',
+    expansion: 'ds-badge-expansion',
+    accent: 'ds-badge-accent',
+    danger: 'ds-badge-danger',
   };
-  return `inline-flex items-center rounded px-2 py-0.5 text-xs font-medium whitespace-nowrap ${map[props.tone]}`;
+  return ['ds-badge', toneClassMap[props.tone]];
 });
 </script>
 
 <template>
-  <span :class="toneClasses">
+  <span :class="badgeClasses">
     <slot />
   </span>
 </template>

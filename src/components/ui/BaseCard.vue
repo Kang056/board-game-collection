@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
+/** 基礎卡片容器內距等級 */
 type CardPadding = 'none' | 'sm' | 'md';
 
 const props = withDefaults(
   defineProps<{
+    /** 容器內距規格 */
     padding?: CardPadding;
+    /** 列印模式是否套用不斷頁保護（print-card） */
     printable?: boolean;
   }>(),
   {
@@ -14,19 +17,16 @@ const props = withDefaults(
   },
 );
 
+/** 組合公共設計系統卡片 class 與列印輔助類別 */
 const cardClasses = computed(() => {
-  const paddingMap: Record<CardPadding, string> = {
+  const paddingClassMap: Record<CardPadding, string> = {
     none: '',
-    sm: 'p-4',
-    md: 'p-5 md:p-6',
+    sm: 'ds-card-sm',
+    md: 'ds-card-md',
   };
-  return [
-    'rounded-xl border border-border-default bg-surface-panel',
-    paddingMap[props.padding],
-    props.printable ? 'print-card' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  return ['ds-card', paddingClassMap[props.padding], props.printable ? 'print-card' : ''].filter(
+    Boolean,
+  );
 });
 </script>
 

@@ -60,6 +60,100 @@ function collectInnerMotionNodes(card: HTMLElement) {
 }
 
 /**
+ * 供虛擬捲軸動態掛載之單張卡片播放「四面八方插入 + 文字上方插入／淡入」特效
+ * - instantVisible 為 true 時不將起始透明度設為 0，避免動態排序／篩選首位卡片短暫透明
+ * - 完整尊重 prefers-reduced-motion: reduce
+ */
+export function playDirectionalCardReveal(
+  card: HTMLElement,
+  index: number,
+  instantVisible = false,
+): void {
+  if (isReducedMotion()) {
+    return;
+  }
+
+  const vec = resolveDirectionVector(card, index);
+  const { media, texts, fades } = collectInnerMotionNodes(card);
+  const tl = gsap.timeline();
+
+  tl.fromTo(
+    card,
+    {
+      opacity: instantVisible ? 1 : 0,
+      x: instantVisible ? vec.x * 0.42 : vec.x,
+      y: instantVisible ? vec.y * 0.42 : vec.y,
+      rotation: instantVisible ? vec.rotation * 0.45 : vec.rotation,
+      scale: instantVisible ? 0.98 : vec.scale,
+    },
+    {
+      opacity: 1,
+      x: 0,
+      y: 0,
+      rotation: 0,
+      scale: 1,
+      duration: instantVisible ? 0.44 : 0.62,
+      ease: 'power3.out',
+      overwrite: 'auto',
+      clearProps: 'transform,opacity',
+    },
+    0,
+  );
+
+  if (media.length > 0 && !instantVisible) {
+    tl.fromTo(
+      media,
+      { opacity: 0, y: -16, scale: 0.92 },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.42,
+        stagger: 0.04,
+        ease: 'power3.out',
+        overwrite: 'auto',
+        clearProps: 'transform,opacity',
+      },
+      0.12,
+    );
+  }
+
+  if (texts.length > 0) {
+    tl.fromTo(
+      texts,
+      { opacity: instantVisible ? 0.45 : 0, y: instantVisible ? -12 : -20 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: instantVisible ? 0.34 : 0.42,
+        stagger: instantVisible ? 0.02 : 0.03,
+        ease: 'power3.out',
+        overwrite: 'auto',
+        clearProps: 'transform,opacity',
+      },
+      instantVisible ? 0.06 : 0.16,
+    );
+  }
+
+  if (fades.length > 0) {
+    tl.fromTo(
+      fades,
+      { opacity: instantVisible ? 0.55 : 0, y: instantVisible ? -8 : -10 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: instantVisible ? 0.3 : 0.36,
+        stagger: instantVisible ? 0.016 : 0.024,
+        ease: 'power2.out',
+        overwrite: 'auto',
+        clearProps: 'transform,opacity',
+      },
+      instantVisible ? 0.09 : 0.24,
+    );
+  }
+}
+
+/**
  * Layer 2：GSAP ScrollTrigger 卡片四面八方捲動插入與文字上方插入／淡入引擎
  * 支援動態清單（排序／篩選／切換檢視）自動重置與刷新，確保卡片絕不殘留 opacity: 0
  */

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
-import GameCard from '@/components/collection/GameCard.vue';
 import GameTableView from '@/components/collection/GameTableView.vue';
 import GuideModal from '@/components/collection/GuideModal.vue';
+import VirtualGameList from '@/components/collection/VirtualGameList.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseCard from '@/components/ui/BaseCard.vue';
 import BaseEmptyState from '@/components/ui/BaseEmptyState.vue';
@@ -112,7 +112,7 @@ useStaggerEntrance(containerRef, '[data-animate]', () => [
           <select
             :value="sortKey"
             aria-label="收藏清單排序"
-            class="border-border-strong bg-surface-elevated text-text-primary focus:border-accent-primary min-h-10 rounded-md border px-3 py-2 text-sm focus:outline-none"
+            class="ds-select"
             @change="handleSortChange"
           >
             <option value="year">年份新至舊（預設）</option>
@@ -176,16 +176,14 @@ useStaggerEntrance(containerRef, '[data-animate]', () => [
     </BaseCard>
 
     <template v-if="sortedFavoriteGames.length > 0">
-      <section v-if="viewMode === 'cards'" aria-label="收藏桌遊卡片列表">
-        <GameCard
-          v-for="game in sortedFavoriteGames"
-          :key="game.id"
-          :game="game"
-          :is-favorite="isFavorite(game.id)"
-          @open-guide="openGuide"
-          @toggle-favorite="toggleFavorite"
-        />
-      </section>
+      <VirtualGameList
+        v-if="viewMode === 'cards'"
+        :games="sortedFavoriteGames"
+        :favorite-ids="favoriteIdSet"
+        aria-label="收藏桌遊卡片列表"
+        @open-guide="openGuide"
+        @toggle-favorite="toggleFavorite"
+      />
       <section v-else aria-label="收藏桌遊總覽表">
         <GameTableView
           :games="sortedFavoriteGames"
