@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
+import BackToTopButton from '@/components/layout/BackToTopButton.vue';
 import InteractiveEffects from '@/components/layout/InteractiveEffects.vue';
 import LibraryHeroStage from '@/components/layout/LibraryHeroStage.vue';
 import RouteTransitionLoader from '@/components/layout/RouteTransitionLoader.vue';
@@ -90,5 +91,6 @@ onBeforeUnmount(() => {
       <RouterView />
     </main>
     <SiteFooter :last-updated="COLLECTION_LAST_UPDATED" />
+    <BackToTopButton />
   </div>
 </template>
