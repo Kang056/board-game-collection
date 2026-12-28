@@ -29,7 +29,7 @@ board-game-collection/
 │   ├── DESIGN_SYSTEM.md              # 系統一致性設計規範與共用元件契約
 │   └── adr/                          # 架構決策紀錄（ADR-001 ~ ADR-003）
 ├── public/
-│   ├── favicon.svg                   # 極簡「桌遊圖書館」主題網站 Logo（拱門＋三冊桌遊盒＋展開書頁＋六角骰）
+│   ├── favicon.svg                   # 流線漸層重疊「展翼書頁 × 卡牌扇面 × 六角光稜」桌遊圖書館品牌 Logo
 │   └── img/
 │       ├── covers/                   # 55 張本地靜態桌遊代表封面圖（bgg-{id}.jpg）
 │       └── hero/                     # 桌遊圖書館多層主視覺素材（library-bg / table / dice / meeples）
