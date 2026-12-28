@@ -8,7 +8,9 @@
 ## 一、事前約束（Context Guardrails）
 
 ### 1.1 專案技術棧與定位
+
 本專案為「Howard 的桌遊收藏總覽」靜態單頁應用（SPA），採用以下唯一核准之技術棧：
+
 - **前端框架**：Vue 3（`<script setup lang="ts">`，全面使用 Composition API）
 - **路由系統**：Vue Router 4（`createWebHashHistory()`，支援 `#/`、`#/guides`、`#/stats` 與 URL Query 雙向同步）
 - **樣式系統**：Tailwind CSS v4（以 `@theme` Design Tokens 驅動，詳見 [`docs/DESIGN_SYSTEM.md`](./docs/DESIGN_SYSTEM.md)）
@@ -17,7 +19,9 @@
 - **建置與測試**：Vite 8、TypeScript 5.9、Vitest 5、Playwright
 
 ### 1.2 嚴格禁止事項（Anti-Patterns）
+
 以下行為屬於**不可逾越的紅線**，CI 階段將自動阻斷，AI 嚴禁嘗試規避：
+
 1. **禁止型別逃生門**：全面禁止 `any`、`@ts-ignore`、`@ts-expect-error`、`@ts-nocheck`、`eslint-disable`、非空斷言運算子 `!`（`@typescript-eslint/no-non-null-assertion`）與非必要之 `as` 型別斷言（僅允許 `as const` 與經型別守衛無法推導時的最小範圍窄化；全面禁止 `as unknown as T`）。若合法第三方套件出現 `.d.ts` 缺陷，統一於 `src/types/shims-*.d.ts` 補齊模組宣告（Module Augmentation），嚴禁在業務碼貼註解繞過。
 2. **禁止私自引入新套件**：未經人類開發者明確核准，不得於 `package.json` 新增任何 UI 框架（如 Element Plus、Vuetify、Naive UI）、狀態管理庫（如 Pinia）或工具庫（如 Lodash、Axios）。
 3. **禁止寫死 Magic Values 與未登錄色票**：樣式層禁止在元件中散落任意色碼（如 `bg-[#123456]`）、Tailwind 預設色票（如 `bg-red-800`、`text-white`）或魔術字級，一律使用 [`docs/DESIGN_SYSTEM.md`](./docs/DESIGN_SYSTEM.md) 定義的語義 Token；若現有 Token 不敷使用，須先於 `src/styles/tokens.css` 與 `docs/DESIGN_SYSTEM.md` 同步新增後再使用。
@@ -27,10 +31,12 @@
 7. **禁止無意義的 Mock 單元測試**：禁止把受測邏輯全部 Mock 掉以換取「永遠通過」的假測試。
 
 ### 1.3 規格驅動（Spec-First）與契約先行（Contract-First）
+
 - 新增或重構功能前，必須先確認或更新 `src/types/` 中的 TypeScript 型別契約（`BoardGame`、`BundlePart`、`GameGuide`、`FilterState`、`SortKey` 等）。
 - 所有架構性決策皆記錄於 [`docs/adr/`](./docs/adr/)，AI 在重構時**必須先閱讀相關 ADR**，不得擅自把團隊刻意保留的設計改回其他常見寫法。
 
 ### 1.4 語言與程式碼風格規約
+
 - 程式碼註解、JSDoc、測試描述（`describe` / `it`）與文件皆使用**繁體中文（zh-TW）**，專有名詞與程式識別符保留英文。
 - 命名規範：
   - Vue 元件：PascalCase（如 `GameCard.vue`、`BaseBadge.vue`），基礎共用元件統一加 `Base` 前綴，領域元件依功能命名。
@@ -44,13 +50,13 @@
 
 本專案透過自動化工具將規範寫死，所有修改皆必須通過以下全部指令（統一整合於 `npm run check:all`）：
 
-| 護欄層級 | 執行指令 | 工具與規則說明 |
-| :--- | :--- | :--- |
-| **極嚴格型別系統** | `npm run typecheck` | `vue-tsc --noEmit`；開啟 `strict: true`、`noUncheckedIndexedAccess: true`、`exactOptionalPropertyTypes: true`、`noImplicitOverride: true`、`noUnusedLocals: true`、`noUnusedParameters: true`。 |
-| **Lint 零容忍** | `npm run lint` | ESLint 9 Flat Config + `typescript-eslint` + `eslint-plugin-vue`；禁止 `any`、`@ts-ignore`、`eslint-disable`、`console.log`（僅允許 `console.warn` / `console.error`）。 |
-| **格式一致性** | `npm run format:check` | Prettier + `prettier-plugin-tailwindcss`（自動排序 Tailwind class）。 |
-| **架構邊界強制檢查** | `npm run check:arch` | `dependency-cruiser` 強制執行單向五層依賴方向，違規直接報錯失敗。 |
-| **死碼與套件膨脹偵測** | `npm run check:deadcode` | `knip` 掃描未使用的檔案、匯出符號、型別與未使用的 npm 依賴。 |
+| 護欄層級               | 執行指令                 | 工具與規則說明                                                                                                                                                                                  |
+| :--------------------- | :----------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **極嚴格型別系統**     | `npm run typecheck`      | `vue-tsc --noEmit`；開啟 `strict: true`、`noUncheckedIndexedAccess: true`、`exactOptionalPropertyTypes: true`、`noImplicitOverride: true`、`noUnusedLocals: true`、`noUnusedParameters: true`。 |
+| **Lint 零容忍**        | `npm run lint`           | ESLint 9 Flat Config + `typescript-eslint` + `eslint-plugin-vue`；禁止 `any`、`@ts-ignore`、`eslint-disable`、`console.log`（僅允許 `console.warn` / `console.error`）。                        |
+| **格式一致性**         | `npm run format:check`   | Prettier + `prettier-plugin-tailwindcss`（自動排序 Tailwind class）。                                                                                                                           |
+| **架構邊界強制檢查**   | `npm run check:arch`     | `dependency-cruiser` 強制執行單向五層依賴方向，違規直接報錯失敗。                                                                                                                               |
+| **死碼與套件膨脹偵測** | `npm run check:deadcode` | `knip` 掃描未使用的檔案、匯出符號、型別與未使用的 npm 依賴。                                                                                                                                    |
 
 ### 2.1 嚴格單向五層架構邊界（`dependency-cruiser` 強制規則）
 
@@ -69,6 +75,7 @@ Layer 0: src/types/         ──▶ 零依賴純型別契約
 ```
 
 **精確依賴允許矩陣**：
+
 - `src/components/ui/`（`BaseButton`、`BaseBadge`、`BaseCard`、`BaseModal`、`BaseEmptyState`）：僅允許依賴 `src/types/` 與 `src/utils/`（如純格式化函式），**嚴禁依賴** `src/data/`、`src/composables/` 或任何領域元件。
 - `src/components/{collection,guides,stats,layout}/`：允許依賴 `src/components/ui/`、同層領域元件、`src/utils/`、`src/types/`（以及僅限純 UI 互動的 `src/composables/useMotion` 等動效 composable）；**嚴禁直接依賴 `src/data/`**（資料一律由 `views/` 透過 `composables/` 取得後以 Props 注入）。
 - `src/utils/` 與 `src/data/` 彼此隔離：`utils/` 僅接收參數與 `types/`，**不得直接匯入 `data/`**，確保純函式易於測試。
@@ -106,6 +113,9 @@ Layer 0: src/types/         ──▶ 零依賴純型別契約
 [第三關：人類資深審查] ── 僅聚焦架構邊界、商業邏輯正確性、資料一致性與使用者體驗
 ```
 
+- **小步前進、即時 Commit（Incremental & Atomic Commits）**：
+  - 開發與重構過程必須採「小步快跑」策略：每完成一個獨立可驗證的最小功能單元（如：單一設定檔建立、資料層抽出、單一元件或測試群組完成並通過檢查），**立即執行 `git commit`**，嚴禁將大量未提交的跨模組變更累積成單一巨型提交。
+  - 每次 Commit 須使用語義化前綴（`feat:`、`fix:`、`refactor:`、`test:`、`docs:`、`chore:`）搭配繁體中文簡明描述，確保隨時可追溯、可單獨回滾（Revert）。
 - **PR 粒度限制**：單次邏輯變更 PR 上限 **400 行**（不含自動產生的鎖定檔與資料快照檔），大型重構須拆分為原子提交（Atomic Commits）。
 - **人類驗證說明**：所有 PR 必須依 [`.github/PULL_REQUEST_TEMPLATE.md`](./.github/PULL_REQUEST_TEMPLATE.md) 由發起者親自填寫變更目的、影響邊界與實測情境，禁止直接貼上 AI 生成的制式摘要。
 - **風險分級**：
