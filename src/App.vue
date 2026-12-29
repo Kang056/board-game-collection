@@ -79,7 +79,6 @@ onBeforeUnmount(() => {
     <RouteTransitionLoader :visible="isRouteLoading" :label="loadingLabel" />
 
     <SiteTopNav
-      :last-updated="COLLECTION_LAST_UPDATED"
       :favorite-count="favoriteCount"
       :total-games="summary.totalGames"
       @explore="scrollToCatalog"
