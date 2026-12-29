@@ -56,11 +56,12 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
     await expect(priceDetails).not.toHaveAttribute('open', '');
     await expect(guideDetails).not.toHaveAttribute('open', '');
     await expect(versionDetails).not.toHaveAttribute('open', '');
-    const versionHeightBefore = (await versionDetails.boundingBox())?.height ?? 0;
     await priceDetails.locator('summary').click();
     await expect(priceDetails).toHaveAttribute('open', '');
+    const priceHeightAfter = (await priceDetails.boundingBox())?.height ?? 0;
     const versionHeightAfter = (await versionDetails.boundingBox())?.height ?? 0;
-    expect(Math.abs(versionHeightAfter - versionHeightBefore)).toBeLessThanOrEqual(2);
+    expect(priceHeightAfter).toBeGreaterThan(versionHeightAfter + 60);
+    expect(versionHeightAfter).toBeLessThan(80);
 
     // 確認「深水城領主」標題已去除擴充名稱，且仍可透過擴充名搜尋找到
     const searchInput = page.getByLabel('搜尋桌遊');
@@ -289,17 +290,11 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
       false,
     );
 
-    // 2. 頁首與向下捲動時 Go Top 按鈕保持隱藏；改為向上捲動時浮動顯示於右下角
+    // 2. 頁首時 Go Top 按鈕保持隱藏；捲動離開頁首後浮動顯示於右下角
     const backToTop = page.getByTestId('back-to-top-btn');
-    const topNav = page.getByTestId('site-top-nav');
     await expect(backToTop).toBeHidden();
 
     await page.evaluate(() => window.scrollTo({ top: 1200, behavior: 'instant' }));
-    await expect(topNav).toHaveAttribute('data-nav-visible', 'false');
-    await expect(backToTop).toBeHidden();
-
-    // 往上滑動後 Go Top 按鈕出現
-    await page.evaluate(() => window.scrollTo({ top: 960, behavior: 'instant' }));
     await expect(backToTop).toBeVisible();
 
     // 開啟繁中玩法指南彈窗並確認背景鎖定與不可捲動後方畫面
@@ -333,16 +328,13 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
       .toBe(0);
     await expect(backToTop).toBeHidden();
 
-    // 4. 切換至繁中玩法指南頁籤，確認子頁面於向上捲動時同樣顯示 Go Top 按鈕
+    // 4. 切換至繁中玩法指南頁籤，確認子頁面捲動離開頁首後同樣顯示 Go Top 按鈕
     const mainNav = page.getByRole('navigation', { name: '主要導覽' });
     await mainNav.getByRole('link', { name: '繁中玩法指南' }).click();
     await expect(loader).toBeVisible();
     await expect(loader).toBeHidden({ timeout: 4500 });
     await expect(page).toHaveURL(/#\/guides/);
     await page.evaluate(() => window.scrollTo({ top: 1000, behavior: 'instant' }));
-    await expect(topNav).toHaveAttribute('data-nav-visible', 'false');
-    await expect(backToTop).toBeHidden();
-    await page.evaluate(() => window.scrollTo({ top: 820, behavior: 'instant' }));
     await expect(backToTop).toBeVisible();
     await backToTop.click();
     await expect
@@ -379,7 +371,7 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
     await expect(filterToolbar).toHaveAttribute('data-pinned', 'true');
     await expect(filterToolbar).toHaveAttribute('data-toolbar-visible', 'true');
 
-    // 切換為手機視口（390×844）：隱藏頁籤改顯示漢堡按鈕，且篩選 bar 預設收合
+    // 切換為手機視口（390×844）：隱藏頁籤改顯示漢堡按鈕，預設顯示浮動篩選 Icon 按鈕
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 
@@ -390,31 +382,27 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
     await expect(topNav.getByRole('navigation', { name: '主要導覽' })).toBeHidden();
     await expect(drawerToggle).toBeVisible();
     await expect(filterToolbar).toBeHidden();
-    await expect(mobileFilterToggle).toBeHidden();
+    await expect(mobileFilterToggle).toBeVisible();
     await expect(backToTop).toBeHidden();
 
-    // 手機版向下捲動時過濾 icon 與 Go Top 皆保持隱藏
+    // 手機版捲動離開頁首時右下角顯示 Go Top 按鈕，篩選 Icon 維持可見
     await page.evaluate(() => window.scrollTo({ top: 1200, behavior: 'instant' }));
-    await expect(topNav).toHaveAttribute('data-nav-visible', 'false');
-    await expect(mobileFilterToggle).toBeHidden();
-    await expect(backToTop).toBeHidden();
-
-    // 手機版向上捲動時同時浮現過濾 icon 與 Go Top 按鈕
-    await page.evaluate(() => window.scrollTo({ top: 960, behavior: 'instant' }));
     await expect(mobileFilterToggle).toBeVisible();
     await expect(backToTop).toBeVisible();
 
-    // 點擊過濾 icon 展開篩選抽屜，點擊關閉 icon 後收起
+    // 點擊篩選 Icon 展開篩選抽屜，點擊關閉 Icon 後收起
     await mobileFilterToggle.click();
     const filterDrawer = page.getByTestId('mobile-filter-drawer');
     await expect(filterDrawer).toBeVisible();
     await filterDrawer.getByTestId('mobile-filter-close').click();
     await expect(filterDrawer).toBeHidden();
 
-    // 點擊手機版漢堡按鈕展開右側導覽抽屜並切換至統計儀表板頁籤
+    // 點擊手機版漢堡按鈕展開右側導覽抽屜（確認已移除「快捷工具」區塊）並切換至統計儀表板
+    await page.evaluate(() => window.scrollTo({ top: 960, behavior: 'instant' }));
     await drawerToggle.click();
     const drawer = page.getByTestId('nav-drawer');
     await expect(drawer).toBeVisible();
+    await expect(drawer.getByText('快捷工具')).toHaveCount(0);
     await drawer.getByRole('link', { name: /統計儀表板/ }).click();
     await expect(drawer).toBeHidden();
     await expect(loader).toBeVisible();
