@@ -230,8 +230,14 @@
   box-shadow: 0 14px 32px -12px color-mix(in srgb, var(--color-accent-primary) 26%, transparent);
 }
 
+/* 使用 @layer components + :where() 最低權重，避免覆蓋 .ds-fab 或 fixed 等定位 class */
+@layer components {
+  :where(.sheen-overlay) {
+    position: relative;
+  }
+}
+
 .sheen-overlay {
-  position: relative;
   overflow: hidden;
 }
 

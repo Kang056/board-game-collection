@@ -30,7 +30,7 @@ const emit = defineEmits<{
 const TOP_NAV_HEIGHT_PX = 64;
 const playerOptions = Array.from({ length: 13 }, (_, index) => index + 1);
 
-const { isHeaderVisible, revealHeader } = useScrollDirection();
+const { isHeaderVisible, isScrollingUp, revealHeader } = useScrollDirection();
 const sentinelRef = ref<HTMLElement | null>(null);
 const toolbarRef = ref<HTMLElement | null>(null);
 const mobileDrawerRef = ref<HTMLElement | null>(null);
@@ -283,7 +283,7 @@ const handleSortChange = (event: Event) => {
     </div>
   </div>
 
-  <!-- 手機版（< 768px）：預設顯示右下角篩選 Icon 按鈕，點擊展開篩選 Bar 抽屜 -->
+  <!-- 手機版（< 768px）：預設隱藏，往上捲動時浮動顯示於右下角，點擊展開篩選 Bar 抽屜 -->
   <Teleport to="body">
     <Transition
       enter-active-class="transition-all duration-300 ease-out"
@@ -294,7 +294,7 @@ const handleSortChange = (event: Event) => {
       leave-to-class="translate-y-4 scale-90 opacity-0"
     >
       <button
-        v-show="!isMobileDrawerOpen"
+        v-show="isScrollingUp && !isMobileDrawerOpen"
         type="button"
         data-testid="mobile-filter-toggle"
         aria-label="開啟篩選面板"
