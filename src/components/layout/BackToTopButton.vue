@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useScrollDirection } from '@/composables/useScrollDirection';
 
-const { isScrolled } = useScrollDirection();
+const { isScrollingUp } = useScrollDirection();
 
 /** 平滑捲動回到頁面頂端（自動尊重 prefers-reduced-motion） */
 const scrollToTop = () => {
@@ -27,7 +27,7 @@ const scrollToTop = () => {
       leave-to-class="translate-y-4 scale-90 opacity-0"
     >
       <button
-        v-show="isScrolled"
+        v-show="isScrollingUp"
         type="button"
         data-testid="back-to-top-btn"
         aria-label="回到頂部"

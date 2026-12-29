@@ -290,12 +290,27 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
       false,
     );
 
-    // 2. 頁首時 Go Top 按鈕保持隱藏；捲動離開頁首後浮動顯示於右下角
+    // 2. 頁首與向下捲動時 Go Top 按鈕保持隱藏；往上捲動時浮動固定於視窗右下角
     const backToTop = page.getByTestId('back-to-top-btn');
+    const topNav = page.getByTestId('site-top-nav');
     await expect(backToTop).toBeHidden();
 
     await page.evaluate(() => window.scrollTo({ top: 1200, behavior: 'instant' }));
+    await expect(topNav).toHaveAttribute('data-nav-visible', 'false');
+    await expect(backToTop).toBeHidden();
+
+    await page.evaluate(() => window.scrollTo({ top: 960, behavior: 'instant' }));
     await expect(backToTop).toBeVisible();
+    await expect(backToTop).toHaveCSS('position', 'fixed');
+    const topBtnBox = await backToTop.boundingBox();
+    const desktopViewport = page.viewportSize();
+    expect(topBtnBox).not.toBeNull();
+    if (topBtnBox && desktopViewport) {
+      // 驗證 Go Top 確實浮動於視窗右下角（而非掉在頁面尾端或左側）
+      expect(topBtnBox.x).toBeGreaterThan(desktopViewport.width - 120);
+      expect(topBtnBox.y).toBeGreaterThan(desktopViewport.height - 120);
+      expect(topBtnBox.y + topBtnBox.height).toBeLessThanOrEqual(desktopViewport.height);
+    }
 
     // 開啟繁中玩法指南彈窗並確認背景鎖定與不可捲動後方畫面
     await page.getByRole('button', { name: '開啟繁中玩法指南' }).first().click();
@@ -328,13 +343,16 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
       .toBe(0);
     await expect(backToTop).toBeHidden();
 
-    // 4. 切換至繁中玩法指南頁籤，確認子頁面捲動離開頁首後同樣顯示 Go Top 按鈕
+    // 4. 切換至繁中玩法指南頁籤，確認子頁面往上捲動時同樣於右下角顯示 Go Top 按鈕
     const mainNav = page.getByRole('navigation', { name: '主要導覽' });
     await mainNav.getByRole('link', { name: '繁中玩法指南' }).click();
     await expect(loader).toBeVisible();
     await expect(loader).toBeHidden({ timeout: 4500 });
     await expect(page).toHaveURL(/#\/guides/);
     await page.evaluate(() => window.scrollTo({ top: 1000, behavior: 'instant' }));
+    await expect(topNav).toHaveAttribute('data-nav-visible', 'false');
+    await expect(backToTop).toBeHidden();
+    await page.evaluate(() => window.scrollTo({ top: 820, behavior: 'instant' }));
     await expect(backToTop).toBeVisible();
     await backToTop.click();
     await expect
@@ -371,7 +389,7 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
     await expect(filterToolbar).toHaveAttribute('data-pinned', 'true');
     await expect(filterToolbar).toHaveAttribute('data-toolbar-visible', 'true');
 
-    // 切換為手機視口（390×844）：隱藏頁籤改顯示漢堡按鈕，預設顯示浮動篩選 Icon 按鈕
+    // 切換為手機視口（390×844）：隱藏頁籤改顯示漢堡按鈕，篩選 Icon 與 Go Top 預設隱藏
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 
@@ -382,13 +400,32 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
     await expect(topNav.getByRole('navigation', { name: '主要導覽' })).toBeHidden();
     await expect(drawerToggle).toBeVisible();
     await expect(filterToolbar).toBeHidden();
-    await expect(mobileFilterToggle).toBeVisible();
+    await expect(mobileFilterToggle).toBeHidden();
     await expect(backToTop).toBeHidden();
 
-    // 手機版捲動離開頁首時右下角顯示 Go Top 按鈕，篩選 Icon 維持可見
+    // 手機版向下捲動時過濾 Icon 與 Go Top 保持隱藏
     await page.evaluate(() => window.scrollTo({ top: 1200, behavior: 'instant' }));
+    await expect(topNav).toHaveAttribute('data-nav-visible', 'false');
+    await expect(mobileFilterToggle).toBeHidden();
+    await expect(backToTop).toBeHidden();
+
+    // 手機版向上捲動時，兩顆按鈕同時以 fixed 浮動於視窗右下角（不掉在頁面最尾端）
+    await page.evaluate(() => window.scrollTo({ top: 960, behavior: 'instant' }));
     await expect(mobileFilterToggle).toBeVisible();
     await expect(backToTop).toBeVisible();
+    await expect(mobileFilterToggle).toHaveCSS('position', 'fixed');
+    await expect(backToTop).toHaveCSS('position', 'fixed');
+
+    const filterBox = await mobileFilterToggle.boundingBox();
+    const mobileTopBox = await backToTop.boundingBox();
+    expect(filterBox).not.toBeNull();
+    expect(mobileTopBox).not.toBeNull();
+    if (filterBox && mobileTopBox) {
+      expect(filterBox.x).toBeGreaterThan(390 - 90);
+      expect(mobileTopBox.x).toBeGreaterThan(390 - 90);
+      expect(filterBox.y).toBeLessThan(mobileTopBox.y);
+      expect(mobileTopBox.y + mobileTopBox.height).toBeLessThanOrEqual(844);
+    }
 
     // 點擊篩選 Icon 展開篩選抽屜，點擊關閉 Icon 後收起
     await mobileFilterToggle.click();
@@ -398,7 +435,6 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
     await expect(filterDrawer).toBeHidden();
 
     // 點擊手機版漢堡按鈕展開右側導覽抽屜（確認已移除「快捷工具」區塊）並切換至統計儀表板
-    await page.evaluate(() => window.scrollTo({ top: 960, behavior: 'instant' }));
     await drawerToggle.click();
     const drawer = page.getByTestId('nav-drawer');
     await expect(drawer).toBeVisible();
