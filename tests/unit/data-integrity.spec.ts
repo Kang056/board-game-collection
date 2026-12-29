@@ -92,5 +92,12 @@ describe('桌遊收藏資料完整性契約（data-integrity）', () => {
     for (const game of BOARD_GAMES) {
       expect(game.image).not.toMatch(/^https?:\/\//i);
     }
+
+    // 確認生命樹 Favicon 檔案存在且 index.html 正確指向生命樹 Logo
+    expect(indexHtml).toContain('favicon-tree.svg');
+    const faviconTree = fs.readFileSync(path.join(PUBLIC_DIR, 'favicon-tree.svg'), 'utf-8');
+    const faviconLegacy = fs.readFileSync(path.join(PUBLIC_DIR, 'favicon.svg'), 'utf-8');
+    expect(faviconTree).toContain('tol-gold-trunk');
+    expect(faviconTree).toBe(faviconLegacy);
   });
 });
