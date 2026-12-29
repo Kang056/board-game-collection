@@ -69,14 +69,21 @@
     /* 公共版面、圓角、層級與動效節奏變數 */
     --layout-container-max: 1430px;
     --layout-top-nav-height: 64px;
+    --size-fab: 3.25rem;
+    --size-fab-md: 3.5rem;
     --radius-card: 0.75rem;
     --radius-panel: 0.5rem;
     --radius-control: 0.375rem;
     --radius-badge: 0.25rem;
+    --shadow-floating: 0 14px 32px -10px
+      color-mix(in srgb, var(--color-surface-canvas) 94%, transparent);
+    --shadow-drawer: -12px 0 36px -12px
+      color-mix(in srgb, var(--color-surface-canvas) 96%, transparent);
     --z-sticky-toolbar: 30;
     --z-top-nav: 40;
     --z-floating-action: 40;
     --z-modal: 50;
+    --z-mobile-drawer: 55;
     --z-click-ripple: 60;
     --z-route-loader: 70;
     --motion-fast: 150ms;
