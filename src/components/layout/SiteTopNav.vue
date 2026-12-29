@@ -1,22 +1,15 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
-import { RouterLink, useRoute, useRouter } from 'vue-router';
-import BaseButton from '@/components/ui/BaseButton.vue';
+import { RouterLink, useRoute } from 'vue-router';
 import BrandLogo from '@/components/ui/BrandLogo.vue';
 import { useScrollDirection } from '@/composables/useScrollDirection';
 import { acquireOverlayLock, releaseOverlayLock } from '@/utils/overlayLock';
 
 const props = defineProps<{
   favoriteCount: number;
-  totalGames: number;
-}>();
-
-const emit = defineEmits<{
-  explore: [];
 }>();
 
 const route = useRoute();
-const router = useRouter();
 const { isScrolled, isHeaderVisible, revealHeader } = useScrollDirection();
 
 const isDrawerOpen = ref(false);
@@ -70,27 +63,6 @@ const handleKeydown = (event: KeyboardEvent) => {
     event.preventDefault();
     closeDrawer();
   }
-};
-
-const handleExploreCatalog = async () => {
-  closeDrawer();
-  if (route.name !== 'collection') {
-    await router.push('/');
-  }
-  await nextTick();
-  emit('explore');
-};
-
-const handleScrollToTop = () => {
-  closeDrawer();
-  if (typeof window === 'undefined') {
-    return;
-  }
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({
-    top: 0,
-    behavior: prefersReduced ? 'auto' : 'smooth',
-  });
 };
 
 watch(isDrawerOpen, async (open) => {
@@ -315,15 +287,6 @@ onBeforeUnmount(() => {
               </span>
             </RouterLink>
           </nav>
-
-          <!-- 抽屜底部快捷操作區 -->
-          <div class="ds-drawer-footer space-y-2.5">
-            <p class="text-text-muted text-[11px] tracking-wider uppercase">快捷工具</p>
-            <BaseButton variant="primary" class="w-full" @click="handleExploreCatalog">
-              前往檢索 {{ totalGames }} 款館藏
-            </BaseButton>
-            <BaseButton class="w-full" @click="handleScrollToTop"> 回到頁面頂端 ↑ </BaseButton>
-          </div>
         </aside>
       </div>
     </Transition>
