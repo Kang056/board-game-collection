@@ -78,11 +78,7 @@ onBeforeUnmount(() => {
     <InteractiveEffects />
     <RouteTransitionLoader :visible="isRouteLoading" :label="loadingLabel" />
 
-    <SiteTopNav
-      :favorite-count="favoriteCount"
-      :total-games="summary.totalGames"
-      @explore="scrollToCatalog"
-    />
+    <SiteTopNav :favorite-count="favoriteCount" />
 
     <LibraryHeroStage :summary="summary" :compact="isCompactHero" @explore="scrollToCatalog" />
 
