@@ -14,6 +14,8 @@ const scrollY = ref(0);
 const isScrolled = ref(false);
 /** 固定於頂端之頁籤導覽列與篩選列目前是否顯示 */
 const isHeaderVisible = ref(true);
+/** 是否正在向上捲動且離開頁首（供右下角 Go Top 與手機版浮動篩選 Icon 使用） */
+const isScrollingUp = ref(false);
 
 let listenerCount = 0;
 let lastScrollY = 0;
@@ -34,6 +36,7 @@ function flushWindowScroll(): void {
 
   if (currentY <= SCROLLED_THRESHOLD_PX) {
     isHeaderVisible.value = true;
+    isScrollingUp.value = false;
     lastScrollY = currentY;
     return;
   }
@@ -42,10 +45,14 @@ function flushWindowScroll(): void {
     return;
   }
 
-  if (delta > 0 && currentY > HIDE_START_THRESHOLD_PX) {
-    isHeaderVisible.value = false;
+  if (delta > 0) {
+    isScrollingUp.value = false;
+    if (currentY > HIDE_START_THRESHOLD_PX) {
+      isHeaderVisible.value = false;
+    }
   } else if (delta < 0) {
     isHeaderVisible.value = true;
+    isScrollingUp.value = true;
   }
 
   lastScrollY = currentY;
@@ -69,6 +76,7 @@ function attachGlobalListener(): void {
     scrollY.value = lastScrollY;
     isScrolled.value = lastScrollY > SCROLLED_THRESHOLD_PX;
     isHeaderVisible.value = true;
+    isScrollingUp.value = false;
     window.addEventListener('scroll', handleWindowScroll, { passive: true });
   }
   listenerCount += 1;
@@ -91,7 +99,7 @@ function detachGlobalListener(): void {
 
 /**
  * Layer 2：追蹤視窗垂直捲動方向（往下捲動隱藏、往上捲動出現）
- * 透過全站單例狀態讓頂部頁籤導覽列與吸頂篩選列於同一幀同步隱藏與浮現。
+ * 透過全站單例狀態讓頂部頁籤導覽列、吸頂篩選列、Go Top 按鈕與手機版篩選 Icon 同步運作。
  */
 export function useScrollDirection() {
   onMounted(() => {
@@ -114,6 +122,7 @@ export function useScrollDirection() {
     scrollY: readonly(scrollY),
     isScrolled: readonly(isScrolled),
     isHeaderVisible: readonly(isHeaderVisible),
+    isScrollingUp: readonly(isScrollingUp),
     revealHeader,
   };
 }
