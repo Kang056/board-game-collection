@@ -69,7 +69,7 @@ const foregroundDust: readonly DustSpeck[] = [
     ref="stageRef"
     data-testid="library-hero-stage"
     :class="[
-      'border-border-accent/70 bg-surface-canvas relative overflow-hidden border-b shadow-2xl',
+      'bg-surface-canvas relative overflow-hidden shadow-2xl',
       compact ? 'min-h-[210px] w-full' : 'h-[100vh] min-h-[600px] w-[100vw] max-w-full',
     ]"
     @mousemove="handlePointerMove"

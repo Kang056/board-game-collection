@@ -242,9 +242,6 @@ onBeforeUnmount(() => {
         <p class="text-text-primary mt-4 font-serif text-lg font-bold tracking-wide">
           {{ label }}
         </p>
-        <p class="text-accent-primary mt-1 text-xs tracking-[0.2em] uppercase">
-          BOARD GAME LIBRARY
-        </p>
 
         <!-- 2 秒古森暖金流光進度條 -->
         <div

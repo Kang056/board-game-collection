@@ -7,7 +7,6 @@ import { useScrollDirection } from '@/composables/useScrollDirection';
 import { acquireOverlayLock, releaseOverlayLock } from '@/utils/overlayLock';
 
 const props = defineProps<{
-  lastUpdated: string;
   favoriteCount: number;
   totalGames: number;
 }>();
@@ -54,7 +53,7 @@ const navItems: readonly NavItem[] = [
     to: '/stats',
     label: '統計儀表板',
     name: 'stats',
-    description: '發售／購入總額、評分與重量分布 Top 8 榜單',
+    description: '發售／購入總額、評分與重量分布 Top 10 榜單',
   },
 ];
 
@@ -156,19 +155,12 @@ onBeforeUnmount(() => {
         class="text-text-primary inline-flex min-w-0 items-center gap-2.5 no-underline hover:no-underline"
       >
         <BrandLogo size="sm" />
-        <div class="min-w-0">
-          <span
-            class="text-text-primary block truncate font-serif text-base font-bold tracking-wide"
-          >
-            桌遊圖書館
-          </span>
-          <span class="text-accent-primary hidden text-[10px] tracking-[0.16em] uppercase sm:block">
-            BOARD GAME LIBRARY · {{ lastUpdated.replace(/-/g, '.') }}
-          </span>
-        </div>
+        <span class="text-text-primary block truncate font-serif text-base font-bold tracking-wide">
+          桌遊圖書館
+        </span>
       </RouterLink>
 
-      <!-- 右側：四大頁籤導覽列 + 漢堡抽屜按鈕 -->
+      <!-- 右側：桌機版顯示頁籤（隱藏漢堡）；手機版顯示漢堡（隱藏頁籤） -->
       <div class="flex items-center gap-2">
         <nav class="hidden items-center gap-2 md:flex" aria-label="主要導覽">
           <RouterLink
@@ -195,7 +187,7 @@ onBeforeUnmount(() => {
           </RouterLink>
         </nav>
 
-        <!-- 參考 arkham-horror-vue 風格之右上角漢堡選單按鈕（全斷點常駐） -->
+        <!-- 手機版右上角漢堡選單按鈕（桌機版自動隱藏） -->
         <button
           type="button"
           data-testid="nav-drawer-toggle"
@@ -204,10 +196,8 @@ onBeforeUnmount(() => {
           aria-controls="site-nav-drawer"
           title="全站導覽選單"
           :class="[
-            'sheen-overlay focus-visible:outline-accent-primary inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border shadow-md backdrop-blur-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2',
-            isDrawerOpen
-              ? 'border-accent-price bg-surface-active text-accent-price'
-              : 'border-accent-primary/65 bg-surface-active/85 text-text-primary hover:border-accent-price hover:bg-surface-active',
+            'sheen-overlay ds-hamburger-btn shadow-md md:hidden',
+            isDrawerOpen ? 'ds-hamburger-btn-active' : '',
           ]"
           @click="toggleDrawer"
         >
@@ -249,7 +239,7 @@ onBeforeUnmount(() => {
       <div
         v-if="isDrawerOpen"
         data-testid="nav-drawer-backdrop"
-        class="no-print bg-surface-canvas/75 fixed inset-0 z-50 touch-none overscroll-none backdrop-blur-xs"
+        class="no-print ds-modal-backdrop"
         @click.self="closeDrawer"
         @wheel.self.prevent
         @touchmove.self.prevent
@@ -262,25 +252,18 @@ onBeforeUnmount(() => {
           aria-modal="true"
           aria-label="全站導覽選單"
           tabindex="-1"
-          class="border-border-strong bg-surface-panel text-text-primary fixed top-0 right-0 flex h-full w-[min(350px,88vw)] flex-col border-l shadow-2xl focus:outline-none"
+          class="ds-drawer-panel"
         >
           <!-- 抽屜頂部標頭 -->
-          <div
-            class="border-border-default bg-surface-subtle flex items-center justify-between gap-3 border-b px-5 py-4"
-          >
+          <div class="ds-drawer-header">
             <div class="flex items-center gap-2.5">
               <BrandLogo size="sm" />
-              <div>
-                <h2 class="text-text-primary font-serif text-base font-bold">全站導覽選單</h2>
-                <p class="text-accent-primary text-[10px] tracking-[0.15em] uppercase">
-                  BOARD GAME LIBRARY
-                </p>
-              </div>
+              <h2 class="text-text-primary font-serif text-base font-bold">全站導覽選單</h2>
             </div>
             <button
               type="button"
               aria-label="關閉導覽選單"
-              class="border-border-strong bg-surface-elevated text-text-secondary hover:border-accent-price hover:text-text-primary inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border text-sm transition-colors"
+              class="ds-drawer-close"
               @click="closeDrawer"
             >
               ✕
@@ -334,7 +317,7 @@ onBeforeUnmount(() => {
           </nav>
 
           <!-- 抽屜底部快捷操作區 -->
-          <div class="border-border-default bg-surface-subtle/90 space-y-2.5 border-t p-4">
+          <div class="ds-drawer-footer space-y-2.5">
             <p class="text-text-muted text-[11px] tracking-wider uppercase">快捷工具</p>
             <BaseButton variant="primary" class="w-full" @click="handleExploreCatalog">
               前往檢索 {{ totalGames }} 款館藏
