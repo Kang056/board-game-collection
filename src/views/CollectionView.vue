@@ -47,25 +47,18 @@ const handlePrint = async () => {
 
 <template>
   <div ref="containerRef" class="space-y-4">
-    <!-- 三大說明與提醒區塊（預設收合，不佔用首屏空間） -->
-    <div class="no-print grid grid-cols-1 gap-2.5 lg:grid-cols-3">
+    <!-- 三大說明與提醒區塊（預設收合、各自獨立展開收闔不互相拉伸） -->
+    <div data-testid="collection-info-panels" class="no-print ds-info-panels">
       <!-- 1. 發售價與購入價（預設收合） -->
-      <details
-        data-animate
-        data-animate-dir="left"
-        class="group border-border-default bg-surface-panel/90 text-text-secondary open:border-border-accent rounded-xl border px-4 py-3 text-sm transition-colors"
-      >
-        <summary
-          data-animate-text
-          class="text-text-primary flex cursor-pointer list-none items-center justify-between gap-2 font-semibold select-none"
-        >
+      <details data-animate data-animate-dir="left" class="group ds-accordion-card">
+        <summary data-animate-text class="ds-accordion-summary">
           <span class="font-serif text-sm font-bold">發售價與購入價</span>
           <span class="text-accent-price text-xs tabular-nums">
             {{ formatPriceTWD(summary.totalReleasePriceTWD) }} /
             {{ formatPriceTWD(summary.totalPurchasePriceTWD) }} ▾
           </span>
         </summary>
-        <div class="border-border-default mt-3 space-y-2 border-t pt-3 text-xs leading-relaxed">
+        <div class="ds-accordion-body space-y-2">
           <p class="text-text-primary">
             <b class="text-accent-price tabular-nums">
               {{ summary.totalGames }} 款主遊戲／獨立系列，發售價欄合計
@@ -88,21 +81,14 @@ const handlePrint = async () => {
       </details>
 
       <!-- 2. 官方說明書與繁中玩法指南（預設收合） -->
-      <details
-        data-animate
-        data-animate-dir="top"
-        class="group border-border-default bg-surface-panel/90 text-text-secondary open:border-border-accent rounded-xl border px-4 py-3 text-sm transition-colors"
-      >
-        <summary
-          data-animate-text
-          class="text-text-primary flex cursor-pointer list-none items-center justify-between gap-2 font-semibold select-none"
-        >
+      <details data-animate data-animate-dir="top" class="group ds-accordion-card">
+        <summary data-animate-text class="ds-accordion-summary">
           <span class="font-serif text-sm font-bold">官方說明書與繁中玩法指南</span>
           <span class="text-accent-primary text-xs tabular-nums">
             {{ summary.totalGames }} 款指南索引 ▾
           </span>
         </summary>
-        <div class="border-border-default mt-3 space-y-2 border-t pt-3 text-xs leading-relaxed">
+        <div class="ds-accordion-body space-y-2">
           <p class="text-text-muted">
             全數
             {{ summary.totalGames }}
@@ -130,16 +116,13 @@ const handlePrint = async () => {
       <details
         data-animate
         data-animate-dir="right"
-        class="group border-border-default border-l-accent-warm bg-surface-notice/90 text-text-notice open:border-accent-warm/70 rounded-xl border border-l-3 px-4 py-3 text-sm transition-colors"
+        class="group ds-accordion-card ds-accordion-card-notice"
       >
-        <summary
-          data-animate-text
-          class="text-text-primary flex cursor-pointer list-none items-center justify-between gap-2 font-semibold select-none"
-        >
+        <summary data-animate-text class="ds-accordion-summary">
           <span class="font-serif text-sm font-bold">版本提醒</span>
           <span class="text-accent-warm text-xs">5 款版次核對說明 ▾</span>
         </summary>
-        <p class="border-border-default mt-3 border-t pt-3 text-xs leading-relaxed">
+        <p class="ds-accordion-body">
           情書、榮耀之城、化裝舞會、山中小屋與卡坦3D的確切版次仍請依盒面比對，相關差異已寫入各列。失落帝國已依更正替換為失落的城市。
         </p>
       </details>

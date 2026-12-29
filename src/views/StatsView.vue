@@ -18,8 +18,8 @@ const typeDist = computed(() => computeTypeDistribution(allGames.value, 10));
 const weightDist = computed(() => computeWeightDistribution(allGames.value));
 const ratingDist = computed(() => computeRatingDistribution(allGames.value));
 
-const topRated = computed(() => sortBoardGames(allGames.value, 'rating').slice(0, 8));
-const heaviestGames = computed(() => sortBoardGames(allGames.value, 'weight').slice(0, 8));
+const topRated = computed(() => sortBoardGames(allGames.value, 'rating').slice(0, 10));
+const heaviestGames = computed(() => sortBoardGames(allGames.value, 'weight').slice(0, 10));
 
 const priceDiff = computed(
   () => summary.value.totalReleasePriceTWD - summary.value.totalPurchasePriceTWD,
@@ -92,19 +92,14 @@ useStaggerEntrance(containerRef, '[data-animate]');
       />
     </div>
 
-    <!-- 雙榜單：最高評分 vs 最重策略（左右兩側對向插入） -->
+    <!-- 雙榜單：最高評分 Top 10 vs 最重策略 Top 10（左右兩側對向插入） -->
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
-      <BaseCard data-animate data-animate-dir="left">
+      <BaseCard data-animate data-animate-dir="left" data-testid="top-rated-card">
         <h3 data-animate-text class="text-text-primary mb-3 font-serif text-lg font-bold">
-          收藏 BGG 平均評分 Top 8
+          收藏 BGG 平均評分 Top 10
         </h3>
-        <ol class="divide-border-default divide-y text-sm">
-          <li
-            v-for="(game, idx) in topRated"
-            :key="game.id"
-            data-animate-fade
-            class="flex items-center justify-between gap-3 py-2.5"
-          >
+        <ol class="ds-rank-list">
+          <li v-for="(game, idx) in topRated" :key="game.id" data-animate-fade class="ds-rank-item">
             <div class="min-w-0">
               <span class="text-text-muted mr-2 text-xs tabular-nums">{{ idx + 1 }}.</span>
               <span class="text-text-primary font-medium">{{ game.cn }}</span>
@@ -117,16 +112,16 @@ useStaggerEntrance(containerRef, '[data-animate]');
         </ol>
       </BaseCard>
 
-      <BaseCard data-animate data-animate-dir="right">
+      <BaseCard data-animate data-animate-dir="right" data-testid="top-weight-card">
         <h3 data-animate-text class="text-text-primary mb-3 font-serif text-lg font-bold">
-          收藏重量（複雜度）Top 8
+          收藏重量（複雜度）Top 10
         </h3>
-        <ol class="divide-border-default divide-y text-sm">
+        <ol class="ds-rank-list">
           <li
             v-for="(game, idx) in heaviestGames"
             :key="game.id"
             data-animate-fade
-            class="flex items-center justify-between gap-3 py-2.5"
+            class="ds-rank-item"
           >
             <div class="min-w-0">
               <span class="text-text-muted mr-2 text-xs tabular-nums">{{ idx + 1 }}.</span>
