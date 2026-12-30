@@ -113,7 +113,7 @@
       "策略冒險"
     ],
     "intro": "漫威宇宙合作成長式卡牌遊戲（LCG）核心主遊戲。1–4 位玩家扮演蜘蛛人、驚奇隊長、女浩克、鋼鐵人與黑豹等超級英雄，在英雄與凡人身分間自由切換，運用手牌資源施放技能、召喚盟友並阻止犀牛人、克勞與奧創的邪惡陰謀。",
-    "note": "BGG 條目 #285774（2019），繁中版核心主遊戲。封面與評分（8.1）、總排名（#52）、Customizable 排名（#4）、重量（2.97）、評分人數（約 29K）、評論數（約 3.9K）、最佳人數（1–2 人）、推薦人數（1–3 人）皆已依 2026-12-28 使用者提供 BGG 網頁截圖更新；分類與 10 項機制取自 BGG 同步資料。已整合天啟紀元（#405724）、英雄包合輯 1、豬豬人（#360060）、金剛狼（#369039）、猛毒（#335739）、萬磁王（#426008）共 6 項擴充並加總價位。",
+    "note": "BGG 條目 #285774（2019），繁中版核心主遊戲。封面與評分（8.1）、總排名（#52）、Customizable 排名（#4）、重量（2.97）、評分人數（約 29K）、評論數（約 3.9K）、最佳人數（1–2 人）、推薦人數（1–3 人）皆已依 2026-12-28 使用者提供 BGG 網頁截圖更新；分類與 10 項機制取自 BGG 同步資料。已整合變種創世紀（#363709）、進化次世代（#383818）、天啟紀元（#405724）、英雄包合輯 1、豬豬人（#360060）、金剛狼（#369039）、猛毒（#335739）、萬磁王（#426008）共 8 項擴充並加總價位。",
     "url": "https://boardgamegeek.com/boardgame/285774/marvel-champions-the-card-game",
     "imagepage": "https://boardgamegeek.com/boardgame/285774/marvel-champions-the-card-game",
     "image": "img/covers/bgg-285774.jpg",
@@ -128,18 +128,18 @@
         "url": "https://www.gokids.com.tw/product/detail947"
       }
     ],
-    "priceTWD": 8100,
+    "priceTWD": 11400,
     "priceText": "NT$2,050",
-    "priceStatus": "官方參考定價合計（7 項加總）",
-    "priceNote": "已整合主遊戲與 6 項擴充／英雄包：發售價合計 NT$8,100、購入價合計 NT$6,672（各品項價位、內容與 BGG 評分詳見下方擴充明細表）。",
+    "priceStatus": "官方參考定價合計（9 項加總）",
+    "priceNote": "已整合主遊戲與 8 項擴充／英雄包：發售價合計 NT$11,400、購入價合計 NT$9,146（各品項價位、內容與 BGG 評分詳見下方擴充明細表）。",
     "priceSource": "https://www.ruten.com.tw/search/%E6%BC%AB%E5%A8%81%E5%82%B3%E5%A5%87%E5%86%8D%E8%B5%B7%20%E4%B8%AD%E6%96%87%E7%89%88%20marvel%20champions/",
-    "releasePriceTWD": 8100,
-    "releasePriceText": "NT$8,100",
-    "purchasePriceTWD": 6672,
+    "releasePriceTWD": 11400,
+    "releasePriceText": "NT$11,400",
+    "purchasePriceTWD": 9146,
     "purchaseProvided": true,
-    "purchasePriceText": "NT$6,672",
-    "purchasePriceStatus": "使用者提供合計（7 項加總）",
-    "paidTWD": 6672,
+    "purchasePriceText": "NT$9,146",
+    "purchasePriceStatus": "使用者提供合計（9 項加總）",
+    "paidTWD": 9146,
     "rulesFilesURL": "https://boardgamegeek.com/boardgame/285774/marvel-champions-the-card-game/files",
     "rulesLinks": [
       {
@@ -155,7 +155,7 @@
         "反派階段：主密謀增加威脅，反派依英雄身分發動攻擊（英雄）或策劃密謀（凡人），並各抽 1 張遭遇卡結算"
       ],
       "goal": "在反派完成主密謀或全體英雄被擊敗前，將反派各階段生命歸零即可獲勝。",
-      "edition": "本筆整合主遊戲與天啟紀元、英雄包合輯 1、豬豬人、金剛狼、猛毒、萬磁王共 7 項內容；所有擴充與英雄包皆須搭配核心組標記與基本卡遊玩。",
+      "edition": "本筆整合主遊戲與變種創世紀、進化次世代、天啟紀元、英雄包合輯 1、豬豬人、金剛狼、猛毒、萬磁王共 9 項內容；所有擴充與英雄包皆須搭配核心組標記與基本卡遊玩。",
       "status": "原創繁中教學提要；詳細時機與關鍵字以官方規則參考手冊為準"
     },
     "rulesStatus": "提供 BGG 規則檔案區入口",
@@ -173,6 +173,32 @@
         "weight": 2.97,
         "rated": 28726,
         "content": "含蜘蛛人、驚奇隊長、女浩克、鋼鐵人、黑豹 5 位英雄與犀牛人、克勞、奧創 3 個反派劇本。"
+      },
+      {
+        "kind": "戰役大擴",
+        "name": "變種創世紀",
+        "en": "Mutant Genesis",
+        "bggId": 363709,
+        "bggUrl": "https://boardgamegeek.com/boardgameexpansion/363709/marvel-champions-the-card-game-mutant-genesis",
+        "releasePriceTWD": 1650,
+        "purchasePriceTWD": 1237,
+        "rating": 8.6,
+        "weight": 3.1,
+        "rated": null,
+        "content": "X 戰警大型戰役擴充（2022），含 5 個連續劇本對抗劍齒虎、哨兵機器人、萬磁王與變種人兄弟會，附鋼人與幻影貓 2 位新英雄預組。"
+      },
+      {
+        "kind": "戰役大擴",
+        "name": "進化次世代",
+        "en": "NeXt Evolution",
+        "bggId": 383818,
+        "bggUrl": "https://boardgamegeek.com/boardgameexpansion/383818/marvel-champions-card-game-next-evolution",
+        "releasePriceTWD": 1650,
+        "purchasePriceTWD": 1237,
+        "rating": 8.6,
+        "weight": 3,
+        "rated": null,
+        "content": "X 特攻隊大型戰役擴充（2023），含 5 個連續劇本對抗掠奪者、紅坦克、驚惡先生與紛爭，附機堡與多米諾 2 位新英雄預組及玩家支線密謀機制。"
       },
       {
         "kind": "戰役大擴",
@@ -253,7 +279,7 @@
         "content": "萬磁王（艾瑞克・藍歇爾）預組英雄包（領導風格），磁力檢索專屬卡，附「地獄火俱樂部」模組。"
       }
     ],
-    "bundleSummary": "含主遊戲＋1 戰役大擴＋1 英雄合輯＋4 英雄包（共 7 項）"
+    "bundleSummary": "含主遊戲＋3 戰役大擴＋1 英雄合輯＋4 英雄包（共 9 項）"
   },
   {
     "index": 2,
