@@ -75,13 +75,13 @@ test.describe('二手開價計算機頁面、組合清單管理與本地端持�
     await page.goto('/#/second-hand');
     await waitForRouteLoaderHidden(page);
 
-    // 1. 具備官方發售價（#1 漫威傳奇再起：發售價 8,100，80% = 6,480）
+    // 1. 具備官方發售價（#1 漫威傳奇再起：發售價 11,400，80% = 9,120）
     const marvelRow = page.locator('[data-testid="second-hand-game-row"][data-game-id="285774"]');
-    await expect(marvelRow.getByTestId('base-price-label')).toHaveText('發售價 NT$8,100');
+    await expect(marvelRow.getByTestId('base-price-label')).toHaveText('發售價 NT$11,400');
     const marvelDiscount = marvelRow.getByTestId('discount-input');
     const marvelPrice = marvelRow.getByTestId('second-hand-price-input');
     await expect(marvelDiscount).toHaveValue('80');
-    await expect(marvelPrice).toHaveValue('6480');
+    await expect(marvelPrice).toHaveValue('9120');
 
     // 2. 標記 releasePriceFallback: true（#9 時代縱橫 id: 462479：改採購入價 NT$2,250，80% = 1,800）
     const timespanRow = page.locator('[data-testid="second-hand-game-row"][data-game-id="462479"]');
@@ -89,27 +89,27 @@ test.describe('二手開價計算機頁面、組合清單管理與本地端持�
     await expect(timespanRow.getByTestId('discount-input')).toHaveValue('80');
     await expect(timespanRow.getByTestId('second-hand-price-input')).toHaveValue('1800');
 
-    // 3. 輸入小數折扣（82.5% -> 8100 * 82.5% = 6682.5 無條件捨去為 6682）
-    await marvelDiscount.fill('82.5');
-    await expect(marvelPrice).toHaveValue('6682');
+    // 3. 輸入小數折扣（82.3% -> 11400 * 82.3% = 9382.2 無條件捨去為 9382）
+    await marvelDiscount.fill('82.3');
+    await expect(marvelPrice).toHaveValue('9382');
     await expect(marvelRow.getByTestId('pricing-unsaved-badge')).toBeVisible();
 
     // 4. 手動調整二手價時不反推覆寫折扣欄位
-    await marvelPrice.fill('6500');
-    await expect(marvelDiscount).toHaveValue('82.5');
+    await marvelPrice.fill('9000');
+    await expect(marvelDiscount).toHaveValue('82.3');
 
     // 5. 輸入框清空後失焦應自動還原為最後有效值（不變為 0 或卡住）
     await marvelPrice.fill('');
     await marvelPrice.blur();
-    await expect(marvelPrice).toHaveValue('6500');
+    await expect(marvelPrice).toHaveValue('9000');
 
     await marvelDiscount.fill('');
     await marvelDiscount.blur();
-    await expect(marvelDiscount).toHaveValue('82.5');
-    await expect(marvelPrice).toHaveValue('6682');
+    await expect(marvelDiscount).toHaveValue('82.3');
+    await expect(marvelPrice).toHaveValue('9382');
 
     // 6. 調整價格並點擊「確認」後清除未儲存標記並顯示已確認回饋
-    await marvelPrice.fill('6500');
+    await marvelPrice.fill('9000');
     await marvelRow.getByTestId('confirm-pricing-btn').click();
     await expect(marvelRow.getByTestId('pricing-unsaved-badge')).toBeHidden();
     await expect(marvelRow.getByTestId('pricing-confirmed-badge')).toBeVisible();
@@ -180,16 +180,16 @@ test.describe('二手開價計算機頁面、組合清單管理與本地端持�
       '[data-testid="second-hand-game-row"][data-game-id="395364"]',
     );
 
-    // 1. 先在「所有桌遊」設定 #1 漫威傳奇再起（70% -> 5670）與 #3 築夢頌 對決（60% -> 870）並確認
+    // 1. 先在「所有桌遊」設定 #1 漫威傳奇再起（70% -> 7980）與 #3 築夢頌 對決（60% -> 870）並確認
     await marvelRow.getByTestId('discount-input').fill('70');
-    await expect(marvelRow.getByTestId('second-hand-price-input')).toHaveValue('5670');
+    await expect(marvelRow.getByTestId('second-hand-price-input')).toHaveValue('7980');
     await marvelRow.getByTestId('confirm-pricing-btn').click();
 
     await dorfromantikRow.getByTestId('discount-input').fill('60');
     await expect(dorfromantikRow.getByTestId('second-hand-price-input')).toHaveValue('870');
     await dorfromantikRow.getByTestId('confirm-pricing-btn').click();
 
-    // 2. 建立第一個清單「派對精選」（勾選 #1 與 #2，繼承 70%/5670 與 80%/440）
+    // 2. 建立第一個清單「派對精選」（勾選 #1 與 #2，繼承 70%/7980 與 80%/440）
     await page.getByTestId('create-bundle-btn').click();
     let dialog = page.getByRole('dialog');
     await dialog.getByTestId('create-bundle-name-input').fill('派對精選');
@@ -207,9 +207,9 @@ test.describe('二手開價計算機頁面、組合清單管理與本地端持�
     await dialog.getByTestId('create-bundle-confirm-btn').click();
     await expect(dialog).toBeHidden();
 
-    // 4. 在「所有桌遊」將 #1 漫威傳奇再起改為 90%（7290）並確認，再點擊「添加至二手組合」
+    // 4. 在「所有桌遊」將 #1 漫威傳奇再起改為 90%（10260）並確認，再點擊「添加至二手組合」
     await marvelRow.getByTestId('discount-input').fill('90');
-    await expect(marvelRow.getByTestId('second-hand-price-input')).toHaveValue('7290');
+    await expect(marvelRow.getByTestId('second-hand-price-input')).toHaveValue('10260');
     await marvelRow.getByTestId('confirm-pricing-btn').click();
 
     await marvelRow.getByTestId('add-to-bundle-btn').click();
@@ -255,34 +255,34 @@ test.describe('二手開價計算機頁面、組合清單管理與本地端持�
     await expect(page.getByTestId('bundle-summary-count')).toHaveText('3 款');
     await expect(page.getByTestId('second-hand-game-row')).toHaveCount(3);
 
-    // 驗證「派對精選」內的 #1 保留原本 70% / 5670（未被「所有桌遊」後來的 90% 覆蓋）
+    // 驗證「派對精選」內的 #1 保留原本 70% / 7980（未被「所有桌遊」後來的 90% 覆蓋）
     await expect(marvelRow.getByTestId('discount-input')).toHaveValue('70');
-    await expect(marvelRow.getByTestId('second-hand-price-input')).toHaveValue('5670');
+    await expect(marvelRow.getByTestId('second-hand-price-input')).toHaveValue('7980');
     await expect(flipRow.getByTestId('discount-input')).toHaveValue('80');
     await expect(flipRow.getByTestId('second-hand-price-input')).toHaveValue('440');
     await expect(dorfromantikRow.getByTestId('discount-input')).toHaveValue('60');
     await expect(dorfromantikRow.getByTestId('second-hand-price-input')).toHaveValue('870');
 
-    // 建議售價 = 5670 + 440 + 870 = 6980，售價自動帶入 6980
-    await expect(page.getByTestId('bundle-suggested-price')).toHaveText('NT$6,980');
+    // 建議售價 = 7980 + 440 + 870 = 9290，售價自動帶入 9290
+    await expect(page.getByTestId('bundle-suggested-price')).toHaveText('NT$9,290');
     const sellingPriceInput = page.getByTestId('bundle-selling-price-input');
-    await expect(sellingPriceInput).toHaveValue('6980');
+    await expect(sellingPriceInput).toHaveValue('9290');
 
-    // 未自訂售價前調整 #2 為 50%（275）並確認：建議售價與售價同步變為 6815
+    // 未自訂售價前調整 #2 為 50%（275）並確認：建議售價與售價同步變為 9125
     await flipRow.getByTestId('discount-input').fill('50');
     await expect(flipRow.getByTestId('second-hand-price-input')).toHaveValue('275');
     await flipRow.getByTestId('confirm-pricing-btn').click();
-    await expect(page.getByTestId('bundle-suggested-price')).toHaveText('NT$6,815');
-    await expect(sellingPriceInput).toHaveValue('6815');
+    await expect(page.getByTestId('bundle-suggested-price')).toHaveText('NT$9,125');
+    await expect(sellingPriceInput).toHaveValue('9125');
 
-    // 手動覆寫組合售價為 6500 後，再調整 #3 二手價為 1000 並確認：建議售價更新為 6945，售價保持 6500 不被覆寫
-    await sellingPriceInput.fill('6500');
+    // 手動覆寫組合售價為 8800 後，再調整 #3 二手價為 1000 並確認：建議售價更新為 9255，售價保持 8800 不被覆寫
+    await sellingPriceInput.fill('8800');
     await dorfromantikRow.getByTestId('second-hand-price-input').fill('1000');
     await dorfromantikRow.getByTestId('confirm-pricing-btn').click();
-    await expect(page.getByTestId('bundle-suggested-price')).toHaveText('NT$6,945');
-    await expect(sellingPriceInput).toHaveValue('6500');
+    await expect(page.getByTestId('bundle-suggested-price')).toHaveText('NT$9,255');
+    await expect(sellingPriceInput).toHaveValue('8800');
 
-    // 7. 切換至「策略精華」驗證僅有 #1（90% / 7290）且互不影響
+    // 7. 切換至「策略精華」驗證僅有 #1（90% / 10260）且互不影響
     const strategyValue = await switcher
       .locator('option', { hasText: '策略精華' })
       .getAttribute('value');
@@ -293,8 +293,8 @@ test.describe('二手開價計算機頁面、組合清單管理與本地端持�
     await expect(page.getByTestId('bundle-summary-name')).toHaveText('策略精華');
     await expect(page.getByTestId('bundle-summary-count')).toHaveText('1 款');
     await expect(marvelRow.getByTestId('discount-input')).toHaveValue('90');
-    await expect(marvelRow.getByTestId('second-hand-price-input')).toHaveValue('7290');
-    await expect(page.getByTestId('bundle-suggested-price')).toHaveText('NT$7,290');
+    await expect(marvelRow.getByTestId('second-hand-price-input')).toHaveValue('10260');
+    await expect(page.getByTestId('bundle-suggested-price')).toHaveText('NT$10,260');
 
     // 切回「派對精選」後重新整理頁面（reload），驗證 localStorage 完整保留所有清單與獨立配置
     if (partyValue) {
@@ -308,19 +308,19 @@ test.describe('二手開價計算機頁面、組合清單管理與本地端持�
     }
     await expect(page.getByTestId('bundle-summary-name')).toHaveText('派對精選');
     await expect(page.getByTestId('bundle-summary-count')).toHaveText('3 款');
-    await expect(page.getByTestId('bundle-suggested-price')).toHaveText('NT$6,945');
-    await expect(page.getByTestId('bundle-selling-price-input')).toHaveValue('6500');
+    await expect(page.getByTestId('bundle-suggested-price')).toHaveText('NT$9,255');
+    await expect(page.getByTestId('bundle-selling-price-input')).toHaveValue('8800');
     await expect(marvelRow.getByTestId('discount-input')).toHaveValue('70');
-    await expect(marvelRow.getByTestId('second-hand-price-input')).toHaveValue('5670');
+    await expect(marvelRow.getByTestId('second-hand-price-input')).toHaveValue('7980');
     await expect(flipRow.getByTestId('discount-input')).toHaveValue('50');
     await expect(flipRow.getByTestId('second-hand-price-input')).toHaveValue('275');
     await expect(dorfromantikRow.getByTestId('second-hand-price-input')).toHaveValue('1000');
 
-    // 切回「所有桌遊」亦保持各自的獨立設定（#1 為 90% / 7290，#2 為 80% / 440）
+    // 切回「所有桌遊」亦保持各自的獨立設定（#1 為 90% / 10260，#2 為 80% / 440）
     await page.getByTestId('bundle-switcher').selectOption('__all__');
     await expect(page.getByTestId('second-hand-game-row')).toHaveCount(55);
     await expect(marvelRow.getByTestId('discount-input')).toHaveValue('90');
-    await expect(marvelRow.getByTestId('second-hand-price-input')).toHaveValue('7290');
+    await expect(marvelRow.getByTestId('second-hand-price-input')).toHaveValue('10260');
     await expect(flipRow.getByTestId('discount-input')).toHaveValue('80');
     await expect(flipRow.getByTestId('second-hand-price-input')).toHaveValue('440');
   });

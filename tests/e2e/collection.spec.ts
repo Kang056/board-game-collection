@@ -213,7 +213,7 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
     await expect(loader).toBeHidden({ timeout: 4000 });
     await expect(page).toHaveURL(/#\/stats/);
     await expect(page.getByText('BGG 評分區間分布')).toBeVisible();
-    await expect(page.getByText('NT$96,069')).toBeVisible();
+    await expect(page.getByText('NT$99,369')).toBeVisible();
     await expect(page.getByTestId('top-rated-card').locator('ol li')).toHaveCount(10);
     await expect(page.getByTestId('top-weight-card').locator('ol li')).toHaveCount(10);
   });

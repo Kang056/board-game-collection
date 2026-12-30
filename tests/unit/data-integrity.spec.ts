@@ -52,9 +52,20 @@ describe('桌遊收藏資料完整性契約（data-integrity）', () => {
     const summary = computeCollectionSummary(BOARD_GAMES);
     expect(summary.totalGames).toBe(55);
     expect(summary.totalBggEntries).toBe(55);
-    expect(summary.totalReleasePriceTWD).toBe(96069);
-    expect(summary.totalPurchasePriceTWD).toBe(85211);
+    expect(summary.totalReleasePriceTWD).toBe(99369);
+    expect(summary.totalPurchasePriceTWD).toBe(87685);
     expect(summary.bundledGameCount).toBe(5);
+
+    const marvel = BOARD_GAMES.find((game) => game.id === 285774);
+    expect(marvel?.releasePriceTWD).toBe(11400);
+    expect(marvel?.purchasePriceTWD).toBe(9146);
+    expect(marvel?.bundleParts?.length).toBe(9);
+    expect(marvel?.bundleParts?.slice(0, 4).map((p) => p.name)).toEqual([
+      '漫威傳奇再起（核心主遊戲）',
+      '變種創世紀',
+      '進化次世代',
+      '天啟紀元',
+    ]);
 
     const waterdeep = BOARD_GAMES.find((game) => game.id === 110327);
     expect(waterdeep?.cn).toBe('深水城領主');
