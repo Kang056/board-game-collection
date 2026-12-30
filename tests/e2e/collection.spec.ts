@@ -121,7 +121,16 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
     await expect(mainNav.getByTestId('nav-favorites-count')).toHaveText('2');
     await expect(page.locator('section[aria-label="收藏桌遊卡片列表"] article')).toHaveCount(2);
 
-    // 取消其中一款收藏並清空收藏清單
+    // 匯出收藏清單 JSON 並驗證下載檔案
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByTestId('export-favorites-json-btn').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toContain('收藏清單');
+    expect(download.suggestedFilename().endsWith('.json')).toBe(true);
+    const downloadPath = await download.path();
+    expect(downloadPath).toBeTruthy();
+
+    // 取消其中一款收藏（保留 1 款相同項目）後重新匯入同一份 JSON：相同項目直接覆蓋並還原為 2 款
     await page
       .locator('section[aria-label="收藏桌遊卡片列表"] article')
       .first()
@@ -129,9 +138,33 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
       .click();
     await expect(mainNav.getByTestId('nav-favorites-count')).toHaveText('1');
 
+    const fileInput = page.getByTestId('import-favorites-file-input');
+    if (downloadPath) {
+      await fileInput.setInputFiles(downloadPath);
+    }
+    await expect(mainNav.getByTestId('nav-favorites-count')).toHaveText('2');
+    await expect(page.getByTestId('favorites-io-feedback')).toContainText('覆蓋 1 款相同項目');
+    await expect(page.locator('section[aria-label="收藏桌遊卡片列表"] article')).toHaveCount(2);
+
+    // 清空收藏清單後，仍可直接透過「匯入 JSON」還原 2 款收藏
     await page.getByRole('button', { name: '清空收藏清單' }).click();
     await expect(mainNav.getByTestId('nav-favorites-count')).toHaveText('0');
     await expect(page.getByText('目前尚未收藏任何桌遊')).toBeVisible();
+
+    if (downloadPath) {
+      await fileInput.setInputFiles(downloadPath);
+    }
+    await expect(mainNav.getByTestId('nav-favorites-count')).toHaveText('2');
+    await expect(page.locator('section[aria-label="收藏桌遊卡片列表"] article')).toHaveCount(2);
+
+    // 匯入損毀 JSON 應顯示錯誤提示且不破壞既有收藏
+    await fileInput.setInputFiles({
+      name: 'invalid.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{broken', 'utf-8'),
+    });
+    await expect(page.getByTestId('favorites-io-feedback')).toContainText('JSON 格式無效');
+    await expect(mainNav.getByTestId('nav-favorites-count')).toHaveText('2');
   });
 
   test('全部六種排序、類型／人數／重量篩選與卡片可見性回歸驗證', async ({ page }) => {
