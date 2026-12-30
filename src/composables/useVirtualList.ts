@@ -77,7 +77,57 @@ export function useVirtualList<T>(
     rafId = window.requestAnimationFrame(syncViewportMetrics);
   };
 
-  /** 註冊單一列表項目外層 DOM 以量測真實高度 */
+  /** 最小高度更新門檻（px），過濾次像素抖動避免反覆重算 */
+  const HEIGHT_DIFF_THRESHOLD_PX = 2;
+
+  /** 記錄指定鍵值在目前清單中的最新高度（若未量測則為預估高度） */
+  const getCachedOrEstimatedHeight = (key: string | number): number =>
+    heightCache.get(key) ?? estimatedItemHeight;
+
+  /**
+   * 判斷指定鍵值是否位於目前視窗頂部上方（剛往上捲動回掛載之緩衝列），
+   * 若其高度修正與原值不同，回傳需補償之垂直位移量以保持視窗畫面穩定不跳動
+   */
+  const computeAboveViewportDelta = (
+    key: string | number,
+    prevHeight: number,
+    nextHeight: number,
+  ) => {
+    const list = items.value;
+    const targetIndex = list.findIndex((entry) => options.getKey(entry) === key);
+    if (targetIndex < 0) {
+      return 0;
+    }
+    const { startIndex } = virtualWindow.value;
+    if (targetIndex < startIndex) {
+      return nextHeight - prevHeight;
+    }
+    const el = keyElementMap.get(key);
+    if (el && el.getBoundingClientRect().bottom <= 0) {
+      return nextHeight - prevHeight;
+    }
+    return 0;
+  };
+
+  /** 套用高度變動，必要時單次同步補償捲動偏移避免往上捲動時畫面跳動或震盪 */
+  const commitHeightChange = (key: string | number, nextHeight: number): boolean => {
+    if (nextHeight <= 0) {
+      return false;
+    }
+    const prevHeight = getCachedOrEstimatedHeight(key);
+    if (heightCache.has(key) && Math.abs(prevHeight - nextHeight) < HEIGHT_DIFF_THRESHOLD_PX) {
+      return false;
+    }
+    const delta = computeAboveViewportDelta(key, prevHeight, nextHeight);
+    heightCache.set(key, nextHeight);
+    if (delta !== 0 && typeof window !== 'undefined') {
+      viewportTopOffset.value = Math.max(0, viewportTopOffset.value + delta);
+      window.scrollBy({ top: delta, left: 0, behavior: 'instant' });
+    }
+    return true;
+  };
+
+  /** 註冊單一列表項目外層 DOM 以量測真實佈局高度（使用 offsetHeight 避免受 GSAP scale 扭曲） */
   const bindItemElement = (key: string | number, el: HTMLElement | null) => {
     const prevEl = keyElementMap.get(key);
     if (prevEl && prevEl !== el) {
@@ -89,9 +139,8 @@ export function useVirtualList<T>(
     }
     keyElementMap.set(key, el);
     elementKeyMap.set(el, key);
-    const measured = Math.ceil(el.getBoundingClientRect().height);
-    if (measured > 0 && heightCache.get(key) !== measured) {
-      heightCache.set(key, measured);
+    const measured = Math.ceil(el.offsetHeight);
+    if (commitHeightChange(key, measured)) {
       measureVersion.value += 1;
     }
     resizeObserver?.observe(el);
@@ -159,11 +208,13 @@ export function useVirtualList<T>(
           if (key === undefined) {
             continue;
           }
+          const htmlTarget = entry.target instanceof HTMLElement ? entry.target : null;
           const nextHeight = Math.ceil(
-            entry.borderBoxSize[0]?.blockSize ?? entry.contentRect.height,
+            entry.borderBoxSize[0]?.blockSize ??
+              htmlTarget?.offsetHeight ??
+              entry.contentRect.height,
           );
-          if (nextHeight > 0 && heightCache.get(key) !== nextHeight) {
-            heightCache.set(key, nextHeight);
+          if (commitHeightChange(key, nextHeight)) {
             changed = true;
           }
         }
