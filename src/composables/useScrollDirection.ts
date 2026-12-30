@@ -118,11 +118,25 @@ export function useScrollDirection() {
     }
   };
 
+  /** 直接歸零視窗捲動狀態並取消待處理之 rAF，供 Go to Top 立即同步狀態 */
+  const resetToTop = () => {
+    if (typeof window !== 'undefined' && scrollRafId !== null) {
+      window.cancelAnimationFrame(scrollRafId);
+      scrollRafId = null;
+    }
+    scrollY.value = 0;
+    isScrolled.value = false;
+    isHeaderVisible.value = true;
+    isScrollingUp.value = false;
+    lastScrollY = 0;
+  };
+
   return {
     scrollY: readonly(scrollY),
     isScrolled: readonly(isScrolled),
     isHeaderVisible: readonly(isHeaderVisible),
     isScrollingUp: readonly(isScrollingUp),
     revealHeader,
+    resetToTop,
   };
 }
