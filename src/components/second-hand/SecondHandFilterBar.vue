@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { ref } from 'vue';
+import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseCard from '@/components/ui/BaseCard.vue';
 import { ALL_GAMES_LIST_ID, type SecondHandBundle } from '@/types/secondHand';
 
 /**
- * 二手開價計算機篩選列（R2 嚴格邊界）
- * 僅提供「建立二手組合清單」圖示按鈕與「二手清單切換」下拉選單兩個控制項。
+ * 二手開價計算機篩選列
+ * 提供「建立二手組合清單」圖示按鈕、「二手清單切換」下拉選單，以及 JSON 匯出／匯入操作。
  */
 defineProps<{
   /** 目前作用中之清單識別 ID */
@@ -18,7 +20,13 @@ const emit = defineEmits<{
   openCreateBundle: [];
   /** 切換目前檢視的清單 */
   selectList: [listId: string];
+  /** 匯出目前顯示之二手清單為 JSON */
+  exportJson: [];
+  /** 匯入 JSON 檔案文字內容 */
+  importJson: [rawJson: string];
 }>();
+
+const fileInputRef = ref<HTMLInputElement | null>(null);
 
 /** 處理二手清單切換下拉選單變更事件 */
 const handleListChange = (event: Event): void => {
@@ -28,42 +36,91 @@ const handleListChange = (event: Event): void => {
   }
   emit('selectList', target.value);
 };
+
+/** 觸發隱藏檔案選擇器以匯入 JSON */
+const handleOpenImportPicker = (): void => {
+  fileInputRef.value?.click();
+};
+
+/** 讀取選取之 JSON 檔案並向上傳遞內容 */
+const handleImportFileChange = async (event: Event): Promise<void> => {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) {
+    return;
+  }
+  const file = target.files?.[0];
+  if (!file) {
+    return;
+  }
+  const rawText = await file.text();
+  emit('importJson', rawText);
+  // 清空 value 以允許重複選取同一檔案
+  target.value = '';
+};
 </script>
 
 <template>
   <BaseCard data-testid="second-hand-filter-bar" padding="sm">
-    <div class="flex flex-wrap items-center gap-3">
-      <button
-        type="button"
-        data-testid="create-bundle-btn"
-        aria-label="建立二手組合清單"
-        title="建立二手組合清單"
-        class="ds-icon-btn"
-        @click="emit('openCreateBundle')"
-      >
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5">
-          <path
-            d="M4 6H15M4 12H12M4 18H12M17 11V19M13 15H21"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </button>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+        <button
+          type="button"
+          data-testid="create-bundle-btn"
+          aria-label="建立二手組合清單"
+          title="建立二手組合清單"
+          class="ds-icon-btn"
+          @click="emit('openCreateBundle')"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5">
+            <path
+              d="M4 6H15M4 12H12M4 18H12M17 11V19M13 15H21"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
 
-      <select
-        data-testid="bundle-switcher"
-        aria-label="二手清單切換"
-        class="ds-select min-h-10 min-w-48 flex-1 sm:flex-none"
-        :value="activeListId"
-        @change="handleListChange"
-      >
-        <option :value="ALL_GAMES_LIST_ID">所有桌遊</option>
-        <option v-for="bundle in bundles" :key="bundle.id" :value="bundle.id">
-          {{ bundle.name }}
-        </option>
-      </select>
+        <select
+          data-testid="bundle-switcher"
+          aria-label="二手清單切換"
+          class="ds-select min-h-10 min-w-48 flex-1 sm:flex-none"
+          :value="activeListId"
+          @change="handleListChange"
+        >
+          <option :value="ALL_GAMES_LIST_ID">所有桌遊</option>
+          <option v-for="bundle in bundles" :key="bundle.id" :value="bundle.id">
+            {{ bundle.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <BaseButton
+          data-testid="export-bundle-btn"
+          aria-label="匯出二手清單 JSON"
+          @click="emit('exportJson')"
+        >
+          匯出 JSON
+        </BaseButton>
+        <BaseButton
+          data-testid="import-bundle-btn"
+          aria-label="匯入二手清單 JSON"
+          @click="handleOpenImportPicker"
+        >
+          匯入 JSON
+        </BaseButton>
+        <input
+          ref="fileInputRef"
+          type="file"
+          accept=".json,application/json"
+          data-testid="import-bundle-file-input"
+          aria-label="選擇二手清單 JSON 檔案"
+          class="sr-only"
+          @change="handleImportFileChange"
+        />
+      </div>
     </div>
   </BaseCard>
 </template>

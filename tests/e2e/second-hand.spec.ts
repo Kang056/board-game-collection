@@ -24,12 +24,13 @@ test.describe('二手開價計算機頁面、組合清單管理與本地端持�
     await expect(page).toHaveURL(/#\/second-hand/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('二手開價計算機');
 
-    // 2. 驗證篩選列僅含 1 個「建立二手組合清單」圖示按鈕與 1 個「二手清單切換」下拉選單
+    // 2. 驗證篩選列包含「建立二手組合清單」圖示按鈕、「二手清單切換」下拉選單與 JSON 匯出／匯入按鈕
     const filterBar = page.getByTestId('second-hand-filter-bar');
     await expect(filterBar).toBeVisible();
-    await expect(filterBar.locator('button')).toHaveCount(1);
+    await expect(filterBar.getByTestId('create-bundle-btn')).toBeVisible();
+    await expect(filterBar.getByTestId('export-bundle-btn')).toBeVisible();
+    await expect(filterBar.getByTestId('import-bundle-btn')).toBeVisible();
     await expect(filterBar.locator('select')).toHaveCount(1);
-    await expect(filterBar.locator('input')).toHaveCount(0);
 
     const createBtn = filterBar.getByTestId('create-bundle-btn');
     const switcher = filterBar.getByTestId('bundle-switcher');
@@ -347,5 +348,101 @@ test.describe('二手開價計算機頁面、組合清單管理與本地端持�
     expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(0);
     await expect(backToTop).toBeHidden();
     await expect(topNav).toHaveAttribute('data-nav-visible', 'true');
+  });
+
+  test('二手清單 JSON 匯出與匯入：可匯出顯示中清單，同名匯入自動加上 - yyyy-MM-dd HH:mm:ss 並持久化', async ({
+    page,
+  }) => {
+    await page.goto('/#/second-hand');
+    await waitForRouteLoaderHidden(page);
+
+    // 1. 建立「派對精選」並設定獨立折扣與手動售價
+    await page.getByTestId('create-bundle-btn').click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByTestId('create-bundle-name-input').fill('派對精選');
+    await dialog.getByTestId('bundle-games-multiselect-trigger').click();
+    const menu = dialog.getByTestId('bundle-games-multiselect-menu');
+    await menu.locator('label', { hasText: '#1 漫威傳奇再起' }).getByRole('checkbox').check();
+    await menu.locator('label', { hasText: '#2 七翻天 天罰降臨' }).getByRole('checkbox').check();
+    await dialog.getByTestId('create-bundle-confirm-btn').click();
+    await expect(dialog).toBeHidden();
+
+    const switcher = page.getByTestId('bundle-switcher');
+    const partyValue = await switcher
+      .locator('option', { hasText: '派對精選' })
+      .getAttribute('value');
+    expect(partyValue).toBeTruthy();
+    if (partyValue) {
+      await switcher.selectOption(partyValue);
+    }
+
+    const marvelRow = page.locator('[data-testid="second-hand-game-row"][data-game-id="285774"]');
+    await marvelRow.getByTestId('discount-input').fill('75');
+    await marvelRow.getByTestId('confirm-pricing-btn').click();
+    await page.getByTestId('bundle-selling-price-input').fill('6200');
+
+    // 2. 點擊「匯出 JSON」攔截下載並驗證內容與目前顯示清單完全一致
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByTestId('export-bundle-btn').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toContain('派對精選');
+    expect(download.suggestedFilename().endsWith('.json')).toBe(true);
+
+    const downloadPath = await download.path();
+    expect(downloadPath).toBeTruthy();
+
+    // 3. 重新匯入同一份同名 JSON 檔案：名稱應自動附加 - yyyy-MM-dd HH:mm:ss 並自動切換顯示
+    const fileInput = page.getByTestId('import-bundle-file-input');
+    if (downloadPath) {
+      await fileInput.setInputFiles(downloadPath);
+    }
+
+    await expect(page.getByTestId('second-hand-io-feedback')).toContainText('偵測到同名清單');
+    const importedName = await page.getByTestId('bundle-summary-name').innerText();
+    expect(importedName).toMatch(/^派對精選 - \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+    await expect(page.getByTestId('bundle-summary-count')).toHaveText('2 款');
+    await expect(page.getByTestId('bundle-selling-price-input')).toHaveValue('6200');
+    await expect(marvelRow.getByTestId('discount-input')).toHaveValue('75');
+
+    // 4. 匯入不同名稱 JSON 應保留原名，且重新整理頁面後仍完整保留
+    const customPayload = JSON.stringify({
+      version: 1,
+      type: 'second-hand-list',
+      exportedAt: '2026-12-30T03:00:00.000Z',
+      name: '雙人對決精選',
+      items: [{ gameId: 395364, discountPercent: 70, secondHandPrice: 1015 }],
+      suggestedPrice: 1015,
+      sellingPrice: 1000,
+      isSellingPriceCustom: true,
+    });
+    await fileInput.setInputFiles({
+      name: 'duel-list.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(customPayload, 'utf-8'),
+    });
+
+    await expect(page.getByTestId('bundle-summary-name')).toHaveText('雙人對決精選');
+    await expect(page.getByTestId('bundle-summary-count')).toHaveText('1 款');
+    await expect(page.getByTestId('bundle-selling-price-input')).toHaveValue('1000');
+
+    // 5. 匯入損毀 JSON 應顯示錯誤提示且不破壞現有清單
+    await fileInput.setInputFiles({
+      name: 'broken.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{bad json', 'utf-8'),
+    });
+    await expect(page.getByTestId('second-hand-io-feedback')).toContainText('JSON 格式無效');
+    await expect(page.getByTestId('bundle-summary-name')).toHaveText('雙人對決精選');
+
+    // 6. 重新整理頁面確認所有匯入清單皆已持久化於 localStorage
+    await page.reload();
+    await waitForRouteLoaderHidden(page);
+    const optionsAfterReload = await page
+      .getByTestId('bundle-switcher')
+      .locator('option')
+      .allTextContents();
+    expect(optionsAfterReload).toContain('派對精選');
+    expect(optionsAfterReload).toContain(importedName);
+    expect(optionsAfterReload).toContain('雙人對決精選');
   });
 });

@@ -4,10 +4,12 @@ import {
   DEFAULT_SECOND_HAND_DISCOUNT,
   type ApplyGameBundleMembershipParams,
   type CreateSecondHandBundleParams,
+  type ParseImportedSecondHandListResult,
   type ResetBundleSellingPriceParams,
   type ResolvedBasePrice,
   type SecondHandBundle,
   type SecondHandBundleItem,
+  type SecondHandListExportPayload,
   type SecondHandPersistedState,
   type SecondHandPricingConfig,
   type UpdateBundleSellingPriceParams,
@@ -560,4 +562,177 @@ export function parseSecondHandState(
  */
 export function serializeSecondHandState(state: SecondHandPersistedState): string {
   return JSON.stringify(state);
+}
+
+/** 將兩位數時間片段補零 */
+function pad2(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+/**
+ * 格式化日期時間為 yyyy-MM-dd HH:mm:ss（本機時間，供同名匯入清單區別用）
+ */
+export function formatTimestampSuffix(date: Date): string {
+  const year = date.getFullYear();
+  const month = pad2(date.getMonth() + 1);
+  const day = pad2(date.getDate());
+  const hours = pad2(date.getHours());
+  const minutes = pad2(date.getMinutes());
+  const seconds = pad2(date.getSeconds());
+  return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+}
+
+/**
+ * 解析匯入清單之唯一名稱：
+ * 若與現有二手組合清單名稱相同（或為保留名稱「所有桌遊」），
+ * 自動於名稱後附加「 - yyyy-MM-dd HH:mm:ss」區別；若同一秒仍重複則追加序號。
+ */
+export function resolveUniqueImportedBundleName(
+  rawName: string,
+  existingBundles: readonly SecondHandBundle[],
+  now: Date = new Date(),
+): string {
+  const baseName = rawName.trim() || '匯入二手清單';
+  const existingNames = new Set(existingBundles.map((bundle) => bundle.name.trim()));
+  const isConflict = baseName === '所有桌遊' || existingNames.has(baseName);
+
+  if (!isConflict) {
+    return baseName;
+  }
+
+  const stampedName = `${baseName} - ${formatTimestampSuffix(now)}`;
+  if (!existingNames.has(stampedName)) {
+    return stampedName;
+  }
+
+  let seq = 2;
+  while (existingNames.has(`${stampedName} (${seq})`)) {
+    seq += 1;
+  }
+  return `${stampedName} (${seq})`;
+}
+
+/**
+ * 建立單一二手清單之 JSON 匯出結構（同時支援自訂二手組合清單與預設「所有桌遊」清單）
+ */
+export function buildSecondHandListExportPayload(params: {
+  readonly name: string;
+  readonly items: readonly SecondHandBundleItem[];
+  readonly sellingPrice: number;
+  readonly isSellingPriceCustom: boolean;
+  readonly exportedAt?: string;
+}): SecondHandListExportPayload {
+  const normalizedItems: SecondHandBundleItem[] = params.items.map((item) => ({
+    gameId: item.gameId,
+    discountPercent: normalizeDiscountPercent(item.discountPercent),
+    secondHandPrice: normalizePriceTWD(item.secondHandPrice),
+  }));
+  const suggestedPrice = calculateBundleSuggestedPrice(normalizedItems);
+  const sellingPrice = params.isSellingPriceCustom
+    ? normalizePriceTWD(params.sellingPrice)
+    : suggestedPrice;
+
+  return {
+    version: 1,
+    type: 'second-hand-list',
+    exportedAt: params.exportedAt ?? new Date().toISOString(),
+    name: params.name.trim() || '二手清單',
+    items: normalizedItems,
+    suggestedPrice,
+    sellingPrice,
+    isSellingPriceCustom: params.isSellingPriceCustom,
+  };
+}
+
+/**
+ * 將單一二手清單匯出結構序列化為易讀之 JSON 字串
+ */
+export function serializeSecondHandListExport(payload: SecondHandListExportPayload): string {
+  return JSON.stringify(payload, null, 2);
+}
+
+/**
+ * 產生安全的二手清單 JSON 匯出檔名
+ */
+export function buildSecondHandExportFilename(listName: string, now: Date = new Date()): string {
+  const safeName = (listName.trim() || '二手清單').replace(/[\\/:*?"<>|]/g, '-');
+  const datePart = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+  return `二手清單-${safeName}-${datePart}.json`;
+}
+
+/**
+ * 自匯入之 JSON 字串安全解析並驗證單一二手清單資料
+ */
+export function parseImportedSecondHandList(
+  rawJson: string,
+  validGameIds: ReadonlySet<number>,
+): ParseImportedSecondHandListResult {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson);
+  } catch {
+    return { ok: false, error: 'JSON 格式無效，請確認檔案內容是否正確。' };
+  }
+
+  if (!isPlainRecord(parsed)) {
+    return { ok: false, error: '匯入檔案結構錯誤，預期為二手清單 JSON 物件。' };
+  }
+
+  const rawType = parsed['type'];
+  if (rawType !== undefined && rawType !== 'second-hand-list') {
+    return { ok: false, error: '此檔案不是有效的二手清單匯出格式。' };
+  }
+
+  const rawName = parsed['name'];
+  if (typeof rawName !== 'string' || rawName.trim().length === 0) {
+    return { ok: false, error: '匯入檔案缺少有效的清單名稱（name）。' };
+  }
+
+  const rawItems = parsed['items'];
+  if (!Array.isArray(rawItems)) {
+    return { ok: false, error: '匯入檔案缺少桌遊項目清單（items）。' };
+  }
+
+  const items: SecondHandBundleItem[] = [];
+  const seenGameIds = new Set<number>();
+
+  for (const rawItem of rawItems) {
+    if (!isPlainRecord(rawItem)) {
+      continue;
+    }
+    const gameId = rawItem['gameId'];
+    if (
+      typeof gameId !== 'number' ||
+      !Number.isInteger(gameId) ||
+      gameId <= 0 ||
+      !validGameIds.has(gameId) ||
+      seenGameIds.has(gameId)
+    ) {
+      continue;
+    }
+    const itemConfig = parsePricingConfigRecord(rawItem);
+    if (!itemConfig) {
+      continue;
+    }
+    seenGameIds.add(gameId);
+    items.push({
+      gameId,
+      discountPercent: itemConfig.discountPercent,
+      secondHandPrice: itemConfig.secondHandPrice,
+    });
+  }
+
+  const suggestedPrice = calculateBundleSuggestedPrice(items);
+  const rawSellingPrice = parsed['sellingPrice'];
+  const rawIsCustom = parsed['isSellingPriceCustom'];
+  const isSellingPriceCustom = rawIsCustom === true && isValidNonNegativeInteger(rawSellingPrice);
+  const sellingPrice = isSellingPriceCustom ? normalizePriceTWD(rawSellingPrice) : suggestedPrice;
+
+  return {
+    ok: true,
+    name: rawName.trim(),
+    items,
+    sellingPrice,
+    isSellingPriceCustom,
+  };
 }

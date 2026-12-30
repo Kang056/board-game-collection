@@ -29,9 +29,16 @@ const {
   applyGameBundles,
   setBundleSellingPrice,
   resetBundleSellingPrice,
+  exportActiveListJson,
+  importBundleFromJson,
 } = useSecondHandCalculator();
 
 const isCreateModalOpen = ref<boolean>(false);
+
+const ioFeedback = ref<{
+  readonly tone: 'success' | 'error';
+  readonly message: string;
+} | null>(null);
 
 const assignTarget = ref<{
   readonly game: BoardGame;
@@ -97,6 +104,40 @@ const handleUpdateSellingPrice = (payload: {
 }): void => {
   setBundleSellingPrice(payload.bundleId, payload.price);
 };
+
+/** 處理匯出目前顯示之二手清單為 JSON 檔 */
+const handleExportJson = (): void => {
+  const { filename, content, listName } = exportActiveListJson();
+  const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  ioFeedback.value = {
+    tone: 'success',
+    message: `已匯出「${listName}」清單（${filename}）`,
+  };
+};
+
+/** 處理匯入二手清單 JSON 檔 */
+const handleImportJson = (rawJson: string): void => {
+  const result = importBundleFromJson(rawJson);
+  if (!result.ok) {
+    ioFeedback.value = {
+      tone: 'error',
+      message: result.error,
+    };
+    return;
+  }
+  ioFeedback.value = {
+    tone: 'success',
+    message: result.renamed
+      ? `偵測到同名清單，已自動命名為「${result.bundle.name}」並匯入（共 ${result.bundle.items.length} 款桌遊）`
+      : `已成功匯入「${result.bundle.name}」（共 ${result.bundle.items.length} 款桌遊）`,
+  };
+};
 </script>
 
 <template>
@@ -106,7 +147,32 @@ const handleUpdateSellingPrice = (payload: {
       :bundles="bundles"
       @open-create-bundle="isCreateModalOpen = true"
       @select-list="setActiveListId"
+      @export-json="handleExportJson"
+      @import-json="handleImportJson"
     />
+
+    <div
+      v-if="ioFeedback"
+      data-testid="second-hand-io-feedback"
+      role="status"
+      aria-live="polite"
+      :class="[
+        'ds-panel-subtle flex items-center justify-between gap-3 px-4 py-2.5 text-sm',
+        ioFeedback.tone === 'error'
+          ? 'border-status-danger-text/50 text-status-danger-text'
+          : 'border-accent-primary/50 text-accent-primary',
+      ]"
+    >
+      <span>{{ ioFeedback.message }}</span>
+      <button
+        type="button"
+        aria-label="關閉提示訊息"
+        class="text-text-muted hover:text-text-primary cursor-pointer text-xs"
+        @click="ioFeedback = null"
+      >
+        ✕
+      </button>
+    </div>
 
     <BundleSummaryPanel
       v-if="activeBundle"
