@@ -125,3 +125,37 @@ export interface ResetBundleSellingPriceParams {
   /** 目標二手組合清單 ID */
   readonly bundleId: string;
 }
+
+/** 單一二手清單 JSON 匯出／匯入檔案契約（Schema v1） */
+export interface SecondHandListExportPayload {
+  /** 匯出格式版本號 */
+  readonly version: 1;
+  /** 檔案類型識別碼 */
+  readonly type: 'second-hand-list';
+  /** 匯出時間（ISO 8601 字串） */
+  readonly exportedAt: string;
+  /** 清單名稱 */
+  readonly name: string;
+  /** 清單內各桌遊項目與獨立定價配置 */
+  readonly items: readonly SecondHandBundleItem[];
+  /** 建議售價（清單內所有桌遊二手價加總） */
+  readonly suggestedPrice: number;
+  /** 對外售價 */
+  readonly sellingPrice: number;
+  /** 是否為手動覆寫對外售價 */
+  readonly isSellingPriceCustom: boolean;
+}
+
+/** 解析匯入之單一二手清單 JSON 結果型別 */
+export type ParseImportedSecondHandListResult =
+  | {
+      readonly ok: true;
+      readonly name: string;
+      readonly items: readonly SecondHandBundleItem[];
+      readonly sellingPrice: number;
+      readonly isSellingPriceCustom: boolean;
+    }
+  | {
+      readonly ok: false;
+      readonly error: string;
+    };
