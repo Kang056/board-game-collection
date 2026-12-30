@@ -262,6 +262,34 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
     expect(hasHorizontalOverflow).toBe(false);
+
+    // 驗證虛擬列表停用瀏覽器 Scroll Anchoring（防止往上捲動時產生高度回授震盪閃爍）
+    await expect(listSection).toHaveCSS('overflow-anchor', 'none');
+
+    // 模擬往下瀏覽後再分步往上捲動，驗證畫面與可見卡片索引完全穩定、零殘影閃爍
+    await page.evaluate(() => window.scrollTo({ top: 5200, behavior: 'instant' }));
+    await page.waitForTimeout(120);
+    await page.evaluate(() => window.scrollTo({ top: 3600, behavior: 'instant' }));
+    await page.waitForTimeout(150);
+
+    const snapshotBefore = await page.evaluate(() => {
+      const indices = Array.from(document.querySelectorAll('[data-virtual-index]')).map((el) =>
+        Number(el.getAttribute('data-virtual-index')),
+      );
+      return { scrollY: Math.round(window.scrollY), minIndex: Math.min(...indices) };
+    });
+
+    // 靜置 450ms 後再度取樣，確認無任何自我震盪跳動或卡片反覆切換
+    await page.waitForTimeout(450);
+    const snapshotAfter = await page.evaluate(() => {
+      const indices = Array.from(document.querySelectorAll('[data-virtual-index]')).map((el) =>
+        Number(el.getAttribute('data-virtual-index')),
+      );
+      return { scrollY: Math.round(window.scrollY), minIndex: Math.min(...indices) };
+    });
+
+    expect(Math.abs(snapshotAfter.scrollY - snapshotBefore.scrollY)).toBeLessThanOrEqual(4);
+    expect(snapshotAfter.minIndex).toBe(snapshotBefore.minIndex);
   });
 
   test('Loading 狀態與彈跳視窗開啟時鎖定後方捲動與操作，且全站頁面皆提供 Go Top 回到頂部按鈕', async ({
