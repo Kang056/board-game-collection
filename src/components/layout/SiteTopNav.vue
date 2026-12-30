@@ -48,6 +48,12 @@ const navItems: readonly NavItem[] = [
     name: 'stats',
     description: '發售／購入總額、評分與重量分布 Top 10 榜單',
   },
+  {
+    to: '/second-hand',
+    label: '二手開價計算機',
+    name: 'second-hand',
+    description: '自訂折扣試算二手價、建立並管理獨立定價二手組合清單',
+  },
 ];
 
 const closeDrawer = () => {
@@ -134,7 +140,7 @@ onBeforeUnmount(() => {
 
       <!-- 右側：桌機版顯示頁籤（隱藏漢堡）；手機版顯示漢堡（隱藏頁籤） -->
       <div class="flex items-center gap-2">
-        <nav class="hidden items-center gap-2 md:flex" aria-label="主要導覽">
+        <nav class="hidden items-center md:flex md:gap-1 lg:gap-2" aria-label="主要導覽">
           <RouterLink
             v-for="item in navItems"
             :key="item.name"

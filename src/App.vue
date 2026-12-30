@@ -28,6 +28,7 @@ const routeLabels: Readonly<Record<string, string>> = {
   '/favorites': '正在開啟我的收藏清單…',
   '/guides': '正在開啟繁中玩法指南…',
   '/stats': '正在彙算統計儀表板…',
+  '/second-hand': '正在開啟二手開價計算機…',
 };
 
 const clearLoadingTimer = () => {

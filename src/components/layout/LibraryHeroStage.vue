@@ -29,6 +29,7 @@ const compactTitles: Readonly<Record<string, string>> = {
   favorites: '我的收藏清單',
   guides: '繁中玩法指南索引',
   stats: '典藏統計儀表板',
+  'second-hand': '二手開價計算機',
 };
 
 const sanctuaryLayerUrl = resolveAssetUrl('img/hero/tol-layer-01-sanctuary.jpg');
