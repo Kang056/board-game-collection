@@ -9,19 +9,25 @@ import {
 } from '@/types/secondHand';
 import {
   applyGameBundleMembership,
+  buildSecondHandExportFilename,
+  buildSecondHandListExportPayload,
   calculateBundleSuggestedPrice,
   calculateSecondHandPrice,
   createDefaultPricingConfig,
   createEmptySecondHandState,
   createSecondHandBundle,
+  formatTimestampSuffix,
   getPricingConfigForGame,
   normalizeDiscountPercent,
   normalizePriceTWD,
+  parseImportedSecondHandList,
   parseNonNegativeInput,
   parseSecondHandState,
   resetBundleSellingPriceToSuggested,
   resolveBundleSellingPrice,
   resolveSecondHandBasePrice,
+  resolveUniqueImportedBundleName,
+  serializeSecondHandListExport,
   serializeSecondHandState,
   updateBundleSellingPrice,
   updateGameConfigInState,
@@ -657,6 +663,104 @@ describe('二手開價計算機核心引擎（secondHand）', () => {
           createdAt: '',
         },
       ]);
+    });
+  });
+
+  describe('二手清單 JSON 匯出／匯入與同名時間戳規則', () => {
+    const validId1 = BOARD_GAMES[0]?.id ?? 285774;
+    const validId2 = BOARD_GAMES[1]?.id ?? 463441;
+    const validGameIds = new Set<number>([validId1, validId2]);
+    const fixedDate = new Date(2026, 11, 30, 11, 15, 8);
+
+    it('formatTimestampSuffix 產出 yyyy-MM-dd HH:mm:ss 且 buildSecondHandExportFilename 過濾非法檔名字元', () => {
+      expect(formatTimestampSuffix(fixedDate)).toBe('2026-12-30 11:15:08');
+      expect(buildSecondHandExportFilename('策略/精選:組?', fixedDate)).toBe(
+        '二手清單-策略-精選-組--2026-12-30.json',
+      );
+    });
+
+    it('resolveUniqueImportedBundleName：不重複時維持原名；同名或保留名稱「所有桌遊」自動加上 - yyyy-MM-dd HH:mm:ss', () => {
+      const existing: readonly SecondHandBundle[] = [
+        {
+          id: 'b-1',
+          name: '派對精選',
+          items: [],
+          sellingPrice: 0,
+          isSellingPriceCustom: false,
+          createdAt: '2026-12-30T01:00:00.000Z',
+        },
+      ];
+
+      expect(resolveUniqueImportedBundleName('全新清單', existing, fixedDate)).toBe('全新清單');
+      expect(resolveUniqueImportedBundleName('派對精選', existing, fixedDate)).toBe(
+        '派對精選 - 2026-12-30 11:15:08',
+      );
+      expect(resolveUniqueImportedBundleName('所有桌遊', existing, fixedDate)).toBe(
+        '所有桌遊 - 2026-12-30 11:15:08',
+      );
+
+      // 同一秒再次匯入同名清單時應再加序號防撞
+      const withStamped: readonly SecondHandBundle[] = [
+        ...existing,
+        {
+          id: 'b-2',
+          name: '派對精選 - 2026-12-30 11:15:08',
+          items: [],
+          sellingPrice: 0,
+          isSellingPriceCustom: false,
+          createdAt: '2026-12-30T03:15:08.000Z',
+        },
+      ];
+      expect(resolveUniqueImportedBundleName('派對精選', withStamped, fixedDate)).toBe(
+        '派對精選 - 2026-12-30 11:15:08 (2)',
+      );
+    });
+
+    it('匯出 JSON 後可無損重新解析，並正確保留手動售價與過濾無效項目', () => {
+      const exported = buildSecondHandListExportPayload({
+        name: '經典策略組',
+        items: [
+          { gameId: validId1, discountPercent: 75, secondHandPrice: 6075 },
+          { gameId: validId2, discountPercent: 60, secondHandPrice: 330 },
+        ],
+        sellingPrice: 6000,
+        isSellingPriceCustom: true,
+        exportedAt: '2026-12-30T03:15:08.000Z',
+      });
+
+      expect(exported.suggestedPrice).toBe(6405);
+      expect(exported.sellingPrice).toBe(6000);
+
+      const rawJson = serializeSecondHandListExport(exported);
+      const parsed = parseImportedSecondHandList(rawJson, validGameIds);
+
+      expect(parsed).toEqual({
+        ok: true,
+        name: '經典策略組',
+        items: [
+          { gameId: validId1, discountPercent: 75, secondHandPrice: 6075 },
+          { gameId: validId2, discountPercent: 60, secondHandPrice: 330 },
+        ],
+        sellingPrice: 6000,
+        isSellingPriceCustom: true,
+      });
+    });
+
+    it('匯入非法 JSON 或缺少必要欄位時回傳清楚繁中錯誤訊息', () => {
+      const badSyntax = parseImportedSecondHandList('{invalid', validGameIds);
+      expect(badSyntax.ok).toBe(false);
+
+      const missingName = parseImportedSecondHandList(
+        JSON.stringify({ version: 1, type: 'second-hand-list', items: [] }),
+        validGameIds,
+      );
+      expect(missingName.ok).toBe(false);
+
+      const wrongType = parseImportedSecondHandList(
+        JSON.stringify({ version: 1, type: 'other', name: '測試', items: [] }),
+        validGameIds,
+      );
+      expect(wrongType.ok).toBe(false);
     });
   });
 });
