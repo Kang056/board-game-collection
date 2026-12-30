@@ -50,7 +50,7 @@ Tailwind v4 會將 `@theme` 內的 `--color-*` 自動映射為 `bg-*`、`text-*`
 ### 1.3 間距、圓角、容器寬度與公共語義類別（`src/styles/components.css`）
 
 - **公共 CSS 變數集中於 `src/styles/tokens.css` `:root`**：統一管理 `--layout-container-max`（`1430px`）、`--layout-top-nav-height`（`64px`）、浮動按鈕尺寸 `--size-fab` / `--size-fab-md`、陰影 `--shadow-{floating,drawer}`、圓角 `--radius-{card,panel,control,badge}`、層級 `--z-{sticky-toolbar,top-nav,floating-action,modal,mobile-drawer,click-ripple,route-loader}` 與動效節奏 `--motion-{fast,base,slow}`。
-- **公共語義 Class 集中於 `src/styles/components.css`**：所有頁面與元件優先使用 `.ds-page-shell`、`.ds-container`、`.ds-card` / `.ds-card-{sm,md}`、`.ds-panel-subtle`、`.ds-stat-tile`、`.ds-empty-state`、`.ds-btn` / `.ds-btn-*`、`.ds-input`、`.ds-select`、`.ds-badge` / `.ds-badge-*`、`.ds-count-badge`、`.ds-top-nav`、`.ds-nav-link`、`.ds-hamburger-btn`、`.ds-drawer-{panel,header,close,footer}`、`.ds-fab` / `.ds-fab-{top,filter,indicator}`、`.ds-info-panels` / `.ds-accordion-{card,summary,body}`、`.ds-rank-{list,item}`、`.ds-filter-bar-pinned`、`.ds-modal-backdrop`、`.ds-scroll-progress-*`、`.ds-cursor-aura`、`.ds-bar-track` / `.ds-bar-fill`、`.ds-virtual-list`；所有 SVG 與動態視覺一律改以公共 CSS 變數 `var(--color-*)` 與 `--*` Custom Properties 驅動，避免於元件內各自寫死 inline style。
+- **公共語義 Class 集中於 `src/styles/components.css`**：所有頁面與元件優先使用 `.ds-page-shell`、`.ds-container`、`.ds-card` / `.ds-card-{sm,md}`、`.ds-panel-subtle`、`.ds-stat-tile`、`.ds-empty-state`、`.ds-btn` / `.ds-btn-*`、`.ds-icon-btn`、`.ds-input`、`.ds-select`、`.ds-field-group` / `.ds-field-affix` / `.ds-field-input`、`.ds-multiselect-{panel,option}`、`.ds-badge` / `.ds-badge-*`、`.ds-count-badge`、`.ds-top-nav`、`.ds-nav-link`（含 `white-space: nowrap` 與 `md` 斷點精簡內距以維持 768px 單行齊整）、`.ds-hamburger-btn`、`.ds-drawer-{panel,header,close,footer}`、`.ds-fab` / `.ds-fab-{top,filter,indicator}`、`.ds-info-panels` / `.ds-accordion-{card,summary,body}`、`.ds-rank-{list,item}`、`.ds-filter-bar-pinned`、`.ds-modal-backdrop`、`.ds-scroll-progress-*`、`.ds-cursor-aura`、`.ds-bar-track` / `.ds-bar-fill`、`.ds-virtual-list`；所有 SVG 與動態視覺一律改以公共 CSS 變數 `var(--color-*)` 與 `--*` Custom Properties 驅動，避免於元件內各自寫死 inline style。
 - **行動端觸控熱區**：所有可點擊按鈕、下拉選單與連結在行動端最小高度 `min-h-10`（40px 以上）。
 
 ---
@@ -69,12 +69,13 @@ Tailwind v4 會將 `@theme` 內的 `--color-*` 自動映射為 `bg-*`、`text-*`
 | `BaseModal.vue`      | 統一無障礙彈窗（支援 ESC、背景點擊關閉、滾動鎖定） | `open: boolean`, `title: string`, `maxWidth?: string`                                  |
 | `BaseEmptyState.vue` | 統一無資料／無篩選結果提示                         | `title: string`, `description?: string`                                                |
 
-### 2.2 領域與版面共用元件（依功能歸類於 `src/components/{layout,collection,guides,stats}/`）
+### 2.2 領域與版面共用元件（依功能歸類於 `src/components/{layout,collection,guides,stats,second-hand}/`）
 
 - `src/components/layout/`：`SiteTopNav.vue`、`LibraryHeroStage.vue`、`TreeOfLifeParallaxArtwork.vue`、`RouteTransitionLoader.vue`、`InteractiveEffects.vue`、`BackToTopButton.vue`、`SiteFooter.vue`（全站智慧吸頂頁籤列與漢堡抽屜選單、主視覺、頁籤載入遮罩、動態特效、回到頂部按鈕與頁尾）
 - `src/components/collection/`：收藏總覽專屬元件（下表）
 - `src/components/guides/`：玩法指南索引專屬元件（與 `GuideModal.vue` 共用）
 - `src/components/stats/`：收藏價格與 BGG 數據儀表板圖表與統計卡元件
+- `src/components/second-hand/`：二手開價計算機專屬元件（`SecondHandFilterBar.vue`、`SecondHandGameRow.vue`、`BundleSummaryPanel.vue`、`GameMultiSelect.vue`、`CreateBundleModal.vue`、`AssignBundleModal.vue`）
   | 元件名稱                   | 職責                                                                         |
   | :------------------------- | :--------------------------------------------------------------------------- |
   | `ScoreHexagon.vue`         | 六角形 BGG 平均評分徽章（統一尺寸與 `tabular-nums`）                         |
