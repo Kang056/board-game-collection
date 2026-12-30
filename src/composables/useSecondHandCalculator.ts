@@ -9,12 +9,19 @@ import {
 } from '@/types/secondHand';
 import {
   applyGameBundleMembership,
+  buildSecondHandExportFilename,
+  buildSecondHandListExportPayload,
+  calculateBundleSuggestedPrice,
   createEmptySecondHandState,
   createSecondHandBundle,
   getPricingConfigForGame,
+  parseImportedSecondHandList,
   parseSecondHandState,
   resetBundleSellingPriceToSuggested,
+  resolveBundleSellingPrice,
+  resolveUniqueImportedBundleName,
   SECOND_HAND_STORAGE_KEY,
+  serializeSecondHandListExport,
   serializeSecondHandState,
   updateBundleSellingPrice,
   updateGameConfigInState,
@@ -33,6 +40,21 @@ interface SecondHandDisplayedGame {
 type CreateBundleResult =
   | { readonly ok: true; readonly bundle: SecondHandBundle }
   | { readonly ok: false; readonly error: string };
+
+/** 匯入二手清單 JSON 動作之結果型別 */
+type ImportBundleResult =
+  | { readonly ok: true; readonly bundle: SecondHandBundle; readonly renamed: boolean }
+  | { readonly ok: false; readonly error: string };
+
+/** 匯出目前顯示二手清單 JSON 之結果型別 */
+interface ExportActiveListResult {
+  /** 建議下載檔名 */
+  readonly filename: string;
+  /** 格式化後之 JSON 字串 */
+  readonly content: string;
+  /** 匯出清單名稱 */
+  readonly listName: string;
+}
 
 /** 依館藏流水序號升冪排列之桌遊基準清單 */
 const SORTED_BOARD_GAMES: readonly BoardGame[] = [...BOARD_GAMES].sort((a, b) => a.index - b.index);
@@ -260,6 +282,81 @@ export function useSecondHandCalculator() {
     });
   };
 
+  /** 匯出目前顯示中之二手清單資料（支援自訂二手組合清單與預設「所有桌遊」清單） */
+  const exportActiveListJson = (now: Date = new Date()): ExportActiveListResult => {
+    const bundle = activeBundle.value;
+    if (bundle) {
+      const payload = buildSecondHandListExportPayload({
+        name: bundle.name,
+        items: bundle.items,
+        sellingPrice: resolveBundleSellingPrice(bundle),
+        isSellingPriceCustom: bundle.isSellingPriceCustom,
+        exportedAt: now.toISOString(),
+      });
+      return {
+        filename: buildSecondHandExportFilename(bundle.name, now),
+        content: serializeSecondHandListExport(payload),
+        listName: bundle.name,
+      };
+    }
+
+    const allItems = SORTED_BOARD_GAMES.map((game) => {
+      const config = getPricingConfigForGame(secondHandState.value.allGamesConfigs, game);
+      return {
+        gameId: game.id,
+        discountPercent: config.discountPercent,
+        secondHandPrice: config.secondHandPrice,
+      };
+    });
+    const suggestedPrice = calculateBundleSuggestedPrice(allItems);
+    const payload = buildSecondHandListExportPayload({
+      name: '所有桌遊',
+      items: allItems,
+      sellingPrice: suggestedPrice,
+      isSellingPriceCustom: false,
+      exportedAt: now.toISOString(),
+    });
+    return {
+      filename: buildSecondHandExportFilename('所有桌遊', now),
+      content: serializeSecondHandListExport(payload),
+      listName: '所有桌遊',
+    };
+  };
+
+  /** 自 JSON 字串匯入二手清單（同名時自動於名稱後添加 - yyyy-MM-dd HH:mm:ss 區別並切換顯示） */
+  const importBundleFromJson = (rawJson: string, now: Date = new Date()): ImportBundleResult => {
+    const parsed = parseImportedSecondHandList(rawJson, VALID_GAME_IDS);
+    if (!parsed.ok) {
+      return parsed;
+    }
+
+    const resolvedName = resolveUniqueImportedBundleName(
+      parsed.name,
+      secondHandState.value.bundles,
+      now,
+    );
+    const newBundle: SecondHandBundle = {
+      id: generateBundleId(),
+      name: resolvedName,
+      items: parsed.items,
+      sellingPrice: parsed.sellingPrice,
+      isSellingPriceCustom: parsed.isSellingPriceCustom,
+      createdAt: now.toISOString(),
+    };
+
+    commitState({
+      ...secondHandState.value,
+      activeListId: newBundle.id,
+      bundles: [...secondHandState.value.bundles, newBundle],
+    });
+
+    return {
+      ok: true,
+      bundle: newBundle,
+      renamed: resolvedName !== parsed.name,
+    };
+  };
+
   /** 監聽其他瀏覽器分頁的 localStorage 變更以即時同步狀態 */
   const handleStorageSync = (event: StorageEvent): void => {
     if (event.key === null) {
@@ -304,5 +401,7 @@ export function useSecondHandCalculator() {
     applyGameBundles,
     setBundleSellingPrice,
     resetBundleSellingPrice,
+    exportActiveListJson,
+    importBundleFromJson,
   };
 }
