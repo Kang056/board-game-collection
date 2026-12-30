@@ -18,11 +18,24 @@ import { formatNumber, formatPriceTWD } from '@/utils/formatters';
 
 const route = useRoute();
 const router = useRouter();
-const { favoriteGames, favoriteIdSet, favoriteCount, isFavorite, toggleFavorite, clearFavorites } =
-  useFavorites();
+const {
+  favoriteGames,
+  favoriteIdSet,
+  favoriteCount,
+  isFavorite,
+  toggleFavorite,
+  clearFavorites,
+  exportFavoritesJson,
+  importFavoritesFromJson,
+} = useFavorites();
 
 const sortKey = ref<SortKey>(DEFAULT_SORT_KEY);
 const viewMode = ref<ViewMode>('cards');
+const importFileInputRef = ref<HTMLInputElement | null>(null);
+const ioFeedback = ref<{
+  readonly tone: 'success' | 'error';
+  readonly message: string;
+} | null>(null);
 
 const sortedFavoriteGames = computed<readonly BoardGame[]>(() =>
   sortBoardGames(favoriteGames.value, sortKey.value),
@@ -87,6 +100,58 @@ const handleExportCsv = () => {
   downloadCollectionCsv(sortedFavoriteGames.value, COLLECTION_LAST_UPDATED);
 };
 
+/** 匯出目前收藏清單為 JSON 備份檔案 */
+const handleExportJson = () => {
+  const { filename, content, count } = exportFavoritesJson();
+  const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  ioFeedback.value = {
+    tone: 'success',
+    message: `已匯出 ${count} 款收藏清單（${filename}）`,
+  };
+};
+
+/** 開啟隱藏檔案選擇器匯入收藏清單 JSON */
+const handleOpenImportPicker = () => {
+  importFileInputRef.value?.click();
+};
+
+/** 讀取 JSON 並匯入收藏清單（遇相同項目直接覆蓋） */
+const handleImportFileChange = async (event: Event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) {
+    return;
+  }
+  const file = target.files?.[0];
+  if (!file) {
+    return;
+  }
+  const rawText = await file.text();
+  const result = importFavoritesFromJson(rawText);
+  target.value = '';
+
+  if (!result.ok) {
+    ioFeedback.value = {
+      tone: 'error',
+      message: result.error,
+    };
+    return;
+  }
+
+  ioFeedback.value = {
+    tone: 'success',
+    message:
+      result.overwrittenCount > 0
+        ? `已匯入 ${result.importedCount} 款（新增 ${result.addedCount} 款、覆蓋 ${result.overwrittenCount} 款相同項目），目前共 ${result.totalCount} 款收藏`
+        : `已成功匯入 ${result.importedCount} 款，目前共 ${result.totalCount} 款收藏`,
+  };
+};
+
 const containerRef = ref<HTMLElement | null>(null);
 useStaggerEntrance(containerRef, '[data-animate]', () => [
   sortedFavoriteGames.value.map((game) => game.id).join(','),
@@ -108,28 +173,82 @@ useStaggerEntrance(containerRef, '[data-animate]', () => [
           </p>
         </div>
 
-        <div v-if="favoriteCount > 0" class="no-print flex flex-wrap items-center gap-2">
-          <select
-            :value="sortKey"
-            aria-label="收藏清單排序"
-            class="ds-select"
-            @change="handleSortChange"
-          >
-            <option value="year">年份新至舊（預設）</option>
-            <option value="index">原清單順序</option>
-            <option value="rating">評分高至低</option>
-            <option value="rank">總排名優先</option>
-            <option value="weight">重量高至低</option>
-            <option value="time">最長時間短至長</option>
-          </select>
+        <div class="no-print flex flex-wrap items-center gap-2">
+          <template v-if="favoriteCount > 0">
+            <select
+              :value="sortKey"
+              aria-label="收藏清單排序"
+              class="ds-select"
+              @change="handleSortChange"
+            >
+              <option value="year">年份新至舊（預設）</option>
+              <option value="index">原清單順序</option>
+              <option value="rating">評分高至低</option>
+              <option value="rank">總排名優先</option>
+              <option value="weight">重量高至低</option>
+              <option value="time">最長時間短至長</option>
+            </select>
 
-          <BaseButton :active="viewMode === 'cards'" @click="viewMode = 'cards'"> 卡片 </BaseButton>
-          <BaseButton :active="viewMode === 'table'" @click="viewMode = 'table'">
-            總覽表
+            <BaseButton :active="viewMode === 'cards'" @click="viewMode = 'cards'">
+              卡片
+            </BaseButton>
+            <BaseButton :active="viewMode === 'table'" @click="viewMode = 'table'">
+              總覽表
+            </BaseButton>
+            <BaseButton @click="handleExportCsv">匯出 CSV</BaseButton>
+            <BaseButton
+              data-testid="export-favorites-json-btn"
+              aria-label="匯出收藏清單 JSON"
+              @click="handleExportJson"
+            >
+              匯出 JSON
+            </BaseButton>
+          </template>
+
+          <BaseButton
+            data-testid="import-favorites-json-btn"
+            aria-label="匯入收藏清單 JSON"
+            @click="handleOpenImportPicker"
+          >
+            匯入 JSON
           </BaseButton>
-          <BaseButton @click="handleExportCsv">匯出 CSV</BaseButton>
-          <BaseButton variant="ghost" @click="clearFavorites">清空收藏清單</BaseButton>
+          <input
+            ref="importFileInputRef"
+            type="file"
+            accept=".json,application/json"
+            data-testid="import-favorites-file-input"
+            aria-label="選擇收藏清單 JSON 檔案"
+            class="sr-only"
+            @change="handleImportFileChange"
+          />
+
+          <BaseButton v-if="favoriteCount > 0" variant="ghost" @click="clearFavorites">
+            清空收藏清單
+          </BaseButton>
         </div>
+      </div>
+
+      <div
+        v-if="ioFeedback"
+        data-testid="favorites-io-feedback"
+        role="status"
+        aria-live="polite"
+        :class="[
+          'ds-panel-subtle flex items-center justify-between gap-3 px-4 py-2.5 text-sm',
+          ioFeedback.tone === 'error'
+            ? 'border-status-danger-text/50 text-status-danger-text'
+            : 'border-accent-primary/50 text-accent-primary',
+        ]"
+      >
+        <span>{{ ioFeedback.message }}</span>
+        <button
+          type="button"
+          aria-label="關閉收藏匯入匯出提示"
+          class="text-text-muted hover:text-text-primary cursor-pointer text-xs"
+          @click="ioFeedback = null"
+        >
+          ✕
+        </button>
       </div>
 
       <dl
