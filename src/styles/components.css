@@ -420,11 +420,15 @@
      6. 虛擬捲軸動態間隔撐開容器（由 CSS 變數精準控制高度）
      --------------------------------------------------------- */
   .ds-virtual-list {
+    overflow-anchor: none;
     padding-top: var(--virtual-pad-top, 0px);
     padding-bottom: var(--virtual-pad-bottom, 0px);
   }
 
   .ds-virtual-row {
+    display: flow-root;
+    overflow-anchor: none;
+    padding-block: 0.625rem;
     contain: layout style;
   }
 

@@ -40,7 +40,10 @@ const emit = defineEmits<{
   <article
     :data-animate="props.virtualized ? undefined : ''"
     :data-virtual-card="props.virtualized ? '' : undefined"
-    class="interactive-card print-card ds-card my-5 grid grid-cols-1 overflow-hidden md:grid-cols-[225px_1fr]"
+    :class="[
+      'interactive-card print-card ds-card grid grid-cols-1 overflow-hidden md:grid-cols-[225px_1fr]',
+      props.virtualized ? 'my-0' : 'my-5',
+    ]"
   >
     <div
       data-animate-media
