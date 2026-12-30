@@ -2,11 +2,37 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { BOARD_GAMES } from '@/data/games';
 import type { BoardGame } from '@/types/game';
 import {
+  buildFavoritesExportFilename,
+  buildFavoritesExportPayload,
   filterFavoriteGames,
+  mergeFavoritesOverwrite,
   parseFavoriteIds,
+  parseImportedFavoritesJson,
   serializeFavoriteIds,
+  serializeFavoritesExport,
   toggleFavoriteId,
 } from '@/utils/favorites';
+
+/** 匯出收藏清單 JSON 之結果型別 */
+interface ExportFavoritesJsonResult {
+  /** 建議下載檔名 */
+  readonly filename: string;
+  /** 格式化後之 JSON 字串 */
+  readonly content: string;
+  /** 匯出之收藏桌遊數量 */
+  readonly count: number;
+}
+
+/** 匯入收藏清單 JSON 之結果型別 */
+type ImportFavoritesJsonResult =
+  | {
+      readonly ok: true;
+      readonly importedCount: number;
+      readonly addedCount: number;
+      readonly overwrittenCount: number;
+      readonly totalCount: number;
+    }
+  | { readonly ok: false; readonly error: string };
 
 /** localStorage 儲存鍵名（附版本號以便未來結構演進） */
 const FAVORITES_STORAGE_KEY = 'tree-of-life-library:favorites:v1';
@@ -77,6 +103,37 @@ export function useFavorites() {
     writeStoredFavorites([]);
   };
 
+  /** 匯出目前收藏清單為 JSON 檔案內容 */
+  const exportFavoritesJson = (now: Date = new Date()): ExportFavoritesJsonResult => {
+    const payload = buildFavoritesExportPayload(favoriteGames.value, now.toISOString());
+    return {
+      filename: buildFavoritesExportFilename(now),
+      content: serializeFavoritesExport(payload),
+      count: payload.gameIds.length,
+    };
+  };
+
+  /** 自 JSON 字串匯入收藏清單（遇到相同項目直接覆蓋並持久化至 localStorage） */
+  const importFavoritesFromJson = (rawJson: string): ImportFavoritesJsonResult => {
+    const parsed = parseImportedFavoritesJson(rawJson, VALID_GAME_IDS);
+    if (!parsed.ok) {
+      return parsed;
+    }
+    const { mergedIds, addedCount, overwrittenCount } = mergeFavoritesOverwrite(
+      favoriteIdsState.value,
+      parsed.gameIds,
+    );
+    favoriteIdsState.value = mergedIds;
+    writeStoredFavorites(mergedIds);
+    return {
+      ok: true,
+      importedCount: parsed.gameIds.length,
+      addedCount,
+      overwrittenCount,
+      totalCount: mergedIds.length,
+    };
+  };
+
   /** 監聽其他瀏覽器分頁的 localStorage 變更以即時同步收藏清單 */
   const handleStorageSync = (event: StorageEvent): void => {
     if (event.key !== FAVORITES_STORAGE_KEY) {
@@ -102,5 +159,7 @@ export function useFavorites() {
     isFavorite,
     toggleFavorite,
     clearFavorites,
+    exportFavoritesJson,
+    importFavoritesFromJson,
   };
 }
