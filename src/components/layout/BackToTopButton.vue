@@ -1,18 +1,21 @@
 <script setup lang="ts">
 import { useScrollDirection } from '@/composables/useScrollDirection';
 
-const { isScrollingUp } = useScrollDirection();
+const { isScrollingUp, resetToTop } = useScrollDirection();
 
-/** 平滑捲動回到頁面頂端（自動尊重 prefers-reduced-motion） */
+/** 立即直接捲動回到頁面最頂端並同步重置捲動方向狀態 */
 const scrollToTop = () => {
   if (typeof window === 'undefined') {
     return;
   }
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.scrollTo({
     top: 0,
-    behavior: prefersReduced ? 'auto' : 'smooth',
+    left: 0,
+    behavior: 'instant',
   });
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+  resetToTop();
 };
 </script>
 

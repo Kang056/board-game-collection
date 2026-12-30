@@ -364,12 +364,27 @@ test.describe('桌遊圖書館關鍵互動路徑（E2E）', () => {
       false,
     );
 
-    // 3. 點擊 Go Top 按鈕平滑捲回頁首並自動隱藏
+    // 3. 點擊 Go Top 按鈕直接回到頁首並自動隱藏
     await backToTop.click();
     await expect
-      .poll(() => page.evaluate(() => Math.round(window.scrollY)), { timeout: 3000 })
+      .poll(() => page.evaluate(() => Math.round(window.scrollY)), { timeout: 1500 })
       .toBe(0);
     await expect(backToTop).toBeHidden();
+    await expect(topNav).toHaveAttribute('data-nav-visible', 'true');
+
+    // R1 回歸驗證：從虛擬列表深處（超過 5000px、歷經動態高度量測）往上微捲後點擊 Go to Top，須一次直達頂端且不反彈
+    await page.evaluate(() => window.scrollTo({ top: 5600, behavior: 'instant' }));
+    await page.waitForTimeout(150);
+    await page.evaluate(() => window.scrollTo({ top: 4800, behavior: 'instant' }));
+    await expect(backToTop).toBeVisible();
+    await backToTop.click();
+    await expect
+      .poll(() => page.evaluate(() => Math.round(window.scrollY)), { timeout: 1500 })
+      .toBe(0);
+    await page.waitForTimeout(350);
+    expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(0);
+    await expect(backToTop).toBeHidden();
+    await expect(topNav).toHaveAttribute('data-nav-visible', 'true');
 
     // 4. 切換至繁中玩法指南頁籤，確認子頁面往上捲動時同樣於右下角顯示 Go Top 按鈕
     const mainNav = page.getByRole('navigation', { name: '主要導覽' });

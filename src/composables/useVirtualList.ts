@@ -121,8 +121,13 @@ export function useVirtualList<T>(
     const delta = computeAboveViewportDelta(key, prevHeight, nextHeight);
     heightCache.set(key, nextHeight);
     if (delta !== 0 && typeof window !== 'undefined') {
-      viewportTopOffset.value = Math.max(0, viewportTopOffset.value + delta);
-      window.scrollBy({ top: delta, left: 0, behavior: 'instant' });
+      if (window.scrollY <= 0) {
+        // 視窗已在頂端時同時跳過 window.scrollBy 與偏移累加補償，改依實際 DOM 幾何位置同步
+        syncViewportMetrics();
+      } else {
+        viewportTopOffset.value = Math.max(0, viewportTopOffset.value + delta);
+        window.scrollBy({ top: delta, left: 0, behavior: 'instant' });
+      }
     }
     return true;
   };
