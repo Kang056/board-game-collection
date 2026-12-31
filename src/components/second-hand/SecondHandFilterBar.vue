@@ -61,14 +61,14 @@ const handleImportFileChange = async (event: Event): Promise<void> => {
 
 <template>
   <BaseCard data-testid="second-hand-filter-bar" padding="sm">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+    <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <div class="flex w-full min-w-0 items-center gap-2.5 sm:w-auto sm:flex-1">
         <button
           type="button"
           data-testid="create-bundle-btn"
           aria-label="建立二手組合清單"
           title="建立二手組合清單"
-          class="ds-icon-btn"
+          class="ds-icon-btn shrink-0"
           @click="emit('openCreateBundle')"
         >
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5">
@@ -85,7 +85,7 @@ const handleImportFileChange = async (event: Event): Promise<void> => {
         <select
           data-testid="bundle-switcher"
           aria-label="二手清單切換"
-          class="ds-select min-h-10 min-w-48 flex-1 sm:flex-none"
+          class="ds-select min-h-10 w-full min-w-0 flex-1 sm:max-w-xs"
           :value="activeListId"
           @change="handleListChange"
         >
@@ -96,10 +96,11 @@ const handleImportFileChange = async (event: Event): Promise<void> => {
         </select>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:items-center">
         <BaseButton
           data-testid="export-bundle-btn"
           aria-label="匯出二手清單 JSON"
+          class="whitespace-nowrap"
           @click="emit('exportJson')"
         >
           匯出 JSON
@@ -107,6 +108,7 @@ const handleImportFileChange = async (event: Event): Promise<void> => {
         <BaseButton
           data-testid="import-bundle-btn"
           aria-label="匯入二手清單 JSON"
+          class="whitespace-nowrap"
           @click="handleOpenImportPicker"
         >
           匯入 JSON
