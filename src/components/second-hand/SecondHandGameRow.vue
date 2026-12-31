@@ -232,10 +232,12 @@ const handleOpenAssign = (): void => {
             <span class="text-text-muted text-xs font-semibold tabular-nums">
               #{{ game.index }}
             </span>
-            <h3 class="text-text-primary truncate font-serif text-base font-bold sm:text-lg">
+            <h3
+              class="text-text-primary max-w-full min-w-0 truncate font-serif text-base font-bold sm:text-lg"
+            >
               {{ game.cn }}
             </h3>
-            <BaseBadge v-if="bundleCount > 0" tone="accent" class="tabular-nums">
+            <BaseBadge v-if="bundleCount > 0" tone="accent" class="shrink-0 tabular-nums">
               已加入 {{ bundleCount }} 組
             </BaseBadge>
           </div>
@@ -318,7 +320,7 @@ const handleOpenAssign = (): void => {
             variant="primary"
             size="md"
             data-testid="confirm-pricing-btn"
-            class="min-h-10 flex-1 lg:flex-none"
+            class="min-h-10 flex-1 whitespace-nowrap lg:flex-none"
             @click="handleConfirm"
           >
             確認
@@ -327,7 +329,7 @@ const handleOpenAssign = (): void => {
             variant="default"
             size="md"
             data-testid="add-to-bundle-btn"
-            class="min-h-10 flex-1 lg:flex-none"
+            class="min-h-10 flex-1 whitespace-nowrap lg:flex-none"
             @click="handleOpenAssign"
           >
             添加至二手組合

@@ -85,7 +85,10 @@ useStaggerEntrance(containerRef, '[data-animate]', () =>
           />
           <div class="min-w-0 flex-1">
             <div class="flex items-start justify-between gap-2">
-              <h3 data-animate-text class="text-text-primary font-serif text-base font-bold">
+              <h3
+                data-animate-text
+                class="text-text-primary min-w-0 flex-1 font-serif text-base font-bold break-words"
+              >
                 {{ game.index }}. {{ game.cn }}
               </h3>
               <FavoriteButton

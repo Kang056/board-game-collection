@@ -178,7 +178,7 @@ useStaggerEntrance(containerRef, '[data-animate]', () => [
             <select
               :value="sortKey"
               aria-label="收藏清單排序"
-              class="ds-select"
+              class="ds-select w-full sm:w-auto"
               @change="handleSortChange"
             >
               <option value="year">年份新至舊（預設）</option>
